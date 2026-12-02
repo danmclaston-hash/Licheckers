@@ -1175,7 +1175,7 @@ class LEs extends L {
   String get copyLink => 'Copiar enlace';
 
   @override
-  String get linkCopied => 'Enlace copiado';
+  String get linkCopied => 'Enlace copiado.';
 
   @override
   String get prizes => 'Premios';
@@ -1556,4 +1556,433 @@ class LEs extends L {
 
   @override
   String get reasonAborted => 'anulada';
+
+  @override
+  String get playOnline => 'Jugar en línea';
+
+  @override
+  String playersOnline(int n) {
+    return '$n en línea';
+  }
+
+  @override
+  String get offline => 'Sin conexión';
+
+  @override
+  String get connecting => 'Conectando…';
+
+  @override
+  String get guestCasual =>
+      'Juegas como invitado: solo partidas amistosas. Inicia sesión (Ajustes) para partidas con puntuación.';
+
+  @override
+  String get playFriend => 'Jugar con un amigo';
+
+  @override
+  String get watchTv => 'Ver';
+
+  @override
+  String get continueGame => 'Tu partida sigue: continuar';
+
+  @override
+  String get lookingForOpponent => 'Buscando rival…';
+
+  @override
+  String get clockLabel => 'Reloj';
+
+  @override
+  String get randomColour => 'Al azar';
+
+  @override
+  String get makeLink => 'Crear enlace de invitación';
+
+  @override
+  String get sendThisLink => 'Envía este enlace a tu amigo:';
+
+  @override
+  String orCode(String code) {
+    return 'o el código $code';
+  }
+
+  @override
+  String get waitingForFriend => 'Esperando a que tu amigo lo abra…';
+
+  @override
+  String get haveCode => '¿Un amigo te dio un código?';
+
+  @override
+  String get enterCode => 'Código o enlace';
+
+  @override
+  String get watching => 'Estás viendo esta partida.';
+
+  @override
+  String get drawOffered => 'Tu rival ofrece tablas.';
+
+  @override
+  String get takebackOffered => 'Tu rival pide deshacer una jugada.';
+
+  @override
+  String get rematchOffered => 'Tu rival quiere la revancha.';
+
+  @override
+  String get accept => 'Aceptar';
+
+  @override
+  String get decline => 'No';
+
+  @override
+  String get drawDeclined => 'Tablas rechazadas.';
+
+  @override
+  String get takebackDeclined => 'Petición rechazada.';
+
+  @override
+  String get rematchDeclined => 'Revancha rechazada.';
+
+  @override
+  String opponentLeftWait(int n) {
+    return 'Tu rival se fue. Podrás reclamar la victoria en $n s.';
+  }
+
+  @override
+  String get opponentLeft => 'Tu rival se fue.';
+
+  @override
+  String get claimWin => 'Reclamar la victoria';
+
+  @override
+  String ratingChange(String rating, String change) {
+    return 'Tu puntuación: $rating ($change)';
+  }
+
+  @override
+  String get newOpponent => 'Nuevo rival';
+
+  @override
+  String get rematch => 'Revancha';
+
+  @override
+  String get rematchSent => 'Revancha pedida';
+
+  @override
+  String get abort => 'Cancelar partida';
+
+  @override
+  String get offerDraw => 'Ofrecer tablas';
+
+  @override
+  String get drawSent => 'Tablas ofrecidas';
+
+  @override
+  String get askTakeback => 'Pedir deshacer';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get showChat => 'Mostrar';
+
+  @override
+  String get hideChat => 'Ocultar';
+
+  @override
+  String get noChat => '¡Saluda!';
+
+  @override
+  String get typeMessage => 'Mensaje';
+
+  @override
+  String get send => 'Enviar';
+
+  @override
+  String get chatHello => '¡Hola!';
+
+  @override
+  String get chatGoodLuck => '¡Buena suerte!';
+
+  @override
+  String get chatHaveFun => '¡Diviértete!';
+
+  @override
+  String get chatThanks => '¡Gracias!';
+
+  @override
+  String get chatWellPlayed => '¡Bien jugado!';
+
+  @override
+  String get chatOops => '¡Uy!';
+
+  @override
+  String get chatGoodGame => '¡Buena partida!';
+
+  @override
+  String get chatRematch => '¿Revancha?';
+
+  @override
+  String get errGeneric => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get errNoChallenge => 'Ese código no es válido o ha caducado.';
+
+  @override
+  String get errOwnChallenge =>
+      'Es tu propia invitación. Envíasela a un amigo.';
+
+  @override
+  String get errNeedsAccount => 'Inicia sesión para hacer esto.';
+
+  @override
+  String get errNeedsEntry =>
+      'Inscríbete primero en el torneo (pestaña Torneos).';
+
+  @override
+  String get errTournamentFull => 'El torneo está lleno.';
+
+  @override
+  String get errTournamentClosed => 'El torneo ha terminado.';
+
+  @override
+  String get errTooFast => 'Más despacio, por favor.';
+
+  @override
+  String get account => 'Cuenta';
+
+  @override
+  String get accountsOff => 'Las cuentas en línea aún no están activadas.';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get signInWhy =>
+      'Una cuenta guarda tu puntuación y te da acceso a torneos de pago y a la cartera.';
+
+  @override
+  String get createAccount => 'Crear cuenta';
+
+  @override
+  String get username => 'Nombre de usuario';
+
+  @override
+  String get usernameRule => 'De 3 a 20 letras, números o _';
+
+  @override
+  String get email => 'Correo';
+
+  @override
+  String get password => 'Contraseña';
+
+  @override
+  String get passwordRule => 'Usa al menos 8 caracteres.';
+
+  @override
+  String get checkEmail =>
+      'Revisa tu correo para confirmar la cuenta y luego inicia sesión.';
+
+  @override
+  String get signInGoogle => 'Entrar con Google';
+
+  @override
+  String get haveAccount => 'Ya tengo cuenta';
+
+  @override
+  String get noAccount => '¿Eres nuevo? Crea una cuenta';
+
+  @override
+  String get forgotPassword => '¿Olvidaste la contraseña?';
+
+  @override
+  String get resetSent =>
+      'Te enviamos un correo para crear una nueva contraseña.';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String get changeUsername => 'Cambiar nombre';
+
+  @override
+  String get usernameTaken => 'Ese nombre ya existe.';
+
+  @override
+  String get ratings => 'Puntuaciones';
+
+  @override
+  String get noRatingsYet => 'Juega una partida con puntuación para tener una.';
+
+  @override
+  String get wallet => 'Cartera';
+
+  @override
+  String get balance => 'Saldo';
+
+  @override
+  String get addMoney => 'Añadir';
+
+  @override
+  String get takeOut => 'Retirar';
+
+  @override
+  String get payoutDetails => 'Datos de cobro';
+
+  @override
+  String get history => 'Historial';
+
+  @override
+  String get noHistory => 'Nada todavía.';
+
+  @override
+  String get walletSafety =>
+      'El dinero se mueve solo por MTN, Airtel y otras redes de dinero móvil. Nunca te pedimos el PIN.';
+
+  @override
+  String get approveOnPhone => 'Aprueba el pago en tu teléfono';
+
+  @override
+  String get approveOnPhoneSub =>
+      'Escribe tu PIN en el mensaje que aparece. Esta pantalla se actualiza sola.';
+
+  @override
+  String get phoneNumber => 'Número de dinero móvil';
+
+  @override
+  String get amountUgx => 'Importe (UGX)';
+
+  @override
+  String get continueText => 'Continuar';
+
+  @override
+  String get soon => 'pronto';
+
+  @override
+  String get testMoney => 'Dinero de prueba';
+
+  @override
+  String get paymentFailed => 'El pago no se completó.';
+
+  @override
+  String get paymentSlow =>
+      'La red aún no responde. Mira el historial en unos minutos.';
+
+  @override
+  String get withdrawSent => 'Enviado. El dinero llegará pronto a tu teléfono.';
+
+  @override
+  String sendsTo(String network, String number) {
+    return 'Se envía a $network $number';
+  }
+
+  @override
+  String get networkNotConnected => 'Esta red aún no está conectada.';
+
+  @override
+  String get badAmount => 'Revisa el importe.';
+
+  @override
+  String get badNumber => 'Revisa el número.';
+
+  @override
+  String get notEnoughMoney => 'Saldo insuficiente.';
+
+  @override
+  String get addPayoutFirst => 'Añade primero tus datos de cobro.';
+
+  @override
+  String get nameTooShort => 'Escribe tu nombre completo.';
+
+  @override
+  String get payoutWhy =>
+      'Los premios y retiros van solo a este número. Escribe tu nombre tal como está registrado en el número, para que el dinero no vaya a otra persona. Solo tú ves estos datos.';
+
+  @override
+  String get legalName => 'Nombre completo (como en el número)';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get ledgerDeposit => 'Dinero añadido';
+
+  @override
+  String get ledgerWithdrawal => 'Retiro';
+
+  @override
+  String get ledgerWithdrawalBack => 'Retiro devuelto';
+
+  @override
+  String get ledgerEntry => 'Inscripción a torneo';
+
+  @override
+  String get ledgerRefund => 'Inscripción devuelta';
+
+  @override
+  String get ledgerPrize => 'Premio';
+
+  @override
+  String get ledgerPool => 'Premios reservados';
+
+  @override
+  String get ledgerPoolBack => 'Premios devueltos';
+
+  @override
+  String get ledgerHost => 'Inscripciones (organizador)';
+
+  @override
+  String get ledgerCreation => 'Tarifa de creación';
+
+  @override
+  String get ledgerSponsor => 'Aspecto del patrocinador';
+
+  @override
+  String get liveTournaments => 'Torneos en línea';
+
+  @override
+  String get signInToEnter => 'Inicia sesión para participar';
+
+  @override
+  String get enterTournament => 'Participar';
+
+  @override
+  String get enterFree => 'Este torneo es gratis. ¿Participar?';
+
+  @override
+  String enterPays(String amount) {
+    return 'Se pagarán $amount de tu cartera. Si te vas antes del inicio, te lo devolvemos todo.';
+  }
+
+  @override
+  String get youAreIn => '¡Estás dentro! Vuelve a la hora de inicio.';
+
+  @override
+  String get readyToPlay => 'Estoy aquí, emparéjame';
+
+  @override
+  String get leaveRefund => 'Salir y recuperar la inscripción';
+
+  @override
+  String get refunded => 'Saliste. La inscripción volvió a tu cartera.';
+
+  @override
+  String get standings => 'Clasificación';
+
+  @override
+  String get noStandingsYet => 'La tabla aparece cuando empieza el torneo.';
+
+  @override
+  String gamesPlayed(int n) {
+    return '$n partidas';
+  }
+
+  @override
+  String points(int n) {
+    return '$n pts';
+  }
+
+  @override
+  String get paidFromWallet => 'Esto se paga ahora con tu cartera.';
+
+  @override
+  String get tournamentCreated =>
+      'Torneo creado. ¡Compártelo con los jugadores!';
 }

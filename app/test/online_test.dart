@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:checkers_core/checkers_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:licheckers/l10n/app_localizations.dart';
+import 'package:licheckers/src/fonts.dart';
+import 'package:licheckers/src/i18n.dart';
+import 'package:licheckers/src/online/client.dart';
+import 'package:licheckers/src/online/online_game.dart';
+import 'package:licheckers/src/online/online_screens.dart';
+import 'package:licheckers/src/settings.dart';
+import 'package:licheckers_server/licheckers_server.dart';
+import 'package:licheckers_shared/licheckers_shared.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Waits until [ok] is true (real network, so real time).
+Future<void> until(bool Function() ok, {int ms = 5000}) async {
+  final end = DateTime.now().add(Duration(milliseconds: ms));
+  while (!ok()) {
+    if (DateTime.now().isAfter(end)) throw TimeoutException('condition not met');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
+void main() {
+  group('the app against the real game server', () {
+    late HttpServer server;
+    late Hub hub;
+    late OnlineClient a, b;
+
+    setUp(() async {
+      hub = Hub(auth: DevAuthenticator(), store: MemoryStore());
+      server = await serve(hub, port: 0, address: InternetAddress.loopbackIPv4);
+      final url = Uri.parse('ws://127.0.0.1:${server.port}/ws');
+      a = OnlineClient(server: url, token: () => 'u1:Amina', guestId: 'g_x');
+      b = OnlineClient(server: url, token: () => 'u2:Kato', guestId: 'g_y');
+      a.connect();
+      b.connect();
+      await until(() => a.link == Link.online && b.link == Link.online);
+    });
+
+    tearDown(() async {
+      a.dispose();
+      b.dispose();
+      hub.stop();
+      await server.close(force: true);
+    });
+
+    Future<(OnlineGame, OnlineGame)> startGame() async {
+      final ga = a.started.first, gb = b.started.first;
+      a.seek('english', const Pool(3, 2));
+      b.seek('english', const Pool(3, 2));
+      return (await ga, await gb);
+    }
+
+    test('quick pairing opens the game for both; moves arrive', () async {
+      final (ga, gb) = await startGame();
+      expect(ga.id, gb.id);
+      expect({ga.mySide, gb.mySide}, {white, black});
+      final first = ga.game.position.turn == ga.mySide ? ga : gb;
+      final second = first == ga ? gb : ga;
+      final m = first.game.legal.first;
+      first.tap(m.from);
+      first.tap(m.to);
+      expect(first.game.moves, hasLength(1)); // shown at once
+      await until(() => second.game.moves.length == 1);
+      expect(second.lastMove!.sameAs(m), isTrue);
+    });
+
+    test('chat, draw offer and the end of the game', () async {
+      final (ga, gb) = await startGame();
+      ga.say(preset: 'goodLuck');
+      await until(() => gb.chat.isNotEmpty);
+      expect(gb.chat.last['preset'], 'goodLuck');
+      ga.offerDraw();
+      await until(() => gb.drawBy == ga.mySide);
+      gb.answerDraw(true);
+      await until(() => ga.result == GameResult.draw);
+      expect(ga.resultReason, EndReason.agreed);
+    });
+
+    test('resigning a rated game shows the rating change', () async {
+      final (ga, gb) = await startGame();
+      ga.resign();
+      await until(() => ga.result != GameResult.ongoing && gb.myRating != null);
+      expect(gb.myRating!.$2, greaterThan(gb.myRating!.$1));
+    });
+
+    test('a friend challenge link starts a game', () async {
+      a.createChallenge('russian', const Pool(5, 3), colour: 'white');
+      await until(() => a.challengeCode != null);
+      final gb = b.started.first;
+      b.acceptChallenge(a.challengeCode!);
+      final g = await gb;
+      expect(g.snap.variant, 'russian');
+      expect(g.mySide, black);
+    });
+
+    test('after a drop the client reconnects and gets its game back', () async {
+      final (ga, _) = await startGame();
+      // Drop the connection: the app must find its game again.
+      a.disconnect();
+      a.connect();
+      await until(() => a.link == Link.online);
+      await until(() => a.games[ga.id] != null);
+      expect(a.games[ga.id]!.result, GameResult.ongoing);
+    });
+  });
+
+  for (final code in supportedCodes) {
+    testWidgets('online game screen fits in "$code"', (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => ensureFontsFor(code));
+      SharedPreferences.setMockInitialValues({
+        'settings.v1': jsonEncode({'locale': code}),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final client = OnlineClient(
+          server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: 'g_z');
+      client.me = const Me('u1', 'Amina', false);
+      final g = OnlineGame(
+        client,
+        GameSnapshot(
+          id: 'g1', variant: 'international',
+          white: const PlayerInfo('u1', 'Amina', rating: 1620),
+          black: const PlayerInfo('u2', 'Kato Ssebunya', rating: 1480, provisional: true),
+          baseMin: 5, incSec: 3, rated: true, moves: const [],
+          clock: const [300000, 300000], sentAt: 0, clockRunning: false,
+        ),
+        chat: [
+          {'from': 1, 'preset': 'goodLuck'},
+          {'from': 0, 'text': 'Thanks, you too!'},
+        ],
+      );
+      g.drawBy = black; // an offer banner on screen as well
+      await tester.pumpWidget(ProviderScope(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          locale: Locale(code),
+          supportedLocales: [for (final c in supportedCodes) Locale(c)],
+          localizationsDelegates: appLocalizationsDelegates,
+          home: OnlineGameScreen(game: g),
+        ),
+      ));
+      await tester.pump();
+      final l = lookupL(Locale(code));
+      expect(find.text(l.drawOffered), findsOneWidget);
+      expect(find.text(l.abort), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      g.dispose();
+    });
+  }
+}

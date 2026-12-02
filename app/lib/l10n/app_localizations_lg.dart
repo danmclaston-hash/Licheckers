@@ -1175,7 +1175,7 @@ class LLg extends L {
   String get copyLink => 'Koppa link';
 
   @override
-  String get linkCopied => 'Link ekoppeddwa';
+  String get linkCopied => 'Link ekoppeddwa.';
 
   @override
   String get prizes => 'Ebirabo';
@@ -1557,4 +1557,434 @@ class LLg extends L {
 
   @override
   String get reasonAborted => 'gusaziddwamu';
+
+  @override
+  String get playOnline => 'Zannya ku mutimbagano';
+
+  @override
+  String playersOnline(int n) {
+    return '$n bali ku mutimbagano';
+  }
+
+  @override
+  String get offline => 'Toli ku mutimbagano';
+
+  @override
+  String get connecting => 'Kyeyunga…';
+
+  @override
+  String get guestCasual =>
+      'Ozannya ng\'omugenyi: emizannyo egy\'omukwano gyokka. Yingira (Enteekateeka) olw\'emizannyo egy\'omutindo.';
+
+  @override
+  String get playFriend => 'Zannya ne mukwano gwo';
+
+  @override
+  String get watchTv => 'Laba';
+
+  @override
+  String get continueGame => 'Omuzannyo gwo gukyagenda: genda mu maaso';
+
+  @override
+  String get lookingForOpponent => 'Kinoonya omulabe…';
+
+  @override
+  String get clockLabel => 'Essaawa';
+
+  @override
+  String get randomColour => 'Kyonna';
+
+  @override
+  String get makeLink => 'Kola link y\'okuyita';
+
+  @override
+  String get sendThisLink => 'Weereza mukwano gwo link eno:';
+
+  @override
+  String orCode(String code) {
+    return 'oba namba $code';
+  }
+
+  @override
+  String get waitingForFriend => 'Kirindiridde mukwano gwo agiggulewo…';
+
+  @override
+  String get haveCode => 'Mukwano gwo akuwadde namba?';
+
+  @override
+  String get enterCode => 'Namba oba link';
+
+  @override
+  String get watching => 'Olaba omuzannyo guno.';
+
+  @override
+  String get drawOffered => 'Omulabe wo asaba mwenkanyankanye.';
+
+  @override
+  String get takebackOffered => 'Omulabe wo asaba okuzzaayo omutendera.';
+
+  @override
+  String get rematchOffered => 'Omulabe wo ayagala okuddamu okuzannya.';
+
+  @override
+  String get accept => 'Kkiriza';
+
+  @override
+  String get decline => 'Nedda';
+
+  @override
+  String get drawDeclined => 'Okwenkanyankana kugaaniddwa.';
+
+  @override
+  String get takebackDeclined => 'Okuzzaayo kugaaniddwa.';
+
+  @override
+  String get rematchDeclined => 'Okuddamu kugaaniddwa.';
+
+  @override
+  String opponentLeftWait(int n) {
+    return 'Omulabe wo agenze. Oyinza okwesabira obuwanguzi mu sikonda $n.';
+  }
+
+  @override
+  String get opponentLeft => 'Omulabe wo agenze.';
+
+  @override
+  String get claimWin => 'Weesabire obuwanguzi';
+
+  @override
+  String ratingChange(String rating, String change) {
+    return 'Omutindo gwo: $rating ($change)';
+  }
+
+  @override
+  String get newOpponent => 'Omulabe omuggya';
+
+  @override
+  String get rematch => 'Ddamu ozannye';
+
+  @override
+  String get rematchSent => 'Okuddamu kusabiddwa';
+
+  @override
+  String get abort => 'Sazaamu omuzannyo';
+
+  @override
+  String get offerDraw => 'Saba okwenkanyankana';
+
+  @override
+  String get drawSent => 'Okwenkanyankana kusabiddwa';
+
+  @override
+  String get askTakeback => 'Saba okuzzaayo';
+
+  @override
+  String get chat => 'Emboozi';
+
+  @override
+  String get showChat => 'Laga';
+
+  @override
+  String get hideChat => 'Kweka';
+
+  @override
+  String get noChat => 'Baako ky\'oyogera!';
+
+  @override
+  String get typeMessage => 'Obubaka';
+
+  @override
+  String get send => 'Weereza';
+
+  @override
+  String get chatHello => 'Oli otya!';
+
+  @override
+  String get chatGoodLuck => 'Kikumenye!';
+
+  @override
+  String get chatHaveFun => 'Nyumirwa!';
+
+  @override
+  String get chatThanks => 'Webale!';
+
+  @override
+  String get chatWellPlayed => 'Ozannye bulungi!';
+
+  @override
+  String get chatOops => 'Woowe!';
+
+  @override
+  String get chatGoodGame => 'Omuzannyo mulungi!';
+
+  @override
+  String get chatRematch => 'Tuddemu?';
+
+  @override
+  String get errGeneric => 'Waliwo ekisobye. Ddamu ogezeeko.';
+
+  @override
+  String get errNoChallenge => 'Namba eyo si ntuufu oba eyiseeko.';
+
+  @override
+  String get errOwnChallenge => 'Okwo kuyita kwo ggwe. Kuweereze mukwano gwo.';
+
+  @override
+  String get errNeedsAccount => 'Yingira okusobola okukola kino.';
+
+  @override
+  String get errNeedsEntry => 'Sooka weewandiise mu mpaka (tabu y\'Empaka).';
+
+  @override
+  String get errTournamentFull => 'Empaka zijjudde.';
+
+  @override
+  String get errTournamentClosed => 'Empaka ziweddeko.';
+
+  @override
+  String get errTooFast => 'Kendeeza ku sipiidi katono.';
+
+  @override
+  String get account => 'Akawunti';
+
+  @override
+  String get accountsOff =>
+      'Akawunti z\'oku mutimbagano tezinnaba kutandikibwa.';
+
+  @override
+  String get signIn => 'Yingira';
+
+  @override
+  String get signInWhy =>
+      'Akawunti ekuuma omutindo gwo, ekusobozesa okuyingira empaka ez\'okusasulira n\'okukozesa wallet.';
+
+  @override
+  String get createAccount => 'Kola akawunti';
+
+  @override
+  String get username => 'Erinnya ly\'omukozesa';
+
+  @override
+  String get usernameRule => 'Ennukuta, ennamba oba _ 3 okutuuka ku 20';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Ekigambo ky\'ekyama';
+
+  @override
+  String get passwordRule => 'Kozesa ennukuta ezitakka wansi wa 8.';
+
+  @override
+  String get checkEmail =>
+      'Kebera email yo okukakasa akawunti, oluvannyuma oyingire.';
+
+  @override
+  String get signInGoogle => 'Yingira ne Google';
+
+  @override
+  String get haveAccount => 'Nnina dda akawunti';
+
+  @override
+  String get noAccount => 'Oli muggya? Kola akawunti';
+
+  @override
+  String get forgotPassword => 'Weerabidde ekigambo ky\'ekyama?';
+
+  @override
+  String get resetSent =>
+      'Tukuweerezza email okuteekawo ekigambo ky\'ekyama ekipya.';
+
+  @override
+  String get signOut => 'Fuluma';
+
+  @override
+  String get changeUsername => 'Kyusa erinnya';
+
+  @override
+  String get usernameTaken => 'Erinnya eryo lyatwalibwa dda.';
+
+  @override
+  String get ratings => 'Emitindo';
+
+  @override
+  String get noRatingsYet => 'Zannya omuzannyo ogw\'omutindo ofune omutindo.';
+
+  @override
+  String get wallet => 'Wallet';
+
+  @override
+  String get balance => 'Ssente ezisigaddeyo';
+
+  @override
+  String get addMoney => 'Yongerako ssente';
+
+  @override
+  String get takeOut => 'Ggyayo ssente';
+
+  @override
+  String get payoutDetails => 'Ebikwata ku kusasulwa';
+
+  @override
+  String get history => 'Ebyayita';
+
+  @override
+  String get noHistory => 'Tewannabaawo kintu.';
+
+  @override
+  String get walletSafety =>
+      'Ssente zitambula mu MTN, Airtel n\'emikutu emirala egya mobile money mwokka. Tetujja kukusaba PIN yo n\'akatono.';
+
+  @override
+  String get approveOnPhone => 'Kkiriza okusasula ku ssimu yo';
+
+  @override
+  String get approveOnPhoneSub =>
+      'Yingiza PIN ya mobile money mu bubaka obunaavaayo. Olupapula luno lujja kwekyusa lwokka.';
+
+  @override
+  String get phoneNumber => 'Ennamba ya mobile money';
+
+  @override
+  String get amountUgx => 'Omuwendo (UGX)';
+
+  @override
+  String get continueText => 'Genda mu maaso';
+
+  @override
+  String get soon => 'mangu';
+
+  @override
+  String get testMoney => 'Ssente z\'okugezesa';
+
+  @override
+  String get paymentFailed => 'Okusasula tekwagenze bulungi.';
+
+  @override
+  String get paymentSlow =>
+      'Omukutu tegunnaddamu. Kebera ebyayita oluvannyuma lw\'eddakiika ntono.';
+
+  @override
+  String get withdrawSent =>
+      'Ziweerezeddwa. Ssente zijja kutuuka ku ssimu yo mangu.';
+
+  @override
+  String sendsTo(String network, String number) {
+    return 'Zigenda ku $network $number';
+  }
+
+  @override
+  String get networkNotConnected => 'Omukutu guno tegunnayungibwa.';
+
+  @override
+  String get badAmount => 'Kebera omuwendo.';
+
+  @override
+  String get badNumber => 'Kebera ennamba y\'essimu.';
+
+  @override
+  String get notEnoughMoney => 'Ssente mu wallet yo tezimala.';
+
+  @override
+  String get addPayoutFirst => 'Sooka oteekemu ebikwata ku kusasulwa.';
+
+  @override
+  String get nameTooShort => 'Wandiika erinnya lyo lyonna.';
+
+  @override
+  String get payoutWhy =>
+      'Ebirabo ne ssente z\'ogyayo bigenda ku nnamba eno yokka. Wandiika erinnya lyo nga bwe liwandiisiddwa ku nnamba, ssente zireme kugenda eri omulala. Ggwe wekka alaba bino.';
+
+  @override
+  String get legalName => 'Erinnya lyonna (nga bwe liri ku nnamba)';
+
+  @override
+  String get save => 'Tereka';
+
+  @override
+  String get ledgerDeposit => 'Ssente zongeddwako';
+
+  @override
+  String get ledgerWithdrawal => 'Ssente ziggyiddwayo';
+
+  @override
+  String get ledgerWithdrawalBack => 'Okuggyayo kuzzeeyo';
+
+  @override
+  String get ledgerEntry => 'Ssente z\'okuyingira empaka';
+
+  @override
+  String get ledgerRefund => 'Ssente z\'okuyingira ziddiziddwa';
+
+  @override
+  String get ledgerPrize => 'Ekirabo';
+
+  @override
+  String get ledgerPool => 'Ssente z\'ebirabo zisibiddwa';
+
+  @override
+  String get ledgerPoolBack => 'Ssente z\'ebirabo ziddiziddwa';
+
+  @override
+  String get ledgerHost => 'Ssente z\'abazannyi (omutegesi)';
+
+  @override
+  String get ledgerCreation => 'Ssente z\'okukola';
+
+  @override
+  String get ledgerSponsor => 'Endabika ya sponsa';
+
+  @override
+  String get liveTournaments => 'Empaka ez\'oku mutimbagano';
+
+  @override
+  String get signInToEnter => 'Yingira okwetaba';
+
+  @override
+  String get enterTournament => 'Yingira';
+
+  @override
+  String get enterFree => 'Empaka zino za bwereere. Oyingire?';
+
+  @override
+  String enterPays(String amount) {
+    return '$amount zijja kusasulwa okuva mu wallet yo. Bw\'ova mu mpaka nga tezinnatandika, zonna zikuddizibwa.';
+  }
+
+  @override
+  String get youAreIn => 'Oyingidde! Komawo ku ssaawa ey\'okutandika.';
+
+  @override
+  String get readyToPlay => 'Ndi wano, mpa omulabe';
+
+  @override
+  String get leaveRefund => 'Fuluma onzizeeyo ssente zange';
+
+  @override
+  String get refunded =>
+      'Ofulumye. Ssente z\'okuyingira zizzeeyo mu wallet yo.';
+
+  @override
+  String get standings => 'Ensengeka';
+
+  @override
+  String get noStandingsYet =>
+      'Etterekero lijja kulabika empaka bwe zinaatandika.';
+
+  @override
+  String gamesPlayed(int n) {
+    return 'Emizannyo $n';
+  }
+
+  @override
+  String points(int n) {
+    return 'Obubonero $n';
+  }
+
+  @override
+  String get paidFromWallet => 'Kino kisasulwa kaakano okuva mu wallet yo.';
+
+  @override
+  String get tournamentCreated => 'Empaka zikoleddwa. Zigabane n\'abazannyi!';
 }

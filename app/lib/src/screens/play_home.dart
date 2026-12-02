@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../game_archive.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
+import '../online/online_screens.dart';
 import '../settings.dart';
 import '../tournament/tournament_detail_screen.dart';
 import '../tournament/tournament_store.dart';
@@ -75,6 +76,8 @@ class PlayHome extends ConsumerWidget {
         _VariantPill(rules),
         const SizedBox(height: 14),
         grid,
+        const SizedBox(height: 18),
+        OnlineSection(variant: rules.id),
         const SizedBox(height: 18),
         const RecentGames(),
       ];

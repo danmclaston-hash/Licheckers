@@ -2,6 +2,8 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../online/account_screen.dart';
+
 import '../board_view.dart';
 import '../i18n.dart';
 import '../install/install_banner.dart';
@@ -26,6 +28,8 @@ class SettingsScreen extends ConsumerWidget {
     ], white);
 
     return PageBody(title: l.navSettings, children: [
+      const AccountCard(),
+      const SizedBox(height: 8),
       // Language first: someone who cannot read the current language must
       // still find it. The globe icon and the names in their own language help.
       SectionCard(

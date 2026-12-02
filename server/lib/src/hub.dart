@@ -192,6 +192,11 @@ class Hub {
         c.watching.add(r.id);
         c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
         return null;
+      case Msg.sync:
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
+        return null;
       case Msg.unwatch:
         final r = room();
         r?.spectators.remove(c);

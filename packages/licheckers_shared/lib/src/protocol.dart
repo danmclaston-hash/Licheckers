@@ -30,6 +30,7 @@ abstract final class Msg {
   static const watch = 'watch'; // {game}
   static const unwatch = 'unwatch'; // {game}
   static const tv = 'tv'; // {variant?} -> the best game being played now
+  static const sync = 'sync'; // {game} -> the game's full state again
   static const tourJoin = 'tour.join'; // {id}
   static const tourLeave = 'tour.leave'; // {id}
   static const tourWatch = 'tour.watch'; // {id}

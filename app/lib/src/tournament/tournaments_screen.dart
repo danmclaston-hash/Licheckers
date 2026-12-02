@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../online/online_tournaments.dart';
+
 import '../i18n.dart';
 import '../info_tip.dart';
 import '../screens/home.dart';
@@ -31,6 +33,7 @@ class _TournamentsState extends ConsumerState<TournamentsScreen> {
         if (_filter == null || x.d.clock == _filter) x
     ]..sort((a, b) => a.d.start.compareTo(b.d.start));
     return PageBody(title: l.navTournaments, children: [
+      const OnlineTournamentList(),
       FilledButton.icon(
         icon: const Icon(Icons.add),
         label: Text(l.createTournament),

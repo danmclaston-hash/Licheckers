@@ -49,10 +49,15 @@ dependencies:
     sdk: flutter
   intl: any
   audioplayers: ^6.8.1
+  supabase_flutter: ^2.18.3
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The real game server, started inside the tests to check online play.
+  licheckers_server:
+    path: ../server
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
