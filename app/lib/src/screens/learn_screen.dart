@@ -4,17 +4,60 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../board_view.dart';
 import '../i18n.dart';
+import '../lessons/lesson_screen.dart';
+import '../puzzles/puzzle_screen.dart';
+import '../puzzles/puzzle_store.dart';
 import '../settings.dart';
 import '../theme.dart';
 import 'home.dart';
 
-/// The rules of every variant, in plain words. Works offline.
-class LearnScreen extends StatelessWidget {
+/// Learn: the daily puzzle, puzzle practice, step-by-step lessons and the
+/// rules of every variant. Everything works offline.
+class LearnScreen extends ConsumerWidget {
   const LearnScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      PageBody(title: context.l.navLearn, children: const [VariantList()]);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final s = ref.watch(settingsProvider);
+    final p = ref.watch(puzzleProgressProvider);
+    final doneToday = p.dailyDone == dayKey(DateTime.now());
+    final t = Theme.of(context);
+    void open(bool daily) => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PuzzleScreen(variant: s.variant, daily: daily)));
+    return PageBody(title: l.navLearn, children: [
+      Card(
+        color: t.colorScheme.primaryContainer,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          leading: Icon(doneToday ? Icons.check_circle : Icons.extension,
+              size: 36, color: t.colorScheme.onPrimaryContainer),
+          title: Text(l.dailyPuzzle,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(doneToday ? l.dailyDone : l.dailySub),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => open(true),
+        ),
+      ),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.psychology_alt_outlined),
+          title: Text(l.puzzles),
+          subtitle: Text(l.puzzlesSub(p.rating.toString(), p.solved.length)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => open(false),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Text(l.lessons, style: t.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      const LessonList(),
+      const SizedBox(height: 16),
+      Text(l.rulesTitle, style: t.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      const VariantList(),
+    ]);
+  }
 }
 
 /// The 9 variants; tap one to read its rules. Used in Learn and in Settings.

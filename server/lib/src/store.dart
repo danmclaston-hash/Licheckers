@@ -1,0 +1,231 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:licheckers_shared/licheckers_shared.dart';
+
+import 'arena.dart';
+
+/// A finished online game, as saved in the database.
+class GameRecord {
+  final String id, variant, white, black;
+  final String whiteName, blackName;
+  final int baseMin, incSec;
+  final bool rated;
+  final String result, reason;
+  final String pdn;
+  final String? tournament;
+  final int? whiteRatingBefore, blackRatingBefore;
+  final int? whiteRatingAfter, blackRatingAfter;
+  final DateTime endedAt;
+  const GameRecord({
+    required this.id,
+    required this.variant,
+    required this.white,
+    required this.black,
+    required this.whiteName,
+    required this.blackName,
+    required this.baseMin,
+    required this.incSec,
+    required this.rated,
+    required this.result,
+    required this.reason,
+    required this.pdn,
+    required this.endedAt,
+    this.tournament,
+    this.whiteRatingBefore,
+    this.blackRatingBefore,
+    this.whiteRatingAfter,
+    this.blackRatingAfter,
+  });
+
+  Map<String, Object?> toRow() => {
+        'id': id,
+        'variant': variant,
+        'white_id': white,
+        'black_id': black,
+        'white_name': whiteName,
+        'black_name': blackName,
+        'base_min': baseMin,
+        'inc_sec': incSec,
+        'rated': rated,
+        'result': result,
+        'reason': reason,
+        'pdn': pdn,
+        'tournament_id': tournament,
+        'white_rating_before': whiteRatingBefore,
+        'black_rating_before': blackRatingBefore,
+        'white_rating_after': whiteRatingAfter,
+        'black_rating_after': blackRatingAfter,
+        'ended_at': endedAt.toUtc().toIso8601String(),
+      };
+}
+
+/// One player's final place in a tournament.
+class TournamentPlace {
+  final String userId;
+  final int rank, points;
+  const TournamentPlace(this.userId, this.rank, this.points);
+}
+
+/// Where the server keeps ratings and finished games.
+abstract interface class Store {
+  Future<Rating> rating(String userId, String key);
+  Future<void> saveRating(String userId, String key, Rating r);
+  Future<void> saveGame(GameRecord g);
+
+  /// Is [userId] entered (and, for paid events, has paid)?
+  Future<bool> isEntered(String tournamentId, String userId);
+
+  /// Final standings: the database pays prizes from these places.
+  Future<void> finishTournament(String tournamentId, List<TournamentPlace> places);
+
+  /// Tournaments starting within a day, or running now.
+  Future<List<TournamentSpec>> upcomingTournaments();
+}
+
+/// Everything in memory: for tests and local development.
+class MemoryStore implements Store {
+  final ratings = <String, Rating>{};
+  final games = <GameRecord>[];
+  final entries = <String, Set<String>>{};
+  final finished = <String, List<TournamentPlace>>{};
+  final tournaments = <TournamentSpec>[];
+
+  @override
+  Future<List<TournamentSpec>> upcomingTournaments() async => tournaments;
+
+  @override
+  Future<Rating> rating(String userId, String key) async =>
+      ratings['$userId|$key'] ?? const Rating();
+
+  @override
+  Future<void> saveRating(String userId, String key, Rating r) async =>
+      ratings['$userId|$key'] = r;
+
+  @override
+  Future<void> saveGame(GameRecord g) async => games.add(g);
+
+  @override
+  Future<bool> isEntered(String tournamentId, String userId) async =>
+      entries[tournamentId]?.contains(userId) ?? true;
+
+  @override
+  Future<void> finishTournament(
+          String tournamentId, List<TournamentPlace> places) async =>
+      finished[tournamentId] = places;
+}
+
+/// Supabase (Postgres) through its REST API, with the service key. The
+/// tables and the prize function are in supabase/migrations.
+class SupabaseStore implements Store {
+  final Uri base;
+  final String serviceKey;
+  final http.Client _http;
+  SupabaseStore(String url, this.serviceKey, {http.Client? client})
+      : base = Uri.parse(url),
+        _http = client ?? http.Client();
+
+  Map<String, String> get _h => {
+        'apikey': serviceKey,
+        'Authorization': 'Bearer $serviceKey',
+        'Content-Type': 'application/json',
+      };
+
+  Uri _rest(String path, [Map<String, String>? q]) =>
+      base.resolve('/rest/v1/$path').replace(queryParameters: q);
+
+  void _check(http.Response r, String what) {
+    if (r.statusCode >= 300) {
+      throw StateError('$what failed: ${r.statusCode} ${r.body}');
+    }
+  }
+
+  @override
+  Future<Rating> rating(String userId, String key) async {
+    final r = await _http.get(
+        _rest('ratings', {
+          'user_id': 'eq.$userId',
+          'perf': 'eq.$key',
+          'select': 'rating,deviation,volatility,games',
+        }),
+        headers: _h);
+    _check(r, 'read rating');
+    final rows = jsonDecode(r.body) as List;
+    if (rows.isEmpty) return const Rating();
+    final j = rows.first as Map<String, dynamic>;
+    return Rating(
+      rating: (j['rating'] as num).toDouble(),
+      deviation: (j['deviation'] as num).toDouble(),
+      volatility: (j['volatility'] as num).toDouble(),
+      games: (j['games'] as num).toInt(),
+    );
+  }
+
+  @override
+  Future<void> saveRating(String userId, String key, Rating r) async {
+    final res = await _http.post(_rest('ratings', {'on_conflict': 'user_id,perf'}),
+        headers: {..._h, 'Prefer': 'resolution=merge-duplicates'},
+        body: jsonEncode({
+          'user_id': userId,
+          'perf': key,
+          'rating': r.rating,
+          'deviation': r.deviation,
+          'volatility': r.volatility,
+          'games': r.games,
+        }));
+    _check(res, 'save rating');
+  }
+
+  @override
+  Future<void> saveGame(GameRecord g) async {
+    final res = await _http.post(_rest('games'),
+        headers: _h, body: jsonEncode(g.toRow()));
+    _check(res, 'save game');
+  }
+
+  @override
+  Future<List<TournamentSpec>> upcomingTournaments() async {
+    final until = DateTime.now().toUtc().add(const Duration(days: 1));
+    final r = await _http.get(
+        _rest('tournaments', {
+          'status': 'in.(scheduled,running)',
+          'starts_at': 'lt.${until.toIso8601String()}',
+          'select': '*',
+        }),
+        headers: _h);
+    _check(r, 'list tournaments');
+    return [
+      for (final row in jsonDecode(r.body) as List)
+        TournamentSpec.fromRow(row as Map<String, dynamic>)
+    ];
+  }
+
+  @override
+  Future<bool> isEntered(String tournamentId, String userId) async {
+    final r = await _http.get(
+        _rest('tournament_entries', {
+          'tournament_id': 'eq.$tournamentId',
+          'user_id': 'eq.$userId',
+          'status': 'eq.paid',
+          'select': 'user_id',
+        }),
+        headers: _h);
+    _check(r, 'check entry');
+    return (jsonDecode(r.body) as List).isNotEmpty;
+  }
+
+  @override
+  Future<void> finishTournament(
+      String tournamentId, List<TournamentPlace> places) async {
+    final res = await _http.post(_rest('rpc/finish_tournament'),
+        headers: _h,
+        body: jsonEncode({
+          'p_tournament': tournamentId,
+          'p_places': [
+            for (final p in places)
+              {'user_id': p.userId, 'rank': p.rank, 'points': p.points}
+          ],
+        }));
+    _check(res, 'finish tournament');
+  }
+}

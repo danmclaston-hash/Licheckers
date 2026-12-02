@@ -1173,7 +1173,7 @@ class LSw extends L {
   String get copyLink => 'Nakili kiungo';
 
   @override
-  String get linkCopied => 'Kiungo kimenakiliwa';
+  String get linkCopied => 'Kiungo kimenakiliwa.';
 
   @override
   String get prizes => 'Zawadi';
@@ -1294,4 +1294,709 @@ class LSw extends L {
 
   @override
   String get backToGame => 'Rudi kwenye mchezo';
+
+  @override
+  String get flipBoard => 'Geuza ubao';
+
+  @override
+  String get reviewGame => 'Chambua mchezo';
+
+  @override
+  String get more => 'Zaidi';
+
+  @override
+  String get copyPdn => 'Nakili mchezo (PDN)';
+
+  @override
+  String get pdnCopied => 'Mchezo umenakiliwa. Ubandike popote kuushiriki.';
+
+  @override
+  String get qBest => 'Bora';
+
+  @override
+  String get qGood => 'Nzuri';
+
+  @override
+  String get qInaccuracy => 'Kasoro';
+
+  @override
+  String get qMistake => 'Kosa';
+
+  @override
+  String get qBlunder => 'Kosa kubwa';
+
+  @override
+  String accuracy(int pct) {
+    return 'Usahihi $pct%';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'Inachambua hatua $done kati ya $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Kosa linalofuata';
+
+  @override
+  String get onlyMove => 'Hatua pekee halali.';
+
+  @override
+  String bestWas(String move) {
+    return 'Bora zaidi ilikuwa $move.';
+  }
+
+  @override
+  String get showBest => 'Onyesha bora';
+
+  @override
+  String get showPlayed => 'Onyesha iliyochezwa';
+
+  @override
+  String get dailyPuzzle => 'Fumbo la leo';
+
+  @override
+  String get dailySub => 'Fumbo jipya kila siku.';
+
+  @override
+  String get dailyDone => 'Umelitatua leo. Rudi kesho!';
+
+  @override
+  String get puzzles => 'Mafumbo';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Kiwango $r · $n yametatuliwa';
+  }
+
+  @override
+  String get noPuzzles => 'Bado hakuna mafumbo ya mchezo huu.';
+
+  @override
+  String findBest(String side) {
+    return 'Tafuta hatua bora kwa $side.';
+  }
+
+  @override
+  String get keepGoing => 'Vizuri! Endelea.';
+
+  @override
+  String get notBest => 'Hiyo si hatua bora.';
+
+  @override
+  String get solved => 'Umetatua!';
+
+  @override
+  String get solutionShown => 'Hili ndilo jibu.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Kiwango $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Mfululizo $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Ngazi $n';
+  }
+
+  @override
+  String get hint => 'Dokezo';
+
+  @override
+  String get tryAgain => 'Jaribu tena';
+
+  @override
+  String get showSolution => 'Onyesha jibu';
+
+  @override
+  String get nextPuzzle => 'Fumbo linalofuata';
+
+  @override
+  String get lessons => 'Masomo';
+
+  @override
+  String get rulesTitle => 'Sheria za kila mchezo';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Hatua $done kati ya $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Hatua $n',
+      one: 'Hatua 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonWellDone => 'Hongera!';
+
+  @override
+  String get lessonNotQuite => 'Bado kidogo. Jaribu tena.';
+
+  @override
+  String get next => 'Endelea';
+
+  @override
+  String get finish => 'Maliza';
+
+  @override
+  String get lsMoveTitle => 'Kusogeza vipande';
+
+  @override
+  String get lsMove1 =>
+      'Vipande husogea mraba mmoja kwa mshazari kwenda mbele. Gusa kipande chako, kisha gusa nukta.';
+
+  @override
+  String get lsMove2 => 'Sasa peleka kipande chako kwenye mraba ulioonyeshwa.';
+
+  @override
+  String get lsCaptureTitle => 'Kula';
+
+  @override
+  String get lsCapture1 =>
+      'Ruka juu ya kipande cha adui hadi mraba mtupu nyuma yake. Kipande kimeliwa.';
+
+  @override
+  String get lsCapture2 =>
+      'Ukiweza kula, lazima ule. Kipande kilichozungushiwa lazima kiruke.';
+
+  @override
+  String get lsMultiTitle => 'Kula mfululizo';
+
+  @override
+  String get lsMulti1 =>
+      'Baada ya kuruka, endelea kuruka ukiweza. Kula vipande viwili kwa hatua moja.';
+
+  @override
+  String get lsMulti2 => 'Sasa kula vipande vitatu kwa hatua moja.';
+
+  @override
+  String get lsKingTitle => 'Wafalme';
+
+  @override
+  String get lsKing1 => 'Fika safu ya mwisho na kipande chako kinakuwa mfalme.';
+
+  @override
+  String get lsKing2 =>
+      'Wafalme husogea na kula hata kurudi nyuma. Kula kwa mfalme wako.';
+
+  @override
+  String get lsFlyTitle => 'Wafalme wanaoruka';
+
+  @override
+  String get lsFly1 =>
+      'Katika dama za Kimataifa, Kirusi na Kibrazili wafalme huruka: husogea miraba mingi na kula kutoka mbali. Kula!';
+
+  @override
+  String get lsMost1 =>
+      'Katika dama za Kimataifa lazima ule vipande vingi zaidi. Tafuta kula kunakochukua viwili.';
+
+  @override
+  String get lsShotTitle => 'Mbinu yako ya kwanza: mbili kwa moja';
+
+  @override
+  String get lsShot1 =>
+      'Toa kipande kimoja ili mpinzani alazimike kukila. Kisha wewe unakula viwili! Tafuta hatua.';
+
+  @override
+  String get lsWinTitle => 'Kushinda mchezo';
+
+  @override
+  String get lsWin1 =>
+      'Unashinda mpinzani akikosa vipande au akishindwa kusogea. Kula kipande cha mwisho.';
+
+  @override
+  String get myGames => 'Michezo yangu';
+
+  @override
+  String get recentGames => 'Michezo ya karibuni';
+
+  @override
+  String get seeAll => 'Ona yote';
+
+  @override
+  String get noGamesYet =>
+      'Michezo uliyomaliza itaonekana hapa, tayari kuchambuliwa.';
+
+  @override
+  String gamesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Michezo $n',
+      one: 'Mchezo 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdn => 'Fungua mchezo wa PDN';
+
+  @override
+  String get pastePdnHint => 'Bandika maandishi ya mchezo hapa';
+
+  @override
+  String get pdnInvalid => 'Maandishi haya si mchezo unaosomeka.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'Hatua ya $n si halali katika mchezo huu.';
+  }
+
+  @override
+  String get deleteGame => 'Futa';
+
+  @override
+  String get reasonAbandoned => 'mpinzani ameondoka';
+
+  @override
+  String get reasonAgreed => 'makubaliano';
+
+  @override
+  String get reasonAborted => 'umesitishwa';
+
+  @override
+  String get playOnline => 'Cheza mtandaoni';
+
+  @override
+  String playersOnline(int n) {
+    return '$n mtandaoni';
+  }
+
+  @override
+  String get offline => 'Nje ya mtandao';
+
+  @override
+  String get connecting => 'Inaunganisha…';
+
+  @override
+  String get guestCasual =>
+      'Unacheza kama mgeni: michezo ya kirafiki tu. Ingia (Mipangilio) kwa michezo ya viwango.';
+
+  @override
+  String get playFriend => 'Cheza na rafiki';
+
+  @override
+  String get watchTv => 'Tazama';
+
+  @override
+  String get continueGame => 'Mchezo wako bado unaendelea: endelea';
+
+  @override
+  String get lookingForOpponent => 'Inatafuta mpinzani…';
+
+  @override
+  String get clockLabel => 'Saa';
+
+  @override
+  String get randomColour => 'Bahati nasibu';
+
+  @override
+  String get makeLink => 'Tengeneza kiungo cha mwaliko';
+
+  @override
+  String get sendThisLink => 'Mtumie rafiki yako kiungo hiki:';
+
+  @override
+  String orCode(String code) {
+    return 'au msimbo $code';
+  }
+
+  @override
+  String get waitingForFriend => 'Inamsubiri rafiki yako akifungue…';
+
+  @override
+  String get haveCode => 'Umepewa msimbo na rafiki?';
+
+  @override
+  String get enterCode => 'Msimbo au kiungo';
+
+  @override
+  String get watching => 'Unatazama mchezo huu.';
+
+  @override
+  String get drawOffered => 'Mpinzani wako anapendekeza sare.';
+
+  @override
+  String get takebackOffered => 'Mpinzani wako anaomba kurudisha hatua.';
+
+  @override
+  String get rematchOffered => 'Mpinzani wako anataka marudiano.';
+
+  @override
+  String get accept => 'Kubali';
+
+  @override
+  String get decline => 'Hapana';
+
+  @override
+  String get drawDeclined => 'Sare imekataliwa.';
+
+  @override
+  String get takebackDeclined => 'Kurudisha kumekataliwa.';
+
+  @override
+  String get rematchDeclined => 'Marudiano yamekataliwa.';
+
+  @override
+  String opponentLeftWait(int n) {
+    return 'Mpinzani wako ameondoka. Unaweza kudai ushindi baada ya sekunde $n.';
+  }
+
+  @override
+  String get opponentLeft => 'Mpinzani wako ameondoka.';
+
+  @override
+  String get claimWin => 'Dai ushindi';
+
+  @override
+  String ratingChange(String rating, String change) {
+    return 'Kiwango chako: $rating ($change)';
+  }
+
+  @override
+  String get newOpponent => 'Mpinzani mpya';
+
+  @override
+  String get rematch => 'Marudiano';
+
+  @override
+  String get rematchSent => 'Marudiano yameombwa';
+
+  @override
+  String get abort => 'Ghairi mchezo';
+
+  @override
+  String get offerDraw => 'Pendekeza sare';
+
+  @override
+  String get drawSent => 'Sare imependekezwa';
+
+  @override
+  String get askTakeback => 'Omba kurudisha';
+
+  @override
+  String get chat => 'Gumzo';
+
+  @override
+  String get showChat => 'Onyesha';
+
+  @override
+  String get hideChat => 'Ficha';
+
+  @override
+  String get noChat => 'Sema jambo!';
+
+  @override
+  String get typeMessage => 'Ujumbe';
+
+  @override
+  String get send => 'Tuma';
+
+  @override
+  String get chatHello => 'Habari!';
+
+  @override
+  String get chatGoodLuck => 'Bahati njema!';
+
+  @override
+  String get chatHaveFun => 'Furahia!';
+
+  @override
+  String get chatThanks => 'Asante!';
+
+  @override
+  String get chatWellPlayed => 'Umecheza vizuri!';
+
+  @override
+  String get chatOops => 'Lo!';
+
+  @override
+  String get chatGoodGame => 'Mchezo mzuri!';
+
+  @override
+  String get chatRematch => 'Marudiano?';
+
+  @override
+  String get errGeneric => 'Kuna tatizo. Tafadhali jaribu tena.';
+
+  @override
+  String get errNoChallenge => 'Msimbo huo si sahihi au umeisha muda.';
+
+  @override
+  String get errOwnChallenge => 'Huo ni mwaliko wako mwenyewe. Mtumie rafiki.';
+
+  @override
+  String get errNeedsAccount => 'Ingia kwanza ili kufanya hivi.';
+
+  @override
+  String get errNeedsEntry =>
+      'Jisajili kwenye mashindano kwanza (kichupo cha Mashindano).';
+
+  @override
+  String get errTournamentFull => 'Mashindano yamejaa.';
+
+  @override
+  String get errTournamentClosed => 'Mashindano yamekwisha.';
+
+  @override
+  String get errTooFast => 'Punguza kasi kidogo.';
+
+  @override
+  String get account => 'Akaunti';
+
+  @override
+  String get accountsOff => 'Akaunti za mtandaoni bado hazijawashwa.';
+
+  @override
+  String get signIn => 'Ingia';
+
+  @override
+  String get signInWhy =>
+      'Akaunti huhifadhi kiwango chako, hukuruhusu kuingia mashindano ya kulipia na kutumia pochi.';
+
+  @override
+  String get createAccount => 'Fungua akaunti';
+
+  @override
+  String get username => 'Jina la mtumiaji';
+
+  @override
+  String get usernameRule => 'Herufi, namba au _ 3 hadi 20';
+
+  @override
+  String get email => 'Barua pepe';
+
+  @override
+  String get password => 'Nenosiri';
+
+  @override
+  String get passwordRule => 'Tumia angalau herufi 8.';
+
+  @override
+  String get checkEmail =>
+      'Angalia barua pepe yako kuthibitisha akaunti, kisha uingie.';
+
+  @override
+  String get signInGoogle => 'Ingia kwa Google';
+
+  @override
+  String get haveAccount => 'Tayari nina akaunti';
+
+  @override
+  String get noAccount => 'Mgeni? Fungua akaunti';
+
+  @override
+  String get forgotPassword => 'Umesahau nenosiri?';
+
+  @override
+  String get resetSent => 'Tumekutumia barua pepe ya kuweka nenosiri jipya.';
+
+  @override
+  String get signOut => 'Toka';
+
+  @override
+  String get changeUsername => 'Badilisha jina';
+
+  @override
+  String get usernameTaken => 'Jina hilo limeshachukuliwa.';
+
+  @override
+  String get ratings => 'Viwango';
+
+  @override
+  String get noRatingsYet => 'Cheza mchezo wa viwango upate kiwango.';
+
+  @override
+  String get wallet => 'Pochi';
+
+  @override
+  String get balance => 'Salio';
+
+  @override
+  String get addMoney => 'Ongeza pesa';
+
+  @override
+  String get takeOut => 'Toa pesa';
+
+  @override
+  String get payoutDetails => 'Taarifa za malipo';
+
+  @override
+  String get history => 'Historia';
+
+  @override
+  String get noHistory => 'Bado hakuna kitu.';
+
+  @override
+  String get walletSafety =>
+      'Pesa husafiri kupitia MTN, Airtel na mitandao mingine ya pesa za simu tu. Hatukuombi PIN yako kamwe.';
+
+  @override
+  String get approveOnPhone => 'Thibitisha malipo kwenye simu yako';
+
+  @override
+  String get approveOnPhoneSub =>
+      'Weka PIN ya pesa za simu kwenye ujumbe utakaotokea. Skrini hii itajisasisha yenyewe.';
+
+  @override
+  String get phoneNumber => 'Namba ya pesa za simu';
+
+  @override
+  String get amountUgx => 'Kiasi (UGX)';
+
+  @override
+  String get continueText => 'Endelea';
+
+  @override
+  String get soon => 'karibuni';
+
+  @override
+  String get testMoney => 'Pesa za majaribio';
+
+  @override
+  String get paymentFailed => 'Malipo hayakufanikiwa.';
+
+  @override
+  String get paymentSlow =>
+      'Mtandao bado haujajibu. Angalia historia baada ya dakika chache.';
+
+  @override
+  String get withdrawSent =>
+      'Imetumwa. Pesa zitafika kwenye simu yako hivi karibuni.';
+
+  @override
+  String sendsTo(String network, String number) {
+    return 'Inatuma kwa $network $number';
+  }
+
+  @override
+  String get networkNotConnected => 'Mtandao huu bado haujaunganishwa.';
+
+  @override
+  String get badAmount => 'Angalia kiasi.';
+
+  @override
+  String get badNumber => 'Angalia namba ya simu.';
+
+  @override
+  String get notEnoughMoney => 'Pesa hazitoshi kwenye pochi yako.';
+
+  @override
+  String get addPayoutFirst => 'Weka taarifa za malipo kwanza.';
+
+  @override
+  String get nameTooShort => 'Andika jina lako kamili.';
+
+  @override
+  String get payoutWhy =>
+      'Zawadi na pesa unazotoa huenda kwenye namba hii tu. Andika jina lako kama lilivyosajiliwa kwenye namba, ili pesa zisiende kwa mtu mwingine. Ni wewe tu unayeona taarifa hizi.';
+
+  @override
+  String get legalName => 'Jina kamili (kama kwenye namba)';
+
+  @override
+  String get save => 'Hifadhi';
+
+  @override
+  String get ledgerDeposit => 'Pesa zimeongezwa';
+
+  @override
+  String get ledgerWithdrawal => 'Pesa zimetolewa';
+
+  @override
+  String get ledgerWithdrawalBack => 'Utoaji umerudishwa';
+
+  @override
+  String get ledgerEntry => 'Ada ya mashindano';
+
+  @override
+  String get ledgerRefund => 'Ada imerudishwa';
+
+  @override
+  String get ledgerPrize => 'Zawadi';
+
+  @override
+  String get ledgerPool => 'Zawadi zimefungwa';
+
+  @override
+  String get ledgerPoolBack => 'Zawadi zimerudishwa';
+
+  @override
+  String get ledgerHost => 'Ada za washiriki (mwandaaji)';
+
+  @override
+  String get ledgerCreation => 'Ada ya kuunda';
+
+  @override
+  String get ledgerSponsor => 'Muonekano wa mdhamini';
+
+  @override
+  String get liveTournaments => 'Mashindano ya mtandaoni';
+
+  @override
+  String get signInToEnter => 'Ingia ili ushiriki';
+
+  @override
+  String get enterTournament => 'Shiriki';
+
+  @override
+  String get enterFree => 'Mashindano haya ni bure. Ushiriki?';
+
+  @override
+  String enterPays(String amount) {
+    return '$amount zitalipwa kutoka pochi yako. Ukiondoka kabla ya kuanza, utarudishiwa zote.';
+  }
+
+  @override
+  String get youAreIn => 'Umesajiliwa! Rudi muda wa kuanza.';
+
+  @override
+  String get readyToPlay => 'Nipo, nipangie mpinzani';
+
+  @override
+  String get leaveRefund => 'Ondoka nirudishiwe ada';
+
+  @override
+  String get refunded => 'Umeondoka. Ada imerudi kwenye pochi yako.';
+
+  @override
+  String get standings => 'Msimamo';
+
+  @override
+  String get noStandingsYet => 'Jedwali litaonekana mashindano yakianza.';
+
+  @override
+  String gamesPlayed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Michezo $n',
+      one: 'Mchezo 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String points(int n) {
+    return 'Alama $n';
+  }
+
+  @override
+  String get paidFromWallet => 'Hii inalipwa sasa kutoka pochi yako.';
+
+  @override
+  String get tournamentCreated =>
+      'Mashindano yameundwa. Washirikishe wachezaji!';
 }

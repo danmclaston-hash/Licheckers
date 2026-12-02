@@ -6,7 +6,10 @@ import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'bot_runner.dart';
+import 'board_session.dart';
+import 'engine_runner.dart';
+import 'game_archive.dart';
+import 'i18n.dart';
 
 /// A chess-style clock: minutes for each player, plus seconds added after
 /// every move. "3+2" = 3 minutes each, +2 seconds per move.
@@ -41,15 +44,26 @@ class GameSetup {
 enum GameSound { move, capture, king, lowTime, end }
 
 /// Holds one game on this device: taps, moves, the bot, clocks, undo, resign.
-class GameController extends ChangeNotifier {
+class GameController extends ChangeNotifier implements BoardSession {
+  /// Called once when a game ends, so it can be saved for review.
+  final void Function(GameController)? onFinished;
+  GameController({this.onFinished});
+
   GameSetup? setup;
+  @override
+  @override
   Game? game;
+  @override
   int? selected;
+  @override
   bool thinking = false;
 
   /// Used by the board to animate the last move.
+  @override
   Position? prevPosition;
+  @override
   Move? lastMove;
+  @override
   int moveSerial = 0;
 
   /// How long one sliding step takes; the bot waits for the animation.
@@ -60,6 +74,7 @@ class GameController extends ChangeNotifier {
 
   /// Looking back at an earlier position (null = the live game).
   /// 0 = the start, n = after the n-th move.
+  @override
   int? viewIndex;
 
   int? _resignedSide;
@@ -74,8 +89,10 @@ class GameController extends ChangeNotifier {
   bool _lowWarned = false;
 
   bool get active => game != null;
+  @override
   bool get hasClock => setup?.clock != null;
 
+  @override
   GameResult get result {
     if (_resignedSide != null) {
       return _resignedSide == white ? GameResult.blackWins : GameResult.whiteWins;
@@ -87,7 +104,38 @@ class GameController extends ChangeNotifier {
   }
 
   bool get over => result != GameResult.ongoing;
+  bool _reported = false;
 
+  /// Tell [onFinished] once, the first time the game is seen to be over.
+  void _reportIfOver() {
+    if (!over || _reported) return;
+    _reported = true;
+    onFinished?.call(this);
+  }
+
+  @override
+  int get bottomSide {
+    final s = setup;
+    // Against the computer your side is at the bottom. With two players on
+    // one device the board stays still.
+    return s != null && s.bot != null ? s.humanSide : white;
+  }
+
+  @override
+  String playerName(L l, int side) {
+    final s = setup;
+    if (s?.bot != null) return side == s!.humanSide ? l.you : s.bot!.name;
+    return side == white ? l.white : l.black;
+  }
+
+  @override
+  String? playerNote(int side) {
+    final s = setup;
+    if (s?.bot == null || side == s!.humanSide) return null;
+    return '${s.bot!.level}';
+  }
+
+  @override
   String? get resultReason => _resignedSide != null
       ? 'resignation'
       : _flaggedSide != null
@@ -96,10 +144,12 @@ class GameController extends ChangeNotifier {
 
   /// The clock runs from the second move on (the first move is free, like
   /// on lichess), and stops when the game ends.
+  @override
   bool get clockRunning =>
       hasClock && !over && (game?.moves.isNotEmpty ?? false) && _turnStart != null;
 
   /// Milliseconds left for [side], counting down live for the side to move.
+  @override
   int timeLeft(int side) {
     if (!hasClock) return 0;
     var ms = _left[side];
@@ -116,6 +166,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// The position the board shows: live, or an earlier one while browsing.
+  @override
   Position? get shownPosition {
     final g = game, v = viewIndex;
     if (g == null) return null;
@@ -124,6 +175,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// Squares the selected piece can go to.
+  @override
   Set<int> get targets {
     final g = game, sel = selected;
     if (g == null || sel == null) return const {};
@@ -131,6 +183,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// When a capture is forced: the pieces that are allowed to move.
+  @override
   Set<int> get mustMove {
     final g = game;
     if (g == null || !humanToMove) return const {};
@@ -152,6 +205,7 @@ class GameController extends ChangeNotifier {
     viewIndex = null;
     _resignedSide = null;
     _flaggedSide = null;
+    _reported = false;
     _lowWarned = false;
     _turnStart = null;
     final base = s.clock?.baseMs ?? 0;
@@ -171,6 +225,7 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   void tap(int sq) {
     final g = game;
     if (g == null || !humanToMove || thinking) return;
@@ -214,6 +269,7 @@ class GameController extends ChangeNotifier {
     if (over) {
       _flagTimer?.cancel();
       onSound?.call(GameSound.end);
+      _reportIfOver();
     } else {
       onSound?.call(m.isCapture
           ? GameSound.capture
@@ -248,6 +304,7 @@ class GameController extends ChangeNotifier {
       cancelBot();
       thinking = false;
       onSound?.call(GameSound.end);
+      _reportIfOver();
       notifyListeners();
       return;
     }
@@ -343,6 +400,7 @@ class GameController extends ChangeNotifier {
     thinking = false;
     _resignedSide = s.bot != null ? s.humanSide : g.position.turn;
     onSound?.call(GameSound.end);
+    _reportIfOver();
     notifyListeners();
   }
 
@@ -357,6 +415,7 @@ class GameController extends ChangeNotifier {
 
   // ---- Browsing earlier positions ----
 
+  @override
   void viewMove(int index) {
     final g = game;
     if (g == null) return;
@@ -365,17 +424,20 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   void stepBack() {
     final g = game;
     if (g == null || g.moves.isEmpty) return;
     viewMove((viewIndex ?? g.moves.length) - 1);
   }
 
+  @override
   void stepForward() {
     final v = viewIndex;
     if (v != null) viewMove(v + 1);
   }
 
+  @override
   void backToLive() => viewMove(1 << 30);
 
   @override
@@ -385,5 +447,6 @@ class GameController extends ChangeNotifier {
   }
 }
 
-final gameProvider =
-    ChangeNotifierProvider<GameController>((_) => GameController());
+final gameProvider = ChangeNotifierProvider<GameController>((ref) =>
+    GameController(
+        onFinished: (c) => ref.read(archiveProvider.notifier).saveLocal(c)));

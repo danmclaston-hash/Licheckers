@@ -1,0 +1,11 @@
+name: licheckers_shared
+description: Code shared by the Licheckers app and server - ratings, tournament pairing, the online message format and chat rules. Pure Dart.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dev_dependencies:
+  test: ^1.25.0
+dependencies:
+  checkers_core:
+    path: ../checkers_core

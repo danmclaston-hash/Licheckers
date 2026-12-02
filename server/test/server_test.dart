@@ -1,0 +1,311 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:async/async.dart';
+import 'package:checkers_core/checkers_core.dart';
+import 'package:licheckers_server/licheckers_server.dart';
+import 'package:licheckers_shared/licheckers_shared.dart';
+import 'package:test/test.dart';
+import 'package:web_socket_channel/io.dart';
+
+/// A pretend app: connects, says hello, and reads messages in order.
+class Client {
+  final IOWebSocketChannel ch;
+  final StreamQueue<Map<String, dynamic>> q;
+  Client._(this.ch)
+      : q = StreamQueue(ch.stream.map((e) => jsonDecode(e as String) as Map<String, dynamic>));
+
+  static Future<Client> connect(int port, {String? token, String? guestId}) async {
+    final c = Client._(IOWebSocketChannel.connect('ws://127.0.0.1:$port/ws'));
+    c.send({'t': Msg.hello, 'token': ?token, 'guestId': ?guestId});
+    await c.next(Msg.welcome);
+    return c;
+  }
+
+  void send(Map<String, Object?> m) => ch.sink.add(jsonEncode(m));
+
+  /// The next message of [type] (others are skipped).
+  Future<Map<String, dynamic>> next(String type,
+      {Duration timeout = const Duration(seconds: 5),
+      bool Function(Map<String, dynamic>)? where}) async {
+    while (true) {
+      final m = await q.next.timeout(timeout);
+      if (m['t'] == type && (where == null || where(m))) return m;
+    }
+  }
+
+  Future<void> close() => ch.sink.close();
+}
+
+late HttpServer server;
+late Hub hub;
+late MemoryStore store;
+int get port => server.port;
+
+Future<(Client, Client, String)> pairUp({bool rated = true, String variant = 'english',
+    int base = 3, int inc = 2}) async {
+  final a = await Client.connect(port, token: 'u1:Amina');
+  final b = await Client.connect(port, token: 'u2:Kato');
+  for (final c in [a, b]) {
+    c.send({'t': Msg.seek, 'variant': variant, 'base': base, 'inc': inc, 'rated': rated});
+  }
+  final ga = await a.next(Msg.gameState);
+  await b.next(Msg.gameState);
+  return (a, b, (ga['game'] as Map)['id'] as String);
+}
+
+/// The client playing white, and the game replayed from its snapshot.
+Future<(Client white, Client black)> colours(Client a, Client b, String id) async {
+  final snap = hub.rooms[id]!;
+  return snap.whiteId.id == 'u1' ? (a, b) : (b, a);
+}
+
+Future<void> play(Client c, String id, Move m) async {
+  final r = hub.rooms[id]!;
+  c.send({'t': Msg.move, 'game': id, 'ply': r.game.moves.length, 'move': encodeMove(m)});
+}
+
+void main() {
+  setUp(() async {
+    store = MemoryStore();
+    hub = Hub(
+      auth: DevAuthenticator(),
+      store: store,
+      times: const RoomTimes(
+          reconnectGrace: Duration(milliseconds: 300),
+          firstMove: Duration(seconds: 3)),
+    );
+    server = await serve(hub, port: 0, address: InternetAddress.loopbackIPv4);
+  });
+  tearDown(() async {
+    hub.stop();
+    await server.close(force: true);
+  });
+
+  test('two seekers in the same pool are paired', () async {
+    final (a, b, id) = await pairUp();
+    expect(hub.rooms[id]!.rated, isTrue);
+    await a.close();
+    await b.close();
+  });
+
+  test('moves are checked; an illegal move is refused', () async {
+    final (a, b, id) = await pairUp();
+    final (w, bl) = await colours(a, b, id);
+    final room = hub.rooms[id]!;
+    // English: black moves first.
+    final first = room.game.position.turn == 0 ? w : bl;
+    final other = first == w ? bl : w;
+    other.send({'t': Msg.move, 'game': id, 'ply': 0, 'move': [0, 9]});
+    expect((await other.next(Msg.error))['code'], ErrorCode.notYourTurn);
+    first.send({'t': Msg.move, 'game': id, 'ply': 0, 'move': [0, 63]});
+    expect((await first.next(Msg.error))['code'], ErrorCode.illegalMove);
+    await play(first, id, room.game.legal.first);
+    final mv = await other.next(Msg.gameMove);
+    expect(mv['ply'], 0);
+    await a.close();
+    await b.close();
+  });
+
+  test('resigning ends a rated game and changes both ratings', () async {
+    final (a, b, id) = await pairUp();
+    a.send({'t': Msg.resign, 'game': id});
+    final end = await b.next(Msg.gameEnd);
+    expect(end['reason'], EndReason.resign);
+    final ratings = end['ratings'] as Map;
+    final amina = hub.rooms[id]!.whiteId.id == 'u1' ? ratings['white'] : ratings['black'];
+    expect((amina as List)[1], lessThan(amina[0] as int));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(store.games, hasLength(1));
+    expect(store.games.single.pdn, contains('[White'));
+    await a.close();
+    await b.close();
+  });
+
+  test('guests can only play casual games', () async {
+    final a = await Client.connect(port, guestId: 'g_aaaaaaaaaaaaaaaaaaaa');
+    final b = await Client.connect(port, guestId: 'g_bbbbbbbbbbbbbbbbbbbb');
+    for (final c in [a, b]) {
+      c.send({'t': Msg.seek, 'variant': 'russian', 'base': 5, 'inc': 3, 'rated': true});
+    }
+    final g = await a.next(Msg.gameState);
+    expect((g['game'] as Map)['rated'], isFalse);
+    await a.close();
+    await b.close();
+  });
+
+  test('friend challenge by code', () async {
+    final a = await Client.connect(port, token: 'u1:Amina');
+    final b = await Client.connect(port, token: 'u2:Kato');
+    a.send({'t': Msg.challengeCreate, 'variant': 'international', 'base': 10, 'inc': 5, 'colour': 'white'});
+    final code = (await a.next(Msg.challengeMade))['code'] as String;
+    a.send({'t': Msg.challengeAccept, 'code': code});
+    expect((await a.next(Msg.error))['code'], ErrorCode.ownChallenge);
+    b.send({'t': Msg.challengeAccept, 'code': code});
+    final g = (await a.next(Msg.gameState))['game'] as Map;
+    expect((g['white'] as Map)['name'], 'Amina');
+    expect(g['variant'], 'international');
+    await a.close();
+    await b.close();
+  });
+
+  test('draw offer accepted ends the game as a draw', () async {
+    final (a, b, id) = await pairUp(rated: false);
+    a.send({'t': Msg.drawOffer, 'game': id});
+    final offer = await b.next(Msg.offer);
+    expect(offer['kind'], 'draw');
+    b.send({'t': Msg.drawAnswer, 'game': id, 'yes': true});
+    final end = await a.next(Msg.gameEnd);
+    expect(end['result'], 'draw');
+    expect(end['reason'], EndReason.agreed);
+    await a.close();
+    await b.close();
+  });
+
+  test('chat is cleaned and reaches watchers; watchers cannot write', () async {
+    final (a, b, id) = await pairUp(rated: false);
+    final watcher = await Client.connect(port, token: 'u3:Nakato');
+    watcher.send({'t': Msg.watch, 'game': id});
+    await watcher.next(Msg.gameState);
+    a.send({'t': Msg.chat, 'game': id, 'text': 'call me 0772 123 456'});
+    final line = await watcher.next(Msg.chatLine);
+    expect(line['text'], 'call me [number]');
+    b.send({'t': Msg.chat, 'game': id, 'preset': 'goodLuck'});
+    expect((await a.next(Msg.chatLine, where: (m) => m['preset'] != null))['preset'],
+        'goodLuck');
+    watcher.send({'t': Msg.chat, 'game': id, 'text': 'hi'});
+    expect((await watcher.next(Msg.error))['code'], ErrorCode.badMessage);
+    for (final c in [a, b, watcher]) {
+      await c.close();
+    }
+  });
+
+  test('reconnect: the game comes back; after the grace time a win can be claimed',
+      () async {
+    final (a, b, id) = await pairUp(rated: false);
+    await a.close();
+    final gone = await b.next(Msg.opponentGone);
+    expect(gone['claimInMs'], 300);
+    b.send({'t': Msg.claimWin, 'game': id});
+    expect((await b.next(Msg.error))['code'], ErrorCode.badMessage); // too early
+    final back = await Client.connect(port, token: 'u1:Amina');
+    final again = await back.next(Msg.gameState);
+    expect((again['game'] as Map)['id'], id);
+    await b.next(Msg.opponentBack);
+    await back.close();
+    await b.next(Msg.opponentGone);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    b.send({'t': Msg.claimWin, 'game': id});
+    final end = await b.next(Msg.gameEnd);
+    expect(end['reason'], EndReason.abandoned);
+    await b.close();
+  });
+
+  test('takeback with consent, then a rematch swaps colours', () async {
+    final (a, b, id) = await pairUp(rated: false);
+    final (w, bl) = await colours(a, b, id);
+    final room = hub.rooms[id]!;
+    final first = room.game.position.turn == 0 ? w : bl;
+    final second = first == w ? bl : w;
+    await play(first, id, room.game.legal.first);
+    await second.next(Msg.gameMove);
+    first.send({'t': Msg.takebackOffer, 'game': id});
+    await second.next(Msg.offer);
+    second.send({'t': Msg.takebackAnswer, 'game': id, 'yes': true});
+    final st = await first.next(Msg.gameState);
+    expect((st['game'] as Map)['moves'], isEmpty);
+    first.send({'t': Msg.resign, 'game': id});
+    await second.next(Msg.gameEnd);
+    first.send({'t': Msg.rematchOffer, 'game': id});
+    await second.next(Msg.offer);
+    second.send({'t': Msg.rematchAnswer, 'game': id, 'yes': true});
+    final g = (await first.next(Msg.gameState))['game'] as Map;
+    expect(g['id'], isNot(id));
+    expect((g['white'] as Map)['id'], room.blackId.id);
+    await a.close();
+    await b.close();
+  });
+
+  test('time runs out: the side to move loses on time', () async {
+    final (a, b, id) = await pairUp(rated: false, base: 0, inc: 1);
+    final (w, bl) = await colours(a, b, id);
+    final room = hub.rooms[id]!;
+    Client mover() => room.game.position.turn == 0 ? w : bl;
+    for (var i = 0; i < 2; i++) {
+      final c = mover();
+      await play(c, id, room.game.legal.first);
+      await c.next(Msg.gameMove);
+    }
+    final end = await a.next(Msg.gameEnd, timeout: const Duration(seconds: 4));
+    expect(end['reason'], EndReason.time);
+    await a.close();
+    await b.close();
+  });
+
+  test('TV shows the strongest game', () async {
+    final (a, b, id) = await pairUp(rated: false);
+    final tv = await Client.connect(port, guestId: 'g_cccccccccccccccccccc');
+    tv.send({'t': Msg.tv});
+    final g = await tv.next(Msg.tvGame);
+    expect((g['game'] as Map)['id'], id);
+    for (final c in [a, b, tv]) {
+      await c.close();
+    }
+  });
+
+  test('arena: joined players are paired as soon as the event starts', () async {
+    store.tournaments.add(TournamentSpec(
+      id: 't1', name: 'Test Arena', variant: 'english', format: 'arena',
+      baseMin: 3, incSec: 0,
+      startsAt: DateTime.now().subtract(const Duration(seconds: 1)),
+      durationMin: 30,
+    ));
+    await hub.refreshTournaments();
+    final players = [
+      for (var i = 0; i < 4; i++) await Client.connect(port, token: 'p$i:Player $i')
+    ];
+    for (final p in players) {
+      p.send({'t': Msg.tourJoin, 'id': 't1'});
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await hub.tick();
+    for (final p in players) {
+      final g = await p.next(Msg.gameState);
+      expect((g['game'] as Map)['tour'], 't1');
+    }
+    final t = hub.tours['t1']!;
+    expect(t.playing, hasLength(4));
+    // One game ends: points go to the winner and the table updates.
+    final roomId = t.playing.values.first;
+    final r = hub.rooms[roomId]!;
+    final loser = players.firstWhere((p) => p == players[int.parse(r.whiteId.id.substring(1))]);
+    loser.send({'t': Msg.resign, 'game': roomId});
+    final st = await players[int.parse(r.blackId.id.substring(1))].next(
+        Msg.tourState,
+        where: (m) => (((m['tour'] as Map)['standings'] as List).first as Map)['points'] == 3);
+    final top = ((st['tour'] as Map)['standings'] as List).first as Map;
+    expect(top['points'], 3);
+    for (final p in players) {
+      await p.close();
+    }
+  });
+
+  test('a paid tournament refuses players who have not paid', () async {
+    store.tournaments.add(TournamentSpec(
+      id: 'paid', name: 'Cup', variant: 'english', format: 'swiss',
+      baseMin: 5, incSec: 3, startsAt: DateTime.now().add(const Duration(hours: 1)),
+      durationMin: 120, feeUgx: 5000,
+    ));
+    store.entries['paid'] = {'u9'};
+    await hub.refreshTournaments();
+    final a = await Client.connect(port, token: 'u1:Amina');
+    a.send({'t': Msg.tourJoin, 'id': 'paid'});
+    expect((await a.next(Msg.error))['code'], ErrorCode.needsEntryFee);
+    final g = await Client.connect(port, guestId: 'g_dddddddddddddddddddd');
+    g.send({'t': Msg.tourJoin, 'id': 'paid'});
+    expect((await g.next(Msg.error))['code'], ErrorCode.needsAccount);
+    await a.close();
+    await g.close();
+  });
+}

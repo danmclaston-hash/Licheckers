@@ -1,4 +1,4 @@
-// The bot's brain as a browser Web Worker. Build it with:
+// The engine (bot moves and game review) as a browser Web Worker. Build it with:
 //   dart compile js -O2 -o app/web/bot_worker.js packages/checkers_engine/bin/bot_worker.dart
 import 'dart:js_interop';
 
@@ -20,7 +20,7 @@ void main() {
   _self.onmessage = ((_Msg e) {
     String out;
     try {
-      out = runBotJob((e.data as JSString).toDart);
+      out = runEngineJob((e.data as JSString).toDart);
     } catch (err) {
       out = 'ERROR $err';
     }

@@ -5,6 +5,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+
+import '../online/account.dart';
+import '../online/config.dart';
+import '../online/online_tournaments.dart';
 
 import '../i18n.dart';
 import '../info_tip.dart';
@@ -233,6 +238,9 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   Future<void> _create() async {
     final pay = d.totalToPay(isDeveloper: kDeveloperAccount);
     final l = context.l;
+    // Signed in with accounts switched on: a real tournament, paid from
+    // the wallet. Otherwise a demo on this device.
+    final online = OnlineConfig.accounts && ref.read(accountProvider) != null;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -242,7 +250,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
           '  ${l.confirmPool(ugx(d.poolUgx))}\n'
           '  ${l.confirmFee(kDeveloperAccount ? l.free : ugx(creationFeeUgx))}\n'
           '${d.sponsorFee > 0 ? '  ${l.confirmSponsor(ugx(d.sponsorFee))}\n' : ''}'
-          '\n${l.confirmRules}\n\n${l.demoNoMoney}',
+          '\n${l.confirmRules}\n\n${online ? l.paidFromWallet : l.demoNoMoney}',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.back)),
@@ -252,8 +260,24 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     );
     if (ok != true || !mounted) return;
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    final r = Random();
-    final id = List.generate(5, (_) => chars[r.nextInt(chars.length)]).join();
+    final r = Random.secure();
+    final id = List.generate(online ? 8 : 5, (_) => chars[r.nextInt(chars.length)]).join();
+    if (online) {
+      try {
+        await ref.read(tournamentApiProvider).create(id, d);
+      } on PostgrestException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(e.message.contains('not enough money') ? l.notEnoughMoney : e.message)));
+        return;
+      }
+      if (!mounted) return;
+      ref.invalidate(onlineTournamentsProvider);
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.tournamentCreated)));
+      return;
+    }
     final t = Tournament(id, d, l.you, mine: true);
     ref.read(tournamentsProvider.notifier).add(t);
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(

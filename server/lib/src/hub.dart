@@ -1,0 +1,609 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:checkers_core/checkers_core.dart';
+import 'package:licheckers_shared/licheckers_shared.dart';
+
+import 'arena.dart';
+import 'auth.dart';
+import 'conn.dart';
+import 'room.dart';
+import 'store.dart';
+
+class _Seek {
+  final Identity who;
+  final Rating rating;
+  final DateTime since;
+  _Seek(this.who, this.rating, this.since);
+}
+
+class _Challenge {
+  final String code;
+  final Identity by;
+  final String variant;
+  final int base, inc;
+  final bool rated;
+
+  /// 'white', 'black' or 'random'.
+  final String colour;
+  final DateTime created;
+  _Challenge(this.code, this.by, this.variant, this.base, this.inc, this.rated,
+      this.colour, this.created);
+}
+
+/// The heart of the server: who is connected, the lobby, every game and
+/// every live tournament. One instance per server process.
+class Hub {
+  final Authenticator auth;
+  final Store store;
+  final RoomTimes times;
+  final bool allowGuests;
+  final _rng = Random.secure();
+
+  final _conns = <Conn>{};
+  final _byUser = <String, Set<Conn>>{};
+  final rooms = <String, Room>{};
+  final _roomRatings = <String, (Rating, Rating, String)>{};
+  final _seeks = <String, List<_Seek>>{};
+  final _challenges = <String, _Challenge>{};
+  final tours = <String, LiveTournament>{};
+  Timer? _tick;
+  int _ticks = 0;
+
+  Hub({
+    required this.auth,
+    required this.store,
+    this.times = const RoomTimes(),
+    this.allowGuests = true,
+  });
+
+  /// Start the once-a-second housekeeping (pairing, tournaments).
+  void start() {
+    _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    unawaited(refreshTournaments());
+  }
+
+  void stop() {
+    _tick?.cancel();
+    for (final r in rooms.values) {
+      r.dispose();
+    }
+  }
+
+  bool isOnline(String userId) => (_byUser[userId]?.isNotEmpty ?? false);
+
+  void toUser(String userId, Map<String, Object?> msg) {
+    for (final c in _byUser[userId] ?? const <Conn>{}) {
+      c.send(msg);
+    }
+  }
+
+  String _newId(int len) {
+    const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return String.fromCharCodes(
+        [for (var i = 0; i < len; i++) abc.codeUnitAt(_rng.nextInt(abc.length))]);
+  }
+
+  // ---------------------------------------------------------------------
+  // Connections
+  // ---------------------------------------------------------------------
+
+  void connected(Conn c) => _conns.add(c);
+
+  void disconnected(Conn c) {
+    _conns.remove(c);
+    for (final g in c.watching) {
+      rooms[g]?.spectators.remove(c);
+    }
+    final who = c.who;
+    if (who == null) return;
+    final set = _byUser[who.id];
+    set?.remove(c);
+    if (set != null && set.isNotEmpty) return;
+    _byUser.remove(who.id);
+    // Gone completely: stop seeking, tell opponents, step out of events.
+    for (final list in _seeks.values) {
+      list.removeWhere((s) => s.who.id == who.id);
+    }
+    for (final r in rooms.values) {
+      if (!r.over && r.sideOf(who.id) != null) r.playerLeft(who.id);
+    }
+    for (final t in tours.values) {
+      if (t.present.remove(who.id)) _sendTour(t);
+    }
+  }
+
+  /// Handle one text message from [c].
+  Future<void> receive(Conn c, String text) async {
+    Map<String, dynamic> m;
+    try {
+      m = jsonDecode(text) as Map<String, dynamic>;
+    } catch (_) {
+      return c.send({'t': Msg.error, 'code': ErrorCode.badMessage});
+    }
+    final type = m['t'];
+    if (type == Msg.ping) return c.send({'t': Msg.pong});
+    if (type == Msg.hello) return _hello(c, m);
+    final who = c.who;
+    if (who == null) {
+      return c.send({'t': Msg.error, 'code': ErrorCode.notSignedIn});
+    }
+    String? err;
+    try {
+      err = await _dispatch(c, who, type as String?, m);
+    } catch (e) {
+      err = ErrorCode.badMessage;
+    }
+    if (err != null) c.send({'t': Msg.error, 'code': err, 'for': type});
+  }
+
+  Future<String?> _dispatch(
+      Conn c, Identity who, String? type, Map<String, dynamic> m) async {
+    Room? room() => rooms[m['game'] as String?];
+    switch (type) {
+      case Msg.seek:
+        return _seek(who, m);
+      case Msg.cancelSeek:
+        for (final list in _seeks.values) {
+          list.removeWhere((s) => s.who.id == who.id);
+        }
+        return null;
+      case Msg.challengeCreate:
+        return _challenge(c, who, m);
+      case Msg.challengeAccept:
+        return _accept(who, m['code'] as String? ?? '');
+      case Msg.challengeCancel:
+        final ch = _challenges[m['code']];
+        if (ch != null && ch.by.id == who.id) _challenges.remove(ch.code);
+        return null;
+      case Msg.move:
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        final mv = (m['move'] as List).cast<num>().map((e) => e.toInt()).toList();
+        return r.move(who.id, (m['ply'] as num).toInt(), mv.first, mv.sublist(1));
+      case Msg.resign:
+        return room()?.resign(who.id) ?? ErrorCode.noSuchGame;
+      case Msg.abort:
+        return room()?.abort(who.id) ?? ErrorCode.noSuchGame;
+      case Msg.drawOffer:
+        return room()?.offerDraw(who.id) ?? ErrorCode.noSuchGame;
+      case Msg.drawAnswer:
+        return room()?.answerDraw(who.id, m['yes'] == true) ?? ErrorCode.noSuchGame;
+      case Msg.takebackOffer:
+        return room()?.offerTakeback(who.id) ?? ErrorCode.noSuchGame;
+      case Msg.takebackAnswer:
+        return room()?.answerTakeback(who.id, m['yes'] == true) ??
+            ErrorCode.noSuchGame;
+      case Msg.rematchOffer:
+        return _rematch(who, room(), yes: true);
+      case Msg.rematchAnswer:
+        return _rematch(who, room(), yes: m['yes'] == true);
+      case Msg.claimWin:
+        return room()?.claimWin(who.id) ?? ErrorCode.noSuchGame;
+      case Msg.chat:
+        return room()?.say(who.id,
+                text: m['text'] as String?, preset: m['preset'] as String?) ??
+            ErrorCode.noSuchGame;
+      case Msg.watch:
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        r.spectators.add(c);
+        c.watching.add(r.id);
+        c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
+        return null;
+      case Msg.sync:
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
+        return null;
+      case Msg.unwatch:
+        final r = room();
+        r?.spectators.remove(c);
+        c.watching.remove(m['game']);
+        return null;
+      case Msg.tv:
+        return _tv(c, m['variant'] as String?);
+      case Msg.tourJoin:
+        return _tourJoin(c, who, m['id'] as String? ?? '');
+      case Msg.tourLeave:
+        final t = tours[m['id']];
+        if (t == null) return ErrorCode.noSuchTournament;
+        t.leave(who.id);
+        _sendTour(t);
+        return null;
+      case Msg.tourWatch:
+        final t = tours[m['id']];
+        if (t == null) return ErrorCode.noSuchTournament;
+        c.watchingTours.add(t.spec.id);
+        c.send({'t': Msg.tourState, 'tour': t.toJson()});
+        return null;
+    }
+    return ErrorCode.badMessage;
+  }
+
+  Future<void> _hello(Conn c, Map<String, dynamic> m) async {
+    Identity? who;
+    final token = m['token'] as String?;
+    if (token != null && token.isNotEmpty) {
+      who = await auth.verify(token);
+      if (who == null) {
+        return c.send({'t': Msg.error, 'code': ErrorCode.notSignedIn});
+      }
+    } else if (allowGuests) {
+      // Guests keep a random id on their device so a reconnect finds their
+      // game again. It is long and random, so nobody can guess another's.
+      var gid = m['guestId'] as String? ?? '';
+      if (!RegExp(r'^g_[A-Za-z0-9]{16,40}$').hasMatch(gid)) {
+        gid = 'g_${_newId(20)}';
+      }
+      final name = 'Guest ${gid.substring(2, 6)}';
+      who = Identity(gid, name, guest: true);
+    } else {
+      return c.send({'t': Msg.error, 'code': ErrorCode.needsAccount});
+    }
+    c.who = who;
+    _byUser.putIfAbsent(who.id, () => {}).add(c);
+    c.send({
+      't': Msg.welcome,
+      'user': {'id': who.id, 'name': who.name, 'guest': who.guest},
+      'lobby': _lobbyCounts(),
+    });
+    // Back after a disconnect: show the games still going on.
+    for (final r in rooms.values) {
+      if (r.over || r.sideOf(who.id) == null) continue;
+      r.playerBack(who.id);
+      c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
+    }
+  }
+
+  Map<String, int> _lobbyCounts() => {
+        'players': _byUser.length,
+        'games': rooms.values.where((r) => !r.over).length,
+      };
+
+  // ---------------------------------------------------------------------
+  // Lobby: quick pairing
+  // ---------------------------------------------------------------------
+
+  Future<String?> _seek(Identity who, Map<String, dynamic> m) async {
+    final variant = m['variant'] as String? ?? 'english';
+    if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
+    final base = (m['base'] as num?)?.toInt() ?? 3;
+    final inc = (m['inc'] as num?)?.toInt() ?? 2;
+    if (base < 0 || base > 180 || inc < 0 || inc > 180 || base + inc == 0) {
+      return ErrorCode.badMessage;
+    }
+    final rated = m['rated'] == true && !who.guest;
+    final key = '$variant|$base+$inc|${rated ? 'r' : 'c'}';
+    final perf = ratingKey(variant, speedOf(base, inc));
+    final rating = who.guest ? const Rating() : await store.rating(who.id, perf);
+    // Only one seek at a time.
+    for (final list in _seeks.values) {
+      list.removeWhere((s) => s.who.id == who.id);
+    }
+    _seeks.putIfAbsent(key, () => []).add(_Seek(who, rating, DateTime.now()));
+    toUser(who.id, {'t': Msg.seeking, 'pool': '$base+$inc', 'variant': variant});
+    await _matchSeeks(key);
+    return null;
+  }
+
+  /// Pair seekers in a pool. The allowed rating gap grows the longer a
+  /// player waits, so nobody waits forever in a quiet pool.
+  Future<void> _matchSeeks(String key) async {
+    final list = _seeks[key];
+    if (list == null || list.length < 2) return;
+    final now = DateTime.now();
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        final a = list[i], b = list[j];
+        if (a.who.id == b.who.id) continue;
+        final wait = now.difference(a.since.isBefore(b.since) ? a.since : b.since);
+        final gap = 300 + 25 * wait.inSeconds;
+        if ((a.rating.rating - b.rating.rating).abs() > gap) continue;
+        list
+          ..remove(a)
+          ..remove(b);
+        final parts = key.split('|');
+        final pool = Pool.parse(parts[1]);
+        final whiteFirst = _rng.nextBool();
+        await _startGame(
+          variant: parts[0],
+          white: whiteFirst ? a.who : b.who,
+          black: whiteFirst ? b.who : a.who,
+          base: pool.base,
+          inc: pool.inc,
+          rated: parts[2] == 'r',
+        );
+        return _matchSeeks(key);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Friend challenges
+  // ---------------------------------------------------------------------
+
+  String? _challenge(Conn c, Identity who, Map<String, dynamic> m) {
+    final variant = m['variant'] as String? ?? 'english';
+    if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
+    final code = _newId(8);
+    _challenges[code] = _Challenge(
+      code,
+      who,
+      variant,
+      (m['base'] as num?)?.toInt() ?? 5,
+      (m['inc'] as num?)?.toInt() ?? 3,
+      m['rated'] == true && !who.guest,
+      const {'white', 'black'}.contains(m['colour']) ? m['colour'] as String : 'random',
+      DateTime.now(),
+    );
+    c.send({'t': Msg.challengeMade, 'code': code});
+    return null;
+  }
+
+  Future<String?> _accept(Identity who, String code) async {
+    final ch = _challenges[code];
+    if (ch == null) return ErrorCode.noSuchChallenge;
+    if (ch.by.id == who.id) return ErrorCode.ownChallenge;
+    _challenges.remove(code);
+    final creatorWhite = switch (ch.colour) {
+      'white' => true,
+      'black' => false,
+      _ => _rng.nextBool(),
+    };
+    await _startGame(
+      variant: ch.variant,
+      white: creatorWhite ? ch.by : who,
+      black: creatorWhite ? who : ch.by,
+      base: ch.base,
+      inc: ch.inc,
+      rated: ch.rated && !who.guest,
+    );
+    return null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Games
+  // ---------------------------------------------------------------------
+
+  Future<Room> _startGame({
+    required String variant,
+    required Identity white,
+    required Identity black,
+    required int base,
+    required int inc,
+    required bool rated,
+    String? tournament,
+  }) async {
+    final perf = ratingKey(variant, speedOf(base, inc));
+    final wr = white.guest ? const Rating() : await store.rating(white.id, perf);
+    final br = black.guest ? const Rating() : await store.rating(black.id, perf);
+    PlayerInfo info(Identity i, Rating r) => PlayerInfo(i.id, i.name,
+        rating: i.guest ? null : r.shown,
+        provisional: r.provisional,
+        guest: i.guest);
+    final id = _newId(10);
+    final room = Room(
+      id: id,
+      rules: Variants.byId(variant),
+      whiteId: white,
+      blackId: black,
+      white: info(white, wr),
+      black: info(black, br),
+      baseMin: base,
+      incSec: inc,
+      rated: rated && !white.guest && !black.guest,
+      tournament: tournament,
+      times: times,
+      onEnd: _ended,
+      toUser: toUser,
+      isOnline: isOnline,
+    );
+    rooms[id] = room;
+    _roomRatings[id] = (wr, br, perf);
+    room.sendState();
+    return room;
+  }
+
+  void _ended(Room r) {
+    final score = switch (r.result) {
+      GameResult.whiteWins => 1.0,
+      GameResult.blackWins => 0.0,
+      _ => 0.5,
+    };
+    final aborted = r.reason == EndReason.aborted;
+    final rr = _roomRatings[r.id];
+    if (r.rated && !aborted && rr != null) {
+      final (w, b) = rateGame(rr.$1, rr.$2, score);
+      r.ratingChange = {
+        'white': [rr.$1.shown, w.shown],
+        'black': [rr.$2.shown, b.shown],
+      };
+      unawaited(_safe(() => store.saveRating(r.whiteId.id, rr.$3, w)));
+      unawaited(_safe(() => store.saveRating(r.blackId.id, rr.$3, b)));
+    }
+    if (!aborted && !(r.whiteId.guest && r.blackId.guest)) {
+      unawaited(_safe(() => store.saveGame(GameRecord(
+            id: r.id,
+            variant: r.rules.id,
+            white: r.whiteId.id,
+            black: r.blackId.id,
+            whiteName: r.whiteId.name,
+            blackName: r.blackId.name,
+            baseMin: r.baseMin,
+            incSec: r.incSec,
+            rated: r.rated,
+            result: r.result.name,
+            reason: r.reason ?? '',
+            pdn: toPdn(r.game, result: r.result, tags: {
+              'White': r.whiteId.name,
+              'Black': r.blackId.name,
+              'Site': 'Licheckers',
+              'TimeControl': '${r.baseMin}+${r.incSec}',
+            }),
+            endedAt: r.endedAt,
+            tournament: r.tournament,
+            whiteRatingBefore: r.white.rating,
+            blackRatingBefore: r.black.rating,
+            whiteRatingAfter: (r.ratingChange?['white'] as List?)?[1] as int?,
+            blackRatingAfter: (r.ratingChange?['black'] as List?)?[1] as int?,
+          ))));
+    }
+    final t = tours[r.tournament];
+    if (t != null && !aborted) {
+      t.gameEnded(r.whiteId.id, r.blackId.id, score, r.endedAt);
+      _sendTour(t);
+    } else if (t != null) {
+      t.playing.remove(r.whiteId.id);
+      t.playing.remove(r.blackId.id);
+    }
+    // Keep the finished game around for rematch offers and late watchers.
+    Timer(const Duration(minutes: 10), () {
+      final gone = rooms.remove(r.id);
+      gone?.dispose();
+      _roomRatings.remove(r.id);
+    });
+  }
+
+  Future<void> _safe(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (e) {
+      // Saving must never crash a game; the error is logged for the admin.
+      print('store error: $e');
+    }
+  }
+
+  Future<String?> _rematch(Identity who, Room? r, {required bool yes}) async {
+    if (r == null || !r.over || r.tournament != null) return ErrorCode.noSuchGame;
+    final side = r.sideOf(who.id);
+    if (side == null) return ErrorCode.noSuchGame;
+    if (!yes) {
+      r.rematchBy = null;
+      r.broadcast({'t': Msg.offerDeclined, 'game': r.id, 'kind': 'rematch'});
+      return null;
+    }
+    if (r.rematchBy == 1 - side) {
+      r.rematchBy = null;
+      // Colours swap for the rematch.
+      await _startGame(
+        variant: r.rules.id,
+        white: r.blackId,
+        black: r.whiteId,
+        base: r.baseMin,
+        inc: r.incSec,
+        rated: r.rated,
+      );
+      return null;
+    }
+    r.rematchBy = side;
+    r.broadcast({'t': Msg.offer, 'game': r.id, 'kind': 'rematch', 'by': side});
+    return null;
+  }
+
+  /// Watch the best game being played now (highest ratings).
+  String? _tv(Conn c, String? variant) {
+    final live = [
+      for (final r in rooms.values)
+        if (!r.over && (variant == null || r.rules.id == variant)) r
+    ];
+    if (live.isEmpty) return ErrorCode.noSuchGame;
+    int strength(Room r) => (r.white.rating ?? 1200) + (r.black.rating ?? 1200);
+    live.sort((a, b) => strength(b) - strength(a));
+    final r = live.first;
+    r.spectators.add(c);
+    c.watching.add(r.id);
+    c.send({'t': Msg.tvGame, 'game': r.snapshot().toJson(), 'chat': r.chat});
+    return null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Tournaments
+  // ---------------------------------------------------------------------
+
+  Future<void> refreshTournaments() async {
+    try {
+      for (final s in await store.upcomingTournaments()) {
+        tours.putIfAbsent(s.id, () => LiveTournament(s));
+      }
+    } catch (e) {
+      print('tournament refresh failed: $e');
+    }
+  }
+
+  Future<String?> _tourJoin(Conn c, Identity who, String id) async {
+    final t = tours[id];
+    if (t == null) return ErrorCode.noSuchTournament;
+    if (t.status == TourStatus.finished) return ErrorCode.tournamentClosed;
+    if (t.spec.rated && who.guest) return ErrorCode.needsAccount;
+    if (t.spec.feeUgx > 0 && !await store.isEntered(id, who.id)) {
+      return ErrorCode.needsEntryFee;
+    }
+    final perf = ratingKey(t.spec.variant, speedOf(t.spec.baseMin, t.spec.incSec));
+    final r = who.guest ? const Rating() : await store.rating(who.id, perf);
+    if (!t.join(who.id, who.name, r.shown, DateTime.now())) {
+      return ErrorCode.tournamentFull;
+    }
+    c.watchingTours.add(id);
+    _sendTour(t);
+    return null;
+  }
+
+  void _sendTour(LiveTournament t) {
+    final msg = {'t': Msg.tourState, 'tour': t.toJson()};
+    for (final c in _conns) {
+      if (c.watchingTours.contains(t.spec.id)) c.send(msg);
+    }
+  }
+
+  /// Once a second: pair seekers whose allowed gap has grown, start
+  /// tournament games, finish tournaments, and refresh the event list.
+  Future<void> tick() async {
+    _ticks++;
+    final now = DateTime.now();
+    for (final key in _seeks.keys.toList()) {
+      await _matchSeeks(key);
+    }
+    _challenges.removeWhere(
+        (_, ch) => now.difference(ch.created) > const Duration(hours: 1));
+    for (final t in tours.values.toList()) {
+      final before = t.status;
+      final pairs = t.due(now);
+      for (final p in pairs) {
+        if (p.isBye) {
+          t.bye(p.white, now);
+          continue;
+        }
+        final w = t.entrants[p.white]!, b = t.entrants[p.black]!;
+        final room = await _startGame(
+          variant: t.spec.variant,
+          white: Identity(w.id, w.name, guest: w.id.startsWith('g_')),
+          black: Identity(b.id, b.name, guest: b.id.startsWith('g_')),
+          base: t.spec.baseMin,
+          inc: t.spec.incSec,
+          rated: t.spec.rated,
+          tournament: t.spec.id,
+        );
+        t.playing[w.id] = room.id;
+        t.playing[b.id] = room.id;
+      }
+      if (t.shouldFinish(now)) {
+        t.status = TourStatus.finished;
+        final table = standings(t.entrants.values.toList());
+        unawaited(_safe(() => store.finishTournament(t.spec.id, [
+              for (final s in table)
+                TournamentPlace(s.entrant.id, s.rank, s.points)
+            ])));
+      }
+      if (before != t.status || pairs.isNotEmpty) _sendTour(t);
+    }
+    if (_ticks % 10 == 0) {
+      final lobby = {'t': Msg.lobby, ..._lobbyCounts()};
+      for (final c in _conns) {
+        c.send(lobby);
+      }
+    }
+    if (_ticks % 60 == 0) unawaited(refreshTournaments());
+  }
+}

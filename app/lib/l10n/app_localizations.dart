@@ -2072,7 +2072,7 @@ abstract class L {
   /// No description provided for @linkCopied.
   ///
   /// In en, this message translates to:
-  /// **'Link copied'**
+  /// **'Link copied.'**
   String get linkCopied;
 
   /// No description provided for @prizes.
@@ -2290,6 +2290,1260 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Back to the game'**
   String get backToGame;
+
+  /// No description provided for @flipBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the board'**
+  String get flipBoard;
+
+  /// No description provided for @reviewGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the game'**
+  String get reviewGame;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @copyPdn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy game (PDN)'**
+  String get copyPdn;
+
+  /// No description provided for @pdnCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Game copied. Paste it anywhere to share it.'**
+  String get pdnCopied;
+
+  /// No description provided for @qBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get qBest;
+
+  /// No description provided for @qGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get qGood;
+
+  /// No description provided for @qInaccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccuracy'**
+  String get qInaccuracy;
+
+  /// No description provided for @qMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake'**
+  String get qMistake;
+
+  /// No description provided for @qBlunder.
+  ///
+  /// In en, this message translates to:
+  /// **'Blunder'**
+  String get qBlunder;
+
+  /// No description provided for @accuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% accuracy'**
+  String accuracy(int pct);
+
+  /// No description provided for @reviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking move {done} of {steps}…'**
+  String reviewing(int done, int steps);
+
+  /// No description provided for @nextMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mistake'**
+  String get nextMistake;
+
+  /// No description provided for @onlyMove.
+  ///
+  /// In en, this message translates to:
+  /// **'The only legal move.'**
+  String get onlyMove;
+
+  /// No description provided for @bestWas.
+  ///
+  /// In en, this message translates to:
+  /// **'Better was {move}.'**
+  String bestWas(String move);
+
+  /// No description provided for @showBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Show best'**
+  String get showBest;
+
+  /// No description provided for @showPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show played'**
+  String get showPlayed;
+
+  /// No description provided for @dailyPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily puzzle'**
+  String get dailyPuzzle;
+
+  /// No description provided for @dailySub.
+  ///
+  /// In en, this message translates to:
+  /// **'One new puzzle every day.'**
+  String get dailySub;
+
+  /// No description provided for @dailyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved today. Come back tomorrow!'**
+  String get dailyDone;
+
+  /// No description provided for @puzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles'**
+  String get puzzles;
+
+  /// No description provided for @puzzlesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {r} · {n} solved'**
+  String puzzlesSub(String r, int n);
+
+  /// No description provided for @noPuzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'No puzzles for this game yet.'**
+  String get noPuzzles;
+
+  /// No description provided for @findBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the best move for {side}.'**
+  String findBest(String side);
+
+  /// No description provided for @keepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Good! Keep going.'**
+  String get keepGoing;
+
+  /// No description provided for @notBest.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not the best move.'**
+  String get notBest;
+
+  /// No description provided for @solved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get solved;
+
+  /// No description provided for @solutionShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is the solution.'**
+  String get solutionShown;
+
+  /// No description provided for @puzzleRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {r}'**
+  String puzzleRating(String r);
+
+  /// No description provided for @streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak {n}'**
+  String streak(int n);
+
+  /// No description provided for @puzzleLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String puzzleLevel(int n);
+
+  /// No description provided for @hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @showSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show solution'**
+  String get showSolution;
+
+  /// No description provided for @nextPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get nextPuzzle;
+
+  /// No description provided for @lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get lessons;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules of each game'**
+  String get rulesTitle;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {done} of {steps}'**
+  String stepOf(int done, int steps);
+
+  /// No description provided for @stepsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 step} other{{n} steps}}'**
+  String stepsCount(int n);
+
+  /// No description provided for @lessonWellDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done!'**
+  String get lessonWellDone;
+
+  /// No description provided for @lessonNotQuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. Try again.'**
+  String get lessonNotQuite;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @lsMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving your men'**
+  String get lsMoveTitle;
+
+  /// No description provided for @lsMove1.
+  ///
+  /// In en, this message translates to:
+  /// **'Men move one square diagonally forward. Tap your man, then tap a dot.'**
+  String get lsMove1;
+
+  /// No description provided for @lsMove2.
+  ///
+  /// In en, this message translates to:
+  /// **'Now move your man to the marked square.'**
+  String get lsMove2;
+
+  /// No description provided for @lsCaptureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing'**
+  String get lsCaptureTitle;
+
+  /// No description provided for @lsCapture1.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump over an enemy piece to an empty square behind it. The piece is captured.'**
+  String get lsCapture1;
+
+  /// No description provided for @lsCapture2.
+  ///
+  /// In en, this message translates to:
+  /// **'When you can capture, you must. The ringed piece has to jump.'**
+  String get lsCapture2;
+
+  /// No description provided for @lsMultiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple jumps'**
+  String get lsMultiTitle;
+
+  /// No description provided for @lsMulti1.
+  ///
+  /// In en, this message translates to:
+  /// **'After a jump, keep jumping if you can. Take both pieces in one move.'**
+  String get lsMulti1;
+
+  /// No description provided for @lsMulti2.
+  ///
+  /// In en, this message translates to:
+  /// **'Now take three pieces in one move.'**
+  String get lsMulti2;
+
+  /// No description provided for @lsKingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kings'**
+  String get lsKingTitle;
+
+  /// No description provided for @lsKing1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach the far row and your man becomes a king.'**
+  String get lsKing1;
+
+  /// No description provided for @lsKing2.
+  ///
+  /// In en, this message translates to:
+  /// **'Kings move and capture backwards too. Capture with your king.'**
+  String get lsKing2;
+
+  /// No description provided for @lsFlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flying kings'**
+  String get lsFlyTitle;
+
+  /// No description provided for @lsFly1.
+  ///
+  /// In en, this message translates to:
+  /// **'In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!'**
+  String get lsFly1;
+
+  /// No description provided for @lsMost1.
+  ///
+  /// In en, this message translates to:
+  /// **'In International draughts you must take the most pieces. Find the capture that takes two.'**
+  String get lsMost1;
+
+  /// No description provided for @lsShotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first tactic: two for one'**
+  String get lsShotTitle;
+
+  /// No description provided for @lsShot1.
+  ///
+  /// In en, this message translates to:
+  /// **'Give one man away so your opponent must take it. Then you take two! Find the move.'**
+  String get lsShot1;
+
+  /// No description provided for @lsWinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning the game'**
+  String get lsWinTitle;
+
+  /// No description provided for @lsWin1.
+  ///
+  /// In en, this message translates to:
+  /// **'You win when your opponent has no pieces left or cannot move. Capture the last piece.'**
+  String get lsWin1;
+
+  /// No description provided for @myGames.
+  ///
+  /// In en, this message translates to:
+  /// **'My games'**
+  String get myGames;
+
+  /// No description provided for @recentGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent games'**
+  String get recentGames;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @noGamesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your finished games appear here, ready to review.'**
+  String get noGamesYet;
+
+  /// No description provided for @gamesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 game} other{{n} games}}'**
+  String gamesCount(int n);
+
+  /// No description provided for @importPdn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a PDN game'**
+  String get importPdn;
+
+  /// No description provided for @pastePdnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the game text here'**
+  String get pastePdnHint;
+
+  /// No description provided for @pdnInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is not a game we can read.'**
+  String get pdnInvalid;
+
+  /// No description provided for @pdnBadMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {n} is not legal in this game.'**
+  String pdnBadMove(int n);
+
+  /// No description provided for @deleteGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteGame;
+
+  /// No description provided for @reasonAbandoned.
+  ///
+  /// In en, this message translates to:
+  /// **'the opponent left'**
+  String get reasonAbandoned;
+
+  /// No description provided for @reasonAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'agreement'**
+  String get reasonAgreed;
+
+  /// No description provided for @reasonAborted.
+  ///
+  /// In en, this message translates to:
+  /// **'aborted'**
+  String get reasonAborted;
+
+  /// No description provided for @playOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Play online'**
+  String get playOnline;
+
+  /// No description provided for @playersOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} online'**
+  String playersOnline(int n);
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @guestCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing as a guest: casual games only. Sign in (Settings) for rated games.'**
+  String get guestCasual;
+
+  /// No description provided for @playFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a friend'**
+  String get playFriend;
+
+  /// No description provided for @watchTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watchTv;
+
+  /// No description provided for @continueGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game is still on: continue'**
+  String get continueGame;
+
+  /// No description provided for @lookingForOpponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for an opponent…'**
+  String get lookingForOpponent;
+
+  /// No description provided for @clockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock'**
+  String get clockLabel;
+
+  /// No description provided for @randomColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get randomColour;
+
+  /// No description provided for @makeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Make an invite link'**
+  String get makeLink;
+
+  /// No description provided for @sendThisLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this link to your friend:'**
+  String get sendThisLink;
+
+  /// No description provided for @orCode.
+  ///
+  /// In en, this message translates to:
+  /// **'or the code {code}'**
+  String orCode(String code);
+
+  /// No description provided for @waitingForFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your friend to open it…'**
+  String get waitingForFriend;
+
+  /// No description provided for @haveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Got a code from a friend?'**
+  String get haveCode;
+
+  /// No description provided for @enterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code or link'**
+  String get enterCode;
+
+  /// No description provided for @watching.
+  ///
+  /// In en, this message translates to:
+  /// **'You are watching this game.'**
+  String get watching;
+
+  /// No description provided for @drawOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent offers a draw.'**
+  String get drawOffered;
+
+  /// No description provided for @takebackOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent asks to take back a move.'**
+  String get takebackOffered;
+
+  /// No description provided for @rematchOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent wants a rematch.'**
+  String get rematchOffered;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get decline;
+
+  /// No description provided for @drawDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw offer declined.'**
+  String get drawDeclined;
+
+  /// No description provided for @takebackDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Takeback declined.'**
+  String get takebackDeclined;
+
+  /// No description provided for @rematchDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch declined.'**
+  String get rematchDeclined;
+
+  /// No description provided for @opponentLeftWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent left. You can claim the win in {n} s.'**
+  String opponentLeftWait(int n);
+
+  /// No description provided for @opponentLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent left.'**
+  String get opponentLeft;
+
+  /// No description provided for @claimWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim the win'**
+  String get claimWin;
+
+  /// No description provided for @ratingChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating: {rating} ({change})'**
+  String ratingChange(String rating, String change);
+
+  /// No description provided for @newOpponent.
+  ///
+  /// In en, this message translates to:
+  /// **'New opponent'**
+  String get newOpponent;
+
+  /// No description provided for @rematch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch'**
+  String get rematch;
+
+  /// No description provided for @rematchSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch sent'**
+  String get rematchSent;
+
+  /// No description provided for @abort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel game'**
+  String get abort;
+
+  /// No description provided for @offerDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer draw'**
+  String get offerDraw;
+
+  /// No description provided for @drawSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw offered'**
+  String get drawSent;
+
+  /// No description provided for @askTakeback.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to take back'**
+  String get askTakeback;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @showChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showChat;
+
+  /// No description provided for @hideChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hideChat;
+
+  /// No description provided for @noChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello!'**
+  String get noChat;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get typeMessage;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @chatHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get chatHello;
+
+  /// No description provided for @chatGoodLuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Good luck!'**
+  String get chatGoodLuck;
+
+  /// No description provided for @chatHaveFun.
+  ///
+  /// In en, this message translates to:
+  /// **'Have fun!'**
+  String get chatHaveFun;
+
+  /// No description provided for @chatThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get chatThanks;
+
+  /// No description provided for @chatWellPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Well played!'**
+  String get chatWellPlayed;
+
+  /// No description provided for @chatOops.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops!'**
+  String get chatOops;
+
+  /// No description provided for @chatGoodGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Good game!'**
+  String get chatGoodGame;
+
+  /// No description provided for @chatRematch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch?'**
+  String get chatRematch;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errGeneric;
+
+  /// No description provided for @errNoChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not valid or has expired.'**
+  String get errNoChallenge;
+
+  /// No description provided for @errOwnChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own invite. Send it to a friend.'**
+  String get errOwnChallenge;
+
+  /// No description provided for @errNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to do this.'**
+  String get errNeedsAccount;
+
+  /// No description provided for @errNeedsEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the tournament first (Tournaments tab).'**
+  String get errNeedsEntry;
+
+  /// No description provided for @errTournamentFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The tournament is full.'**
+  String get errTournamentFull;
+
+  /// No description provided for @errTournamentClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The tournament is over.'**
+  String get errTournamentClosed;
+
+  /// No description provided for @errTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down a little.'**
+  String get errTooFast;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Online accounts are not switched on yet.'**
+  String get accountsOff;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'An account keeps your rating, lets you enter paid tournaments and use the wallet.'**
+  String get signInWhy;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @usernameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 20 letters, numbers or _'**
+  String get usernameRule;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordRule;
+
+  /// No description provided for @checkEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email to confirm your account, then sign in.'**
+  String get checkEmail;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signInGoogle;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get haveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get noAccount;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you an email to set a new password.'**
+  String get resetSent;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @changeUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get changeUsername;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken.'**
+  String get usernameTaken;
+
+  /// No description provided for @ratings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get ratings;
+
+  /// No description provided for @noRatingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a rated game to get a rating.'**
+  String get noRatingsYet;
+
+  /// No description provided for @wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get wallet;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @addMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get addMoney;
+
+  /// No description provided for @takeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get takeOut;
+
+  /// No description provided for @payoutDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout details'**
+  String get payoutDetails;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @noHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet.'**
+  String get noHistory;
+
+  /// No description provided for @walletSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Money moves only through MTN, Airtel and other mobile money networks. We never ask for your PIN.'**
+  String get walletSafety;
+
+  /// No description provided for @approveOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the payment on your phone'**
+  String get approveOnPhone;
+
+  /// No description provided for @approveOnPhoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile money PIN in the message that pops up. This screen updates by itself.'**
+  String get approveOnPhoneSub;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile money number'**
+  String get phoneNumber;
+
+  /// No description provided for @amountUgx.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (UGX)'**
+  String get amountUgx;
+
+  /// No description provided for @continueText.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueText;
+
+  /// No description provided for @soon.
+  ///
+  /// In en, this message translates to:
+  /// **'soon'**
+  String get soon;
+
+  /// No description provided for @testMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Test money'**
+  String get testMoney;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through.'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the network yet. Check your history in a few minutes.'**
+  String get paymentSlow;
+
+  /// No description provided for @withdrawSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. The money arrives on your phone shortly.'**
+  String get withdrawSent;
+
+  /// No description provided for @sendsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends to {network} {number}'**
+  String sendsTo(String network, String number);
+
+  /// No description provided for @networkNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'This network is not connected yet.'**
+  String get networkNotConnected;
+
+  /// No description provided for @badAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amount.'**
+  String get badAmount;
+
+  /// No description provided for @badNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the phone number.'**
+  String get badNumber;
+
+  /// No description provided for @notEnoughMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough money in your wallet.'**
+  String get notEnoughMoney;
+
+  /// No description provided for @addPayoutFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your payout details first.'**
+  String get addPayoutFirst;
+
+  /// No description provided for @nameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your full name.'**
+  String get nameTooShort;
+
+  /// No description provided for @payoutWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Prizes and withdrawals go only to this number. Write your name exactly as it is registered on the number, so the money cannot go to someone else. Only you can see this.'**
+  String get payoutWhy;
+
+  /// No description provided for @legalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (as on the number)'**
+  String get legalName;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @ledgerDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money added'**
+  String get ledgerDeposit;
+
+  /// No description provided for @ledgerWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Money taken out'**
+  String get ledgerWithdrawal;
+
+  /// No description provided for @ledgerWithdrawalBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal returned'**
+  String get ledgerWithdrawalBack;
+
+  /// No description provided for @ledgerEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tournament entry'**
+  String get ledgerEntry;
+
+  /// No description provided for @ledgerRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry refunded'**
+  String get ledgerRefund;
+
+  /// No description provided for @ledgerPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize'**
+  String get ledgerPrize;
+
+  /// No description provided for @ledgerPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize pool locked'**
+  String get ledgerPool;
+
+  /// No description provided for @ledgerPoolBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize pool returned'**
+  String get ledgerPoolBack;
+
+  /// No description provided for @ledgerHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry fees (host)'**
+  String get ledgerHost;
+
+  /// No description provided for @ledgerCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Creation fee'**
+  String get ledgerCreation;
+
+  /// No description provided for @ledgerSponsor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsor look'**
+  String get ledgerSponsor;
+
+  /// No description provided for @liveTournaments.
+  ///
+  /// In en, this message translates to:
+  /// **'Online tournaments'**
+  String get liveTournaments;
+
+  /// No description provided for @signInToEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to enter'**
+  String get signInToEnter;
+
+  /// No description provided for @enterTournament.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get enterTournament;
+
+  /// No description provided for @enterFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This tournament is free. Enter?'**
+  String get enterFree;
+
+  /// No description provided for @enterPays.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be paid from your wallet. If you leave before the start, you get it all back.'**
+  String enterPays(String amount);
+
+  /// No description provided for @youAreIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in! Come back at the start time.'**
+  String get youAreIn;
+
+  /// No description provided for @readyToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m here, pair me'**
+  String get readyToPlay;
+
+  /// No description provided for @leaveRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and get my entry fee back'**
+  String get leaveRefund;
+
+  /// No description provided for @refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'You left. The entry fee is back in your wallet.'**
+  String get refunded;
+
+  /// No description provided for @standings.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings'**
+  String get standings;
+
+  /// No description provided for @noStandingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The table appears when the tournament starts.'**
+  String get noStandingsYet;
+
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 game} other{{n} games}}'**
+  String gamesPlayed(int n);
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pts'**
+  String points(int n);
+
+  /// No description provided for @paidFromWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'This is paid from your wallet now.'**
+  String get paidFromWallet;
+
+  /// No description provided for @tournamentCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Tournament created. Share it with players!'**
+  String get tournamentCreated;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

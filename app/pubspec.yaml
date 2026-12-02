@@ -41,16 +41,23 @@ dependencies:
     path: ../packages/checkers_core
   checkers_engine:
     path: ../packages/checkers_engine
+  licheckers_shared:
+    path: ../packages/licheckers_shared
   file_picker: ^13.3.3
   http: ^1.6.0
   flutter_localizations:
     sdk: flutter
   intl: any
   audioplayers: ^6.8.1
+  supabase_flutter: ^2.18.3
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The real game server, started inside the tests to check online play.
+  licheckers_server:
+    path: ../server
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -78,6 +85,7 @@ flutter:
     # Arabic font: loaded only when Arabic is chosen (see lib/src/fonts.dart).
     - assets/fonts/
     - assets/sounds/
+    - assets/puzzles/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

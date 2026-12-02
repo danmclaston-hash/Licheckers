@@ -1,0 +1,262 @@
+import 'package:checkers_core/checkers_core.dart';
+
+import 'glicko2.dart';
+
+/// The messages the app and the game server send each other over one
+/// WebSocket, as JSON objects with a type field `t`.
+///
+/// Why one shared file: the app and the server import the same names, so
+/// a typo becomes a compile error instead of a silent bug.
+abstract final class Msg {
+  // ---- app -> server ----
+  static const hello = 'hello'; // {token?, name?, guestId?}
+  static const ping = 'ping';
+  static const seek = 'seek'; // {variant, base, inc, rated}
+  static const cancelSeek = 'seek.cancel';
+  static const challengeCreate = 'challenge.create'; // {variant, base, inc, rated, colour}
+  static const challengeAccept = 'challenge.accept'; // {code}
+  static const challengeCancel = 'challenge.cancel'; // {code}
+  static const move = 'move'; // {game, ply, from, path}
+  static const resign = 'resign'; // {game}
+  static const abort = 'abort'; // {game}
+  static const drawOffer = 'draw.offer'; // {game}
+  static const drawAnswer = 'draw.answer'; // {game, yes}
+  static const takebackOffer = 'takeback.offer'; // {game}
+  static const takebackAnswer = 'takeback.answer'; // {game, yes}
+  static const rematchOffer = 'rematch.offer'; // {game}
+  static const rematchAnswer = 'rematch.answer'; // {game, yes}
+  static const claimWin = 'claim.win'; // {game} after the opponent left
+  static const chat = 'chat'; // {game, text?, preset?}
+  static const watch = 'watch'; // {game}
+  static const unwatch = 'unwatch'; // {game}
+  static const tv = 'tv'; // {variant?} -> the best game being played now
+  static const sync = 'sync'; // {game} -> the game's full state again
+  static const tourJoin = 'tour.join'; // {id}
+  static const tourLeave = 'tour.leave'; // {id}
+  static const tourWatch = 'tour.watch'; // {id}
+
+  // ---- server -> app ----
+  static const welcome = 'welcome'; // {user}
+  static const pong = 'pong';
+  static const seeking = 'seeking'; // {pool}
+  static const challengeMade = 'challenge.made'; // {code}
+  static const gameState = 'game'; // {game: GameSnapshot}
+  static const gameMove = 'game.move'; // {game, ply, from, path, clock}
+  static const gameEnd = 'game.end'; // {game, result, reason, ratings?}
+  static const offer = 'offer'; // {game, kind, by}
+  static const offerDeclined = 'offer.declined'; // {game, kind}
+  static const opponentGone = 'opponent.gone'; // {game, claimInMs}
+  static const opponentBack = 'opponent.back'; // {game}
+  static const chatLine = 'chat.line'; // {game, from, text?, preset?}
+  static const tvGame = 'tv.game'; // {game: GameSnapshot}
+  static const tourState = 'tour.state'; // {tour}
+  static const lobby = 'lobby'; // {players, games}
+  static const error = 'error'; // {code, detail?}
+}
+
+/// Error codes the server can send. The app translates them.
+abstract final class ErrorCode {
+  static const badMessage = 'bad_message';
+  static const notSignedIn = 'not_signed_in';
+  static const illegalMove = 'illegal_move';
+  static const notYourTurn = 'not_your_turn';
+  static const noSuchGame = 'no_such_game';
+  static const noSuchChallenge = 'no_such_challenge';
+  static const ownChallenge = 'own_challenge';
+  static const chatMuted = 'chat_muted';
+  static const tooFast = 'too_fast';
+  static const noSuchTournament = 'no_such_tournament';
+  static const tournamentFull = 'tournament_full';
+  static const tournamentClosed = 'tournament_closed';
+  static const needsAccount = 'needs_account';
+  static const needsEntryFee = 'needs_entry_fee';
+}
+
+/// Why a game ended. The app shows these in the player's language.
+abstract final class EndReason {
+  static const noMoves = 'no legal moves';
+  static const repetition = 'same position three times';
+  static const resign = 'resignation';
+  static const time = 'time ran out';
+  static const abandoned = 'left the game';
+  static const agreed = 'draw agreed';
+  static const aborted = 'aborted';
+  static const noProgress = 'no progress';
+}
+
+/// The time controls you can pick with one tap (like lichess's grid).
+/// [base] in minutes, [inc] in seconds.
+class Pool {
+  final int base, inc;
+  const Pool(this.base, this.inc);
+  String get id => '$base+$inc';
+  String get speed => speedOf(base, inc);
+  static Pool parse(String id) {
+    final p = id.split('+');
+    return Pool(int.parse(p[0]), int.parse(p[1]));
+  }
+
+  @override
+  bool operator ==(Object o) => o is Pool && o.base == base && o.inc == inc;
+  @override
+  int get hashCode => Object.hash(base, inc);
+}
+
+const quickPools = [
+  Pool(1, 0), Pool(2, 1), Pool(3, 0), Pool(3, 2), Pool(5, 0), Pool(5, 3),
+  Pool(10, 0), Pool(10, 5), Pool(15, 10), Pool(30, 0),
+];
+
+/// Speed category, by the expected game length (base + 40 increments),
+/// matching the tournament clock types.
+String speedOf(int baseMin, int incSec) {
+  final sec = baseMin * 60 + 40 * incSec;
+  if (sec < 180) return 'bullet';
+  if (sec < 480) return 'blitz';
+  if (sec < 1500) return 'rapid';
+  return 'classic';
+}
+
+/// A rating is kept per variant and speed: "international/blitz".
+String ratingKey(String variant, String speed) => '$variant/$speed';
+
+class PlayerInfo {
+  final String id, name;
+  final int? rating;
+  final bool provisional, guest;
+  const PlayerInfo(this.id, this.name,
+      {this.rating, this.provisional = false, this.guest = false});
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        if (rating != null) 'rating': rating,
+        if (provisional) 'prov': true,
+        if (guest) 'guest': true,
+      };
+
+  factory PlayerInfo.fromJson(Map<String, dynamic> j) => PlayerInfo(
+        j['id'] as String,
+        j['name'] as String,
+        rating: (j['rating'] as num?)?.toInt(),
+        provisional: j['prov'] == true,
+        guest: j['guest'] == true,
+      );
+
+  static PlayerInfo fromRating(String id, String name, Rating r) =>
+      PlayerInfo(id, name, rating: r.shown, provisional: r.provisional);
+}
+
+/// Everything needed to show a game: who plays, the moves so far, the
+/// clocks. Sent when you join or watch a game, or reconnect.
+class GameSnapshot {
+  final String id, variant;
+  final PlayerInfo white, black;
+  final int baseMin, incSec;
+  final bool rated;
+  final String? tournament;
+
+  /// Each move as [from, landing squares...].
+  final List<List<int>> moves;
+
+  /// Milliseconds left for white and black when [sentAt] was taken.
+  final List<int> clock;
+
+  /// Server time (ms since 1970) when this snapshot was made.
+  final int sentAt;
+
+  /// Is the clock of the side to move running? (Not before the 2nd move.)
+  final bool clockRunning;
+  final GameResult result;
+  final String? reason;
+  const GameSnapshot({
+    required this.id,
+    required this.variant,
+    required this.white,
+    required this.black,
+    required this.baseMin,
+    required this.incSec,
+    required this.rated,
+    required this.moves,
+    required this.clock,
+    required this.sentAt,
+    required this.clockRunning,
+    this.tournament,
+    this.result = GameResult.ongoing,
+    this.reason,
+  });
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'variant': variant,
+        'white': white.toJson(),
+        'black': black.toJson(),
+        'base': baseMin,
+        'inc': incSec,
+        'rated': rated,
+        if (tournament != null) 'tour': tournament,
+        'moves': moves,
+        'clock': clock,
+        'at': sentAt,
+        'running': clockRunning,
+        'result': result.name,
+        if (reason != null) 'reason': reason,
+      };
+
+  factory GameSnapshot.fromJson(Map<String, dynamic> j) => GameSnapshot(
+        id: j['id'] as String,
+        variant: j['variant'] as String,
+        white: PlayerInfo.fromJson(j['white'] as Map<String, dynamic>),
+        black: PlayerInfo.fromJson(j['black'] as Map<String, dynamic>),
+        baseMin: (j['base'] as num).toInt(),
+        incSec: (j['inc'] as num).toInt(),
+        rated: j['rated'] == true,
+        tournament: j['tour'] as String?,
+        moves: [
+          for (final m in j['moves'] as List)
+            [for (final s in m as List) (s as num).toInt()]
+        ],
+        clock: [for (final c in j['clock'] as List) (c as num).toInt()],
+        sentAt: (j['at'] as num).toInt(),
+        clockRunning: j['running'] == true,
+        result: GameResult.values.byName(j['result'] as String? ?? 'ongoing'),
+        reason: j['reason'] as String?,
+      );
+
+  /// Rebuild the full game (every move checked by the rules again).
+  Game toGame() {
+    final g = Game(Variants.byId(variant));
+    for (final m in moves) {
+      final mv = findMove(g.legal, m.first, m.sublist(1));
+      if (mv == null || !g.play(mv)) break;
+    }
+    return g;
+  }
+}
+
+/// A move on the wire: start square + every landing square.
+List<int> encodeMove(Move m) => [m.from, ...m.path];
+
+/// Find the legal move that starts on [from] and lands on [path]. The path
+/// tells apart two chains that end on the same square.
+Move? findMove(List<Move> legal, int from, List<int> path) {
+  if (path.isEmpty) return null;
+  Move? sameEnd;
+  for (final m in legal) {
+    if (m.from != from || m.to != path.last) continue;
+    if (m.path.length == path.length) {
+      var same = true;
+      for (var i = 0; i < path.length; i++) {
+        if (m.path[i] != path[i]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return m;
+    }
+    // A plain move's path is just its end square.
+    if (!m.isCapture && path.length == 1) return m;
+    sameEnd ??= m;
+  }
+  return path.length == 1 ? sameEnd : null;
+}

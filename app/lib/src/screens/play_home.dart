@@ -5,13 +5,16 @@ import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../game_archive.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
+import '../online/online_screens.dart';
 import '../settings.dart';
 import '../tournament/tournament_detail_screen.dart';
 import '../tournament/tournament_store.dart';
 import '../tournament/widgets.dart';
 import 'game_screen.dart';
+import 'games_screen.dart';
 import 'home.dart';
 import 'play_setup.dart';
 
@@ -73,6 +76,10 @@ class PlayHome extends ConsumerWidget {
         _VariantPill(rules),
         const SizedBox(height: 14),
         grid,
+        const SizedBox(height: 18),
+        OnlineSection(variant: rules.id),
+        const SizedBox(height: 18),
+        const RecentGames(),
       ];
       if (!wide) {
         return PageBody(title: l.navPlay, children: [
@@ -270,5 +277,30 @@ class NextTournamentCard extends ConsumerWidget {
         ]),
       ),
     );
+  }
+}
+
+/// Your last three games, one tap from a review.
+class RecentGames extends ConsumerWidget {
+  const RecentGames({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final games = ref.watch(archiveProvider);
+    if (games.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+            child: Text(l.recentGames,
+                style: Theme.of(context).textTheme.titleMedium)),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const GamesScreen())),
+          child: Text(l.seeAll),
+        ),
+      ]),
+      for (final g in games.take(3)) GameTile(game: g),
+    ]);
   }
 }

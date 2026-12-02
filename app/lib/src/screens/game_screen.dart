@@ -5,6 +5,9 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter/services.dart';
+
+import '../board_session.dart';
 import '../board_view.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
@@ -12,45 +15,68 @@ import '../layout.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../theme.dart';
+import 'review_screen.dart';
 
 /// The game. Focus mode: the two players (with clocks), the board, a strip
 /// of moves, one status line and one row of buttons, all kept together
 /// right around the board. Wide screens also get the full move list.
-class GameScreen extends ConsumerWidget {
-  const GameScreen({super.key});
+///
+/// The same screen shows games on this device and online games: it only
+/// talks to a [BoardSession]. [session] null = the game on this device.
+class GameScreen extends ConsumerStatefulWidget {
+  final BoardSession? session;
+
+  /// The row of buttons under the board (default: undo/resign/play again).
+  final Widget Function(BuildContext context, BoardSession s)? actions;
+
+  /// Extra panel (the chat in online games).
+  final Widget? panel;
+  const GameScreen({super.key, this.session, this.actions, this.panel});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.watch(gameProvider);
+  ConsumerState<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends ConsumerState<GameScreen> {
+  /// The player turned the board around by hand.
+  bool _flip = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final local = widget.session == null ? ref.watch(gameProvider) : null;
+    final c = widget.session ?? local!;
     final s = ref.watch(settingsProvider);
+    if (local != null) {
+      local.animMs = s.animMs;
+      local.onSound = s.sound ? Sounds.instance.play : null;
+    }
+    return ListenableBuilder(
+        listenable: c, builder: (context, _) => _build(context, c, s));
+  }
+
+  Widget _build(BuildContext context, BoardSession c, AppSettings s) {
     final l = context.l;
-    final game = c.game, setup = c.setup;
-    if (game == null || setup == null) {
+    final game = c.game;
+    if (game == null) {
       return Scaffold(body: Center(child: Text(l.noGame)));
     }
-    c.animMs = s.animMs;
-    c.onSound = s.sound ? Sounds.instance.play : null;
     final viewing = c.viewIndex != null;
-    final vsBot = setup.bot != null;
-    // Against the computer your side is at the bottom. With two players on
-    // one device the board stays still.
-    final bottom = vsBot ? setup.humanSide : white;
+    final bottom = _flip ? 1 - c.bottomSide : c.bottomSide;
     final over = c.result != GameResult.ongoing;
-
-    String name(int side) => vsBot
-        ? (side == setup.humanSide ? l.you : setup.bot!.name)
-        : (side == white ? l.white : l.black);
+    String name(int side) => c.playerName(l, side);
+    final style = pieceStyleById(s.pieceStyle);
 
     Widget bar(int side) => _PlayerBar(
           name: name(side),
+          note: c.playerNote(side),
           side: side,
-          style: pieceStyleById(s.pieceStyle),
+          style: style,
           active: !over && game.position.turn == side,
           thinking: c.thinking && game.position.turn == side,
-          taken: _startCount(setup.rules) -
+          taken: _startCount(game.rules) -
               game.position.count(side == white ? bMan : wMan) -
               game.position.count(side == white ? bKing : wKing),
-          clock: c.hasClock ? _ClockFace(controller: c, side: side) : null,
+          clock: c.hasClock ? _ClockFace(session: c, side: side) : null,
         );
 
     Widget board(double side) => SizedBox.square(
@@ -65,7 +91,7 @@ class GameScreen extends ConsumerWidget {
             moveSerial: c.moveSerial,
             flipped: bottom == black,
             theme: boardThemeById(s.boardTheme),
-            style: pieceStyleById(s.pieceStyle),
+            style: style,
             animMs: s.animMs,
             showCoords: s.showCoords,
             selected: c.selected,
@@ -75,12 +101,55 @@ class GameScreen extends ConsumerWidget {
           ),
         );
 
+    final actions = widget.actions?.call(context, c) ??
+        _Actions(controller: c as GameController);
+
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= kWideBreakpoint;
       return Scaffold(
         appBar: AppBar(
-          title: Text(variantName(l, setup.rules.id)),
-
+          title: Text(variantName(l, game.rules.id)),
+          actions: [
+            IconButton(
+              tooltip: l.flipBoard,
+              icon: const Icon(Icons.swap_vert),
+              onPressed: () => setState(() => _flip = !_flip),
+            ),
+            if (game.moves.isNotEmpty)
+              IconButton(
+                tooltip: l.reviewGame,
+                icon: const Icon(Icons.insights),
+                onPressed: over
+                    ? () => openReview(context, game,
+                        white: name(white), black: name(black), result: c.result)
+                    : null,
+              ),
+            PopupMenuButton<String>(
+              tooltip: l.more,
+              onSelected: (v) async {
+                if (v == 'pdn') {
+                  await Clipboard.setData(ClipboardData(
+                      text: toPdn(game,
+                          result: c.result,
+                          tags: {'White': name(white), 'Black': name(black)})));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l.pdnCopied)));
+                  }
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'pdn',
+                  child: ListTile(
+                    leading: const Icon(Icons.content_copy),
+                    title: Text(l.copyPdn),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         body: SafeArea(
           child: LayoutBuilder(builder: (context, inner) {
@@ -104,9 +173,10 @@ class GameScreen extends ConsumerWidget {
                       board(side),
                       const SizedBox(height: 6),
                       bar(bottom),
-                      _MoveStrip(controller: c),
-                      _StatusLine(controller: c, name: name),
-                      _Actions(controller: c),
+                      _MoveStrip(session: c),
+                      _StatusLine(session: c, name: name),
+                      actions,
+                      ?widget.panel,
                     ]),
                   ),
                 ),
@@ -129,8 +199,8 @@ class GameScreen extends ConsumerWidget {
                       board(side),
                       const SizedBox(height: 6),
                       bar(bottom),
-                      _MoveStrip(controller: c),
-                      _StatusLine(controller: c, name: name),
+                      _MoveStrip(session: c),
+                      _StatusLine(session: c, name: name),
                     ]),
                   ),
                   const SizedBox(width: 24),
@@ -147,9 +217,15 @@ class GameScreen extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleSmall),
                           ),
                         ),
-                        Expanded(child: _MoveList(controller: c)),
+                        Expanded(
+                            flex: widget.panel == null ? 1 : 2,
+                            child: _MoveList(session: c)),
+                        if (widget.panel != null) ...[
+                          const Divider(height: 1),
+                          Expanded(flex: 3, child: widget.panel!),
+                        ],
                         const Divider(height: 1),
-                        _Actions(controller: c),
+                        actions,
                       ]),
                     ),
                   ),
@@ -167,12 +243,14 @@ class GameScreen extends ConsumerWidget {
 
 class _PlayerBar extends StatelessWidget {
   final String name;
+  final String? note;
   final int side, taken;
   final bool active, thinking;
   final PieceStyle style;
   final Widget? clock;
   const _PlayerBar({
     required this.name,
+    this.note,
     required this.side,
     required this.taken,
     required this.active,
@@ -211,10 +289,17 @@ class _PlayerBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(name,
-              overflow: TextOverflow.ellipsis,
-              style: t.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+          child: Text.rich(
+            TextSpan(text: name, children: [
+              if (note != null)
+                TextSpan(
+                    text: '  $note',
+                    style: t.textTheme.bodySmall
+                        ?.copyWith(color: s.onSurfaceVariant)),
+            ]),
+            overflow: TextOverflow.ellipsis,
+            style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ),
         if (thinking)
           const Padding(
@@ -224,11 +309,24 @@ class _PlayerBar extends StatelessWidget {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2)),
           ),
-        if (taken > 0)
-          Text('+$taken',
+        // The pieces this player has captured: a small coin of the other
+        // colour and how many.
+        if (taken > 0) ...[
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: side == white ? style.blackB : style.whiteA,
+              border: Border.all(color: s.outline),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text('$taken',
               style: t.textTheme.labelLarge?.copyWith(
                   color: s.onSurfaceVariant,
                   fontFeatures: const [FontFeature.tabularFigures()])),
+        ],
         if (clock != null) ...[const SizedBox(width: 10), clock!],
       ]),
     );
@@ -236,13 +334,13 @@ class _PlayerBar extends StatelessWidget {
 }
 
 class _StatusLine extends StatelessWidget {
-  final GameController controller;
+  final BoardSession session;
   final String Function(int side) name;
-  const _StatusLine({required this.controller, required this.name});
+  const _StatusLine({required this.session, required this.name});
 
   @override
   Widget build(BuildContext context) {
-    final c = controller, g = c.game!;
+    final c = session, g = c.game!;
     final t = Theme.of(context);
     final l = context.l;
     final reason = reasonText(l, c.resultReason);
@@ -347,13 +445,13 @@ class _Actions extends StatelessWidget {
 }
 
 class _MoveList extends StatelessWidget {
-  final GameController controller;
-  const _MoveList({required this.controller});
+  final BoardSession session;
+  const _MoveList({required this.session});
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    final c = controller, game = c.game!;
+    final c = session, game = c.game!;
     final moves = game.moves;
     if (moves.isEmpty) {
       return Center(
@@ -399,8 +497,8 @@ class _MoveList extends StatelessWidget {
 /// buttons to look at earlier positions (like lichess). Tap a move to see
 /// the board at that moment; the "live" button returns to the game.
 class _MoveStrip extends StatefulWidget {
-  final GameController controller;
-  const _MoveStrip({required this.controller});
+  final BoardSession session;
+  const _MoveStrip({required this.session});
 
   @override
   State<_MoveStrip> createState() => _MoveStripState();
@@ -418,7 +516,7 @@ class _MoveStripState extends State<_MoveStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller, game = c.game!;
+    final c = widget.session, game = c.game!;
     final l = context.l;
     final t = Theme.of(context);
     final moves = game.moves;
@@ -498,9 +596,9 @@ class _MoveStripState extends State<_MoveStrip> {
 /// A player's clock: big even-width digits. The running clock is filled;
 /// under 10 seconds it turns red and shows tenths.
 class _ClockFace extends StatefulWidget {
-  final GameController controller;
+  final BoardSession session;
   final int side;
-  const _ClockFace({required this.controller, required this.side});
+  const _ClockFace({required this.session, required this.side});
 
   @override
   State<_ClockFace> createState() => _ClockFaceState();
@@ -513,7 +611,7 @@ class _ClockFaceState extends State<_ClockFace> {
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      final c = widget.controller;
+      final c = widget.session;
       if (mounted && c.clockRunning && c.game?.position.turn == widget.side) {
         setState(() {});
       }
@@ -528,7 +626,7 @@ class _ClockFaceState extends State<_ClockFace> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
+    final c = widget.session;
     final s = Theme.of(context).colorScheme;
     final ms = c.timeLeft(widget.side);
     final running = c.clockRunning && c.game?.position.turn == widget.side;

@@ -35,6 +35,13 @@ class BoardView extends StatefulWidget {
   /// Sponsor names written on the pieces (tournaments only). null = none.
   final String? whiteLabel, blackLabel;
 
+  /// An arrow along a move (the engine's best move in a review, a hint in
+  /// puzzles and lessons).
+  final Move? arrow;
+
+  /// Squares to ring (lesson goals).
+  final Set<int> marked;
+
   const BoardView({
     super.key,
     required this.position,
@@ -52,6 +59,8 @@ class BoardView extends StatefulWidget {
     this.onTap,
     this.whiteLabel,
     this.blackLabel,
+    this.arrow,
+    this.marked = const {},
   });
 
   @override
@@ -255,6 +264,16 @@ class _BoardPainter extends CustomPainter {
 
     // --- Hints drawn above the pieces.
     if (!animating) {
+      for (final sq in w.marked) {
+        canvas.drawRect(
+            square(sq).deflate(cell * .04),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = cell * .07
+              ..color = accent);
+      }
+      final a = w.arrow;
+      if (a != null) _arrow(canvas, [a.from, ...a.path].map(centre).toList(), cell);
       for (final sq in w.mustMove) {
         if (sq == w.selected) continue;
         canvas.drawCircle(
@@ -277,6 +296,38 @@ class _BoardPainter extends CustomPainter {
               ..color = Colors.white.withValues(alpha: .7));
       }
     }
+  }
+
+  /// A bold green arrow that follows every hop of a move.
+  void _arrow(Canvas canvas, List<Offset> pts, double cell) {
+    const color = Color(0xE62E9E52);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = cell * .16
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final head = cell * .32;
+    final last = pts.last, prev = pts[pts.length - 2];
+    final dirV = last - prev;
+    final unit = dirV / dirV.distance;
+    final tip = last - unit * (cell * .08);
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (final p in pts.skip(1).take(pts.length - 2)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    final shaftEnd = tip - unit * head * .8;
+    path.lineTo(shaftEnd.dx, shaftEnd.dy);
+    canvas.drawPath(path, paint);
+    final normal = Offset(-unit.dy, unit.dx);
+    final tri = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo((tip - unit * head + normal * head * .6).dx,
+          (tip - unit * head + normal * head * .6).dy)
+      ..lineTo((tip - unit * head - normal * head * .6).dx,
+          (tip - unit * head - normal * head * .6).dy)
+      ..close();
+    canvas.drawPath(tri, Paint()..color = color);
   }
 
   static Color _contrast(Color c) =>

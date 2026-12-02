@@ -1,0 +1,353 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:checkers_core/checkers_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:licheckers_shared/licheckers_shared.dart';
+
+import '../board_session.dart';
+import '../game_controller.dart' show GameSound;
+import '../i18n.dart';
+import 'client.dart';
+
+/// One online game as the app sees it. The server is the judge: the app
+/// shows your move at once (so it feels instant), and if the server
+/// disagrees it simply loads the true state again.
+class OnlineGame extends ChangeNotifier implements BoardSession {
+  final OnlineClient client;
+  final bool spectating;
+  late GameSnapshot snap;
+
+  @override
+  late Game game;
+  @override
+  int? selected;
+  @override
+  Position? prevPosition;
+  @override
+  Move? lastMove;
+  @override
+  int moveSerial = 0;
+  @override
+  int? viewIndex;
+
+  /// Clocks as last reported, and when that report arrived here. Using our
+  /// own receive time (not the server's clock) keeps phones with a wrong
+  /// time correct.
+  final List<int> _left = [0, 0];
+  DateTime _at = DateTime.now();
+  bool _running = false;
+
+  @override
+  GameResult result = GameResult.ongoing;
+  @override
+  String? resultReason;
+
+  /// Rating before and after, for you, once a rated game ends.
+  (int, int)? myRating;
+
+  /// Offers waiting: who made them (0 white, 1 black).
+  int? drawBy, takebackBy, rematchBy;
+
+  /// The opponent left; you may claim the win after this moment.
+  DateTime? claimAt;
+
+  /// A short message to show once ("draw declined"...): a text key.
+  String? notice;
+
+  final chat = <Map<String, dynamic>>[];
+
+  void Function(GameSound)? onSound;
+  Timer? _tick;
+
+  OnlineGame(this.client, GameSnapshot s,
+      {List<Map<String, dynamic>> chat = const [], this.spectating = false}) {
+    load(s, chat: chat);
+  }
+
+  String get id => snap.id;
+
+  /// Your side, or null when watching.
+  int? get mySide {
+    final me = client.me?.id;
+    if (spectating || me == null) return null;
+    return snap.white.id == me ? white : (snap.black.id == me ? black : null);
+  }
+
+  void load(GameSnapshot s, {List<Map<String, dynamic>>? chat}) {
+    snap = s;
+    game = s.toGame();
+    _left
+      ..[0] = s.clock[0]
+      ..[1] = s.clock[1];
+    _at = DateTime.now();
+    _running = s.clockRunning;
+    result = s.result;
+    resultReason = s.reason;
+    selected = null;
+    prevPosition = null;
+    lastMove = game.moves.lastOrNull;
+    moveSerial++;
+    if (chat != null) {
+      this.chat
+        ..clear()
+        ..addAll(chat);
+    }
+    _armTick();
+    notifyListeners();
+  }
+
+  /// Repaint the running clock every tenth of a second.
+  void _armTick() {
+    _tick?.cancel();
+    if (_running && result == GameResult.ongoing) {
+      _tick = Timer.periodic(const Duration(milliseconds: 100), (_) => notifyListeners());
+    }
+  }
+
+  /// Messages for this game from the server.
+  void handle(Map<String, dynamic> m) {
+    switch (m['t']) {
+      case Msg.gameMove:
+        final ply = (m['ply'] as num).toInt();
+        final mv = [for (final s in m['move'] as List) (s as num).toInt()];
+        if (ply == game.moves.length) {
+          final move = findMove(game.legal, mv.first, mv.sublist(1));
+          if (move == null) {
+            client.send({'t': Msg.sync, 'game': id});
+            return;
+          }
+          _apply(move);
+        } else if (ply != game.moves.length - 1 ||
+            encodeMove(game.moves[ply]).join(',') != mv.join(',')) {
+          client.send({'t': Msg.sync, 'game': id}); // out of step: reload
+          return;
+        }
+        final clock = m['clock'] as List;
+        _left[0] = (clock[0] as num).toInt();
+        _left[1] = (clock[1] as num).toInt();
+        _at = DateTime.now();
+        _running = m['running'] == true;
+        drawBy = drawBy == game.position.turn ? null : drawBy;
+        takebackBy = null;
+        _armTick();
+      case Msg.gameEnd:
+        result = GameResult.values.byName(m['result'] as String);
+        resultReason = m['reason'] as String?;
+        final r = m['ratings'] as Map<String, dynamic>?;
+        final side = mySide;
+        if (r != null && side != null) {
+          final mine = r[side == white ? 'white' : 'black'] as List;
+          myRating = ((mine[0] as num).toInt(), (mine[1] as num).toInt());
+        }
+        _left[game.position.turn] = timeLeft(game.position.turn);
+        _running = false;
+        drawBy = takebackBy = null;
+        claimAt = null;
+        _tick?.cancel();
+        onSound?.call(GameSound.end);
+      case Msg.offer:
+        final by = (m['by'] as num).toInt();
+        switch (m['kind']) {
+          case 'draw':
+            drawBy = by;
+          case 'takeback':
+            takebackBy = by;
+          case 'rematch':
+            rematchBy = by;
+        }
+      case Msg.offerDeclined:
+        final kind = m['kind'] as String;
+        if (kind == 'draw') drawBy = null;
+        if (kind == 'takeback') takebackBy = null;
+        if (kind == 'rematch') rematchBy = null;
+        notice = 'declined_$kind';
+      case Msg.opponentGone:
+        claimAt = DateTime.now()
+            .add(Duration(milliseconds: (m['claimInMs'] as num).toInt()));
+      case Msg.opponentBack:
+        claimAt = null;
+      case Msg.chatLine:
+        chat.add(m);
+        if (chat.length > 100) chat.removeAt(0);
+    }
+    notifyListeners();
+  }
+
+  void _apply(Move m) {
+    final before = game.position;
+    if (!game.play(m)) return;
+    prevPosition = before;
+    lastMove = game.moves.last;
+    moveSerial++;
+    selected = null;
+    if (viewIndex != null && viewIndex! >= game.moves.length - 1) viewIndex = null;
+    onSound?.call(m.isCapture
+        ? GameSound.capture
+        : m.promote
+            ? GameSound.king
+            : GameSound.move);
+  }
+
+  // ---- BoardSession ----
+
+  bool get myTurn =>
+      result == GameResult.ongoing && mySide == game.position.turn && viewIndex == null;
+
+  @override
+  Position? get shownPosition {
+    final v = viewIndex;
+    if (v == null || v >= game.moves.length) return game.position;
+    return game.history[v];
+  }
+
+  @override
+  Set<int> get targets {
+    final sel = selected;
+    if (sel == null) return const {};
+    return {for (final m in game.movesFrom(sel)) m.to};
+  }
+
+  @override
+  Set<int> get mustMove {
+    if (!myTurn) return const {};
+    final l = game.legal;
+    if (l.isEmpty || !l.first.isCapture) return const {};
+    return {for (final m in l) m.from};
+  }
+
+  @override
+  void tap(int sq) {
+    if (!myTurn) return;
+    final sel = selected;
+    if (sel != null) {
+      final options = [for (final m in game.movesFrom(sel)) if (m.to == sq) m];
+      if (options.isNotEmpty) {
+        options.sort((a, b) => b.captured.length - a.captured.length);
+        final m = options.first;
+        final ply = game.moves.length;
+        _apply(m);
+        client.send({'t': Msg.move, 'game': id, 'ply': ply, 'move': encodeMove(m)});
+        notifyListeners();
+        return;
+      }
+    }
+    selected = game.movesFrom(sq).isNotEmpty && sq != sel ? sq : null;
+    notifyListeners();
+  }
+
+  @override
+  void viewMove(int index) {
+    viewIndex = index >= game.moves.length ? null : max(0, index);
+    selected = null;
+    notifyListeners();
+  }
+
+  @override
+  void stepBack() {
+    if (game.moves.isEmpty) return;
+    viewMove((viewIndex ?? game.moves.length) - 1);
+  }
+
+  @override
+  void stepForward() {
+    final v = viewIndex;
+    if (v != null) viewMove(v + 1);
+  }
+
+  @override
+  void backToLive() => viewMove(1 << 30);
+
+  @override
+  bool get hasClock => true;
+
+  @override
+  bool get clockRunning => _running && result == GameResult.ongoing;
+
+  @override
+  int timeLeft(int side) {
+    var ms = _left[side];
+    if (clockRunning && game.position.turn == side) {
+      ms -= DateTime.now().difference(_at).inMilliseconds;
+    }
+    return max(0, ms);
+  }
+
+  @override
+  bool get thinking => false;
+
+  @override
+  int get bottomSide => mySide ?? white;
+
+  @override
+  String playerName(L l, int side) {
+    final p = side == white ? snap.white : snap.black;
+    if (p.id == client.me?.id && !spectating) return '${p.name} (${l.you})';
+    return p.name;
+  }
+
+  @override
+  String? playerNote(int side) {
+    final p = side == white ? snap.white : snap.black;
+    if (p.rating == null) return null;
+    return p.provisional ? '${p.rating}?' : '${p.rating}';
+  }
+
+  // ---- actions ----
+
+  bool get canAbort => mySide != null && result == GameResult.ongoing && game.moves.length < 2;
+  bool get canClaim =>
+      claimAt != null && result == GameResult.ongoing && DateTime.now().isAfter(claimAt!);
+
+  void resign() => client.send({'t': Msg.resign, 'game': id});
+  void abort() => client.send({'t': Msg.abort, 'game': id});
+  void offerDraw() {
+    drawBy = mySide;
+    client.send({'t': Msg.drawOffer, 'game': id});
+    notifyListeners();
+  }
+
+  void answerDraw(bool yes) {
+    drawBy = null;
+    client.send({'t': Msg.drawAnswer, 'game': id, 'yes': yes});
+    notifyListeners();
+  }
+
+  void offerTakeback() {
+    takebackBy = mySide;
+    client.send({'t': Msg.takebackOffer, 'game': id});
+    notifyListeners();
+  }
+
+  void answerTakeback(bool yes) {
+    takebackBy = null;
+    client.send({'t': Msg.takebackAnswer, 'game': id, 'yes': yes});
+    notifyListeners();
+  }
+
+  void offerRematch() {
+    rematchBy = mySide;
+    client.send({'t': Msg.rematchOffer, 'game': id});
+    notifyListeners();
+  }
+
+  void answerRematch(bool yes) {
+    rematchBy = null;
+    client.send({'t': Msg.rematchAnswer, 'game': id, 'yes': yes});
+    notifyListeners();
+  }
+
+  void claimWin() => client.send({'t': Msg.claimWin, 'game': id});
+
+  void say({String? text, String? preset}) =>
+      client.send({'t': Msg.chat, 'game': id, 'text': ?text, 'preset': ?preset});
+
+  /// The time control as a pool (for "new opponent" with the same clock).
+  Pool get pool => Pool(snap.baseMin, snap.incSec);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+}

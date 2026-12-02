@@ -28,7 +28,14 @@ jobs:
       - working-directory: app
         run: |
           flutter pub get
-          flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/"
+          # Online settings come from the repository's Actions variables
+          # (Settings > Secrets and variables > Actions > Variables). They are
+          # public by nature (the browser sees them); no secret key goes here.
+          flutter build web --release --no-web-resources-cdn \
+            --base-href "/${{ github.event.repository.name }}/" \
+            --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY }} \
+            --dart-define=GAME_SERVER=${{ vars.GAME_SERVER }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/build/web

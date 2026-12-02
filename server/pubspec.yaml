@@ -1,0 +1,18 @@
+name: licheckers_server
+description: The Licheckers game server - online games, lobby, friend challenges, chat, watching and live arenas over WebSocket.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dependencies:
+  checkers_core:
+    path: ../packages/checkers_core
+  licheckers_shared:
+    path: ../packages/licheckers_shared
+  shelf: ^1.4.2
+  shelf_web_socket: ^3.0.0
+  web_socket_channel: ^3.0.3
+  http: ^1.2.2
+dev_dependencies:
+  test: ^1.25.0
+  async: ^2.11.0
