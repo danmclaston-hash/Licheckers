@@ -1289,4 +1289,262 @@ class LEn extends L {
 
   @override
   String get backToGame => 'Back to the game';
+
+  @override
+  String get flipBoard => 'Turn the board';
+
+  @override
+  String get reviewGame => 'Review the game';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get copyPdn => 'Copy game (PDN)';
+
+  @override
+  String get pdnCopied => 'Game copied. Paste it anywhere to share it.';
+
+  @override
+  String get qBest => 'Best';
+
+  @override
+  String get qGood => 'Good';
+
+  @override
+  String get qInaccuracy => 'Inaccuracy';
+
+  @override
+  String get qMistake => 'Mistake';
+
+  @override
+  String get qBlunder => 'Blunder';
+
+  @override
+  String accuracy(int pct) {
+    return '$pct% accuracy';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'Checking move $done of $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Next mistake';
+
+  @override
+  String get onlyMove => 'The only legal move.';
+
+  @override
+  String bestWas(String move) {
+    return 'Better was $move.';
+  }
+
+  @override
+  String get showBest => 'Show best';
+
+  @override
+  String get showPlayed => 'Show played';
+
+  @override
+  String get dailyPuzzle => 'Daily puzzle';
+
+  @override
+  String get dailySub => 'One new puzzle every day.';
+
+  @override
+  String get dailyDone => 'Solved today. Come back tomorrow!';
+
+  @override
+  String get puzzles => 'Puzzles';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Rating $r · $n solved';
+  }
+
+  @override
+  String get noPuzzles => 'No puzzles for this game yet.';
+
+  @override
+  String findBest(String side) {
+    return 'Find the best move for $side.';
+  }
+
+  @override
+  String get keepGoing => 'Good! Keep going.';
+
+  @override
+  String get notBest => 'That\'s not the best move.';
+
+  @override
+  String get solved => 'Solved!';
+
+  @override
+  String get solutionShown => 'Here is the solution.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Rating $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Streak $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get hint => 'Hint';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get showSolution => 'Show solution';
+
+  @override
+  String get nextPuzzle => 'Next puzzle';
+
+  @override
+  String get lessons => 'Lessons';
+
+  @override
+  String get rulesTitle => 'Rules of each game';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Step $done of $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return '$n steps';
+  }
+
+  @override
+  String get lessonWellDone => 'Well done!';
+
+  @override
+  String get lessonNotQuite => 'Not quite. Try again.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get lsMoveTitle => 'Moving your men';
+
+  @override
+  String get lsMove1 =>
+      'Men move one square diagonally forward. Tap your man, then tap a dot.';
+
+  @override
+  String get lsMove2 => 'Now move your man to the marked square.';
+
+  @override
+  String get lsCaptureTitle => 'Capturing';
+
+  @override
+  String get lsCapture1 =>
+      'Jump over an enemy piece to an empty square behind it. The piece is captured.';
+
+  @override
+  String get lsCapture2 =>
+      'When you can capture, you must. The ringed piece has to jump.';
+
+  @override
+  String get lsMultiTitle => 'Multiple jumps';
+
+  @override
+  String get lsMulti1 =>
+      'After a jump, keep jumping if you can. Take both pieces in one move.';
+
+  @override
+  String get lsMulti2 => 'Now take three pieces in one move.';
+
+  @override
+  String get lsKingTitle => 'Kings';
+
+  @override
+  String get lsKing1 => 'Reach the far row and your man becomes a king.';
+
+  @override
+  String get lsKing2 =>
+      'Kings move and capture backwards too. Capture with your king.';
+
+  @override
+  String get lsFlyTitle => 'Flying kings';
+
+  @override
+  String get lsFly1 =>
+      'In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!';
+
+  @override
+  String get lsMost1 =>
+      'In International draughts you must take the most pieces. Find the capture that takes two.';
+
+  @override
+  String get lsShotTitle => 'Your first tactic: two for one';
+
+  @override
+  String get lsShot1 =>
+      'Give one man away so your opponent must take it. Then you take two! Find the move.';
+
+  @override
+  String get lsWinTitle => 'Winning the game';
+
+  @override
+  String get lsWin1 =>
+      'You win when your opponent has no pieces left or cannot move. Capture the last piece.';
+
+  @override
+  String get myGames => 'My games';
+
+  @override
+  String get recentGames => 'Recent games';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get noGamesYet => 'Your finished games appear here, ready to review.';
+
+  @override
+  String gamesCount(int n) {
+    return '$n games';
+  }
+
+  @override
+  String get importPdn => 'Open a PDN game';
+
+  @override
+  String get pastePdnHint => 'Paste the game text here';
+
+  @override
+  String get pdnInvalid => 'This text is not a game we can read.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'Move $n is not legal in this game.';
+  }
+
+  @override
+  String get deleteGame => 'Delete';
+
+  @override
+  String get reasonAbandoned => 'the opponent left';
+
+  @override
+  String get reasonAgreed => 'agreement';
+
+  @override
+  String get reasonAborted => 'aborted';
 }

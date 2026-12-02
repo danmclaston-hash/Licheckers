@@ -1281,4 +1281,261 @@ class LAr extends L {
 
   @override
   String get backToGame => 'العودة إلى اللعبة';
+
+  @override
+  String get flipBoard => 'اقلب الرقعة';
+
+  @override
+  String get reviewGame => 'حلّل المباراة';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get copyPdn => 'انسخ المباراة (PDN)';
+
+  @override
+  String get pdnCopied => 'نُسخت المباراة. الصقها في أي مكان لمشاركتها.';
+
+  @override
+  String get qBest => 'الأفضل';
+
+  @override
+  String get qGood => 'جيدة';
+
+  @override
+  String get qInaccuracy => 'غير دقيقة';
+
+  @override
+  String get qMistake => 'خطأ';
+
+  @override
+  String get qBlunder => 'خطأ فادح';
+
+  @override
+  String accuracy(int pct) {
+    return 'دقة $pct%';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'تحليل النقلة $done من $steps…';
+  }
+
+  @override
+  String get nextMistake => 'الخطأ التالي';
+
+  @override
+  String get onlyMove => 'النقلة القانونية الوحيدة.';
+
+  @override
+  String bestWas(String move) {
+    return 'الأفضل كان $move.';
+  }
+
+  @override
+  String get showBest => 'أظهر الأفضل';
+
+  @override
+  String get showPlayed => 'أظهر الملعوبة';
+
+  @override
+  String get dailyPuzzle => 'لغز اليوم';
+
+  @override
+  String get dailySub => 'لغز جديد كل يوم.';
+
+  @override
+  String get dailyDone => 'حُلّ اليوم. عُد غدًا!';
+
+  @override
+  String get puzzles => 'ألغاز';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'التصنيف $r · حُلّ $n';
+  }
+
+  @override
+  String get noPuzzles => 'لا توجد ألغاز لهذه اللعبة بعد.';
+
+  @override
+  String findBest(String side) {
+    return 'جد أفضل نقلة لـ$side.';
+  }
+
+  @override
+  String get keepGoing => 'أحسنت! تابع.';
+
+  @override
+  String get notBest => 'هذه ليست أفضل نقلة.';
+
+  @override
+  String get solved => 'تم الحل!';
+
+  @override
+  String get solutionShown => 'هذا هو الحل.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'التصنيف $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'سلسلة $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'المستوى $n';
+  }
+
+  @override
+  String get hint => 'تلميح';
+
+  @override
+  String get tryAgain => 'حاول مجددًا';
+
+  @override
+  String get showSolution => 'أظهر الحل';
+
+  @override
+  String get nextPuzzle => 'اللغز التالي';
+
+  @override
+  String get lessons => 'دروس';
+
+  @override
+  String get rulesTitle => 'قواعد كل لعبة';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'الخطوة $done من $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return '$n خطوات';
+  }
+
+  @override
+  String get lessonWellDone => 'أحسنت!';
+
+  @override
+  String get lessonNotQuite => 'ليس تمامًا. حاول مجددًا.';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get finish => 'إنهاء';
+
+  @override
+  String get lsMoveTitle => 'تحريك القطع';
+
+  @override
+  String get lsMove1 =>
+      'تتحرك القطعة مربعًا واحدًا قطريًا إلى الأمام. المس قطعتك ثم المس نقطة.';
+
+  @override
+  String get lsMove2 => 'الآن حرّك قطعتك إلى المربع المحدد.';
+
+  @override
+  String get lsCaptureTitle => 'الأكل';
+
+  @override
+  String get lsCapture1 =>
+      'اقفز فوق قطعة الخصم إلى المربع الفارغ خلفها. تُؤكل القطعة.';
+
+  @override
+  String get lsCapture2 =>
+      'إذا استطعت الأكل فيجب عليك. القطعة المحاطة يجب أن تقفز.';
+
+  @override
+  String get lsMultiTitle => 'الأكل المتتالي';
+
+  @override
+  String get lsMulti1 =>
+      'بعد القفزة تابع القفز إن استطعت. كُل القطعتين في نقلة واحدة.';
+
+  @override
+  String get lsMulti2 => 'الآن كُل ثلاث قطع في نقلة واحدة.';
+
+  @override
+  String get lsKingTitle => 'الملوك';
+
+  @override
+  String get lsKing1 => 'اصل إلى الصف الأخير فتصبح قطعتك ملكًا.';
+
+  @override
+  String get lsKing2 => 'الملك يتحرك ويأكل إلى الخلف أيضًا. كُل بملكك.';
+
+  @override
+  String get lsFlyTitle => 'الملوك الطائرة';
+
+  @override
+  String get lsFly1 =>
+      'في الدامة الدولية والروسية والبرازيلية تطير الملوك: تقطع مربعات كثيرة وتأكل من بعيد. كُل!';
+
+  @override
+  String get lsMost1 =>
+      'في الدامة الدولية يجب أن تأكل أكبر عدد من القطع. جد الأكلة التي تأخذ قطعتين.';
+
+  @override
+  String get lsShotTitle => 'أول خطة لك: اثنتان مقابل واحدة';
+
+  @override
+  String get lsShot1 =>
+      'ضحِّ بقطعة ليضطر الخصم إلى أكلها، ثم تأكل أنت قطعتين! جد النقلة.';
+
+  @override
+  String get lsWinTitle => 'الفوز بالمباراة';
+
+  @override
+  String get lsWin1 =>
+      'تفوز عندما لا يبقى للخصم قطع أو لا يستطيع الحركة. كُل القطعة الأخيرة.';
+
+  @override
+  String get myGames => 'مبارياتي';
+
+  @override
+  String get recentGames => 'مباريات حديثة';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get noGamesYet => 'تظهر مبارياتك المنتهية هنا، جاهزة للتحليل.';
+
+  @override
+  String gamesCount(int n) {
+    return '$n مباريات';
+  }
+
+  @override
+  String get importPdn => 'افتح مباراة PDN';
+
+  @override
+  String get pastePdnHint => 'الصق نص المباراة هنا';
+
+  @override
+  String get pdnInvalid => 'هذا النص ليس مباراة يمكن قراءتها.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'النقلة $n غير قانونية في هذه اللعبة.';
+  }
+
+  @override
+  String get deleteGame => 'احذف';
+
+  @override
+  String get reasonAbandoned => 'غادر الخصم';
+
+  @override
+  String get reasonAgreed => 'الاتفاق';
+
+  @override
+  String get reasonAborted => 'أُلغيت';
 }

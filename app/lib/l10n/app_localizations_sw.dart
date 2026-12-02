@@ -1294,4 +1294,263 @@ class LSw extends L {
 
   @override
   String get backToGame => 'Rudi kwenye mchezo';
+
+  @override
+  String get flipBoard => 'Geuza ubao';
+
+  @override
+  String get reviewGame => 'Chambua mchezo';
+
+  @override
+  String get more => 'Zaidi';
+
+  @override
+  String get copyPdn => 'Nakili mchezo (PDN)';
+
+  @override
+  String get pdnCopied => 'Mchezo umenakiliwa. Ubandike popote kuushiriki.';
+
+  @override
+  String get qBest => 'Bora';
+
+  @override
+  String get qGood => 'Nzuri';
+
+  @override
+  String get qInaccuracy => 'Kasoro';
+
+  @override
+  String get qMistake => 'Kosa';
+
+  @override
+  String get qBlunder => 'Kosa kubwa';
+
+  @override
+  String accuracy(int pct) {
+    return 'Usahihi $pct%';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'Inachambua hatua $done kati ya $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Kosa linalofuata';
+
+  @override
+  String get onlyMove => 'Hatua pekee halali.';
+
+  @override
+  String bestWas(String move) {
+    return 'Bora zaidi ilikuwa $move.';
+  }
+
+  @override
+  String get showBest => 'Onyesha bora';
+
+  @override
+  String get showPlayed => 'Onyesha iliyochezwa';
+
+  @override
+  String get dailyPuzzle => 'Fumbo la leo';
+
+  @override
+  String get dailySub => 'Fumbo jipya kila siku.';
+
+  @override
+  String get dailyDone => 'Umelitatua leo. Rudi kesho!';
+
+  @override
+  String get puzzles => 'Mafumbo';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Kiwango $r · $n yametatuliwa';
+  }
+
+  @override
+  String get noPuzzles => 'Bado hakuna mafumbo ya mchezo huu.';
+
+  @override
+  String findBest(String side) {
+    return 'Tafuta hatua bora kwa $side.';
+  }
+
+  @override
+  String get keepGoing => 'Vizuri! Endelea.';
+
+  @override
+  String get notBest => 'Hiyo si hatua bora.';
+
+  @override
+  String get solved => 'Umetatua!';
+
+  @override
+  String get solutionShown => 'Hili ndilo jibu.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Kiwango $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Mfululizo $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Ngazi $n';
+  }
+
+  @override
+  String get hint => 'Dokezo';
+
+  @override
+  String get tryAgain => 'Jaribu tena';
+
+  @override
+  String get showSolution => 'Onyesha jibu';
+
+  @override
+  String get nextPuzzle => 'Fumbo linalofuata';
+
+  @override
+  String get lessons => 'Masomo';
+
+  @override
+  String get rulesTitle => 'Sheria za kila mchezo';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Hatua $done kati ya $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return 'Hatua $n';
+  }
+
+  @override
+  String get lessonWellDone => 'Hongera!';
+
+  @override
+  String get lessonNotQuite => 'Bado kidogo. Jaribu tena.';
+
+  @override
+  String get next => 'Endelea';
+
+  @override
+  String get finish => 'Maliza';
+
+  @override
+  String get lsMoveTitle => 'Kusogeza vipande';
+
+  @override
+  String get lsMove1 =>
+      'Vipande husogea mraba mmoja kwa mshazari kwenda mbele. Gusa kipande chako, kisha gusa nukta.';
+
+  @override
+  String get lsMove2 => 'Sasa peleka kipande chako kwenye mraba ulioonyeshwa.';
+
+  @override
+  String get lsCaptureTitle => 'Kula';
+
+  @override
+  String get lsCapture1 =>
+      'Ruka juu ya kipande cha adui hadi mraba mtupu nyuma yake. Kipande kimeliwa.';
+
+  @override
+  String get lsCapture2 =>
+      'Ukiweza kula, lazima ule. Kipande kilichozungushiwa lazima kiruke.';
+
+  @override
+  String get lsMultiTitle => 'Kula mfululizo';
+
+  @override
+  String get lsMulti1 =>
+      'Baada ya kuruka, endelea kuruka ukiweza. Kula vipande viwili kwa hatua moja.';
+
+  @override
+  String get lsMulti2 => 'Sasa kula vipande vitatu kwa hatua moja.';
+
+  @override
+  String get lsKingTitle => 'Wafalme';
+
+  @override
+  String get lsKing1 => 'Fika safu ya mwisho na kipande chako kinakuwa mfalme.';
+
+  @override
+  String get lsKing2 =>
+      'Wafalme husogea na kula hata kurudi nyuma. Kula kwa mfalme wako.';
+
+  @override
+  String get lsFlyTitle => 'Wafalme wanaoruka';
+
+  @override
+  String get lsFly1 =>
+      'Katika dama za Kimataifa, Kirusi na Kibrazili wafalme huruka: husogea miraba mingi na kula kutoka mbali. Kula!';
+
+  @override
+  String get lsMost1 =>
+      'Katika dama za Kimataifa lazima ule vipande vingi zaidi. Tafuta kula kunakochukua viwili.';
+
+  @override
+  String get lsShotTitle => 'Mbinu yako ya kwanza: mbili kwa moja';
+
+  @override
+  String get lsShot1 =>
+      'Toa kipande kimoja ili mpinzani alazimike kukila. Kisha wewe unakula viwili! Tafuta hatua.';
+
+  @override
+  String get lsWinTitle => 'Kushinda mchezo';
+
+  @override
+  String get lsWin1 =>
+      'Unashinda mpinzani akikosa vipande au akishindwa kusogea. Kula kipande cha mwisho.';
+
+  @override
+  String get myGames => 'Michezo yangu';
+
+  @override
+  String get recentGames => 'Michezo ya karibuni';
+
+  @override
+  String get seeAll => 'Ona yote';
+
+  @override
+  String get noGamesYet =>
+      'Michezo uliyomaliza itaonekana hapa, tayari kuchambuliwa.';
+
+  @override
+  String gamesCount(int n) {
+    return 'Michezo $n';
+  }
+
+  @override
+  String get importPdn => 'Fungua mchezo wa PDN';
+
+  @override
+  String get pastePdnHint => 'Bandika maandishi ya mchezo hapa';
+
+  @override
+  String get pdnInvalid => 'Maandishi haya si mchezo unaosomeka.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'Hatua ya $n si halali katika mchezo huu.';
+  }
+
+  @override
+  String get deleteGame => 'Futa';
+
+  @override
+  String get reasonAbandoned => 'mpinzani ameondoka';
+
+  @override
+  String get reasonAgreed => 'makubaliano';
+
+  @override
+  String get reasonAborted => 'umesitishwa';
 }

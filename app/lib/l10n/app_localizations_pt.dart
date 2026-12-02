@@ -1294,4 +1294,263 @@ class LPt extends L {
 
   @override
   String get backToGame => 'Voltar ao jogo';
+
+  @override
+  String get flipBoard => 'Virar o tabuleiro';
+
+  @override
+  String get reviewGame => 'Analisar a partida';
+
+  @override
+  String get more => 'Mais';
+
+  @override
+  String get copyPdn => 'Copiar partida (PDN)';
+
+  @override
+  String get pdnCopied => 'Partida copiada. Cole onde quiser para partilhar.';
+
+  @override
+  String get qBest => 'Melhor';
+
+  @override
+  String get qGood => 'Boa';
+
+  @override
+  String get qInaccuracy => 'Imprecisão';
+
+  @override
+  String get qMistake => 'Erro';
+
+  @override
+  String get qBlunder => 'Erro grave';
+
+  @override
+  String accuracy(int pct) {
+    return '$pct% de precisão';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'A analisar o lance $done de $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Próximo erro';
+
+  @override
+  String get onlyMove => 'O único lance legal.';
+
+  @override
+  String bestWas(String move) {
+    return 'Melhor era $move.';
+  }
+
+  @override
+  String get showBest => 'Ver o melhor';
+
+  @override
+  String get showPlayed => 'Ver o jogado';
+
+  @override
+  String get dailyPuzzle => 'Problema do dia';
+
+  @override
+  String get dailySub => 'Um problema novo todos os dias.';
+
+  @override
+  String get dailyDone => 'Resolvido hoje. Volte amanhã!';
+
+  @override
+  String get puzzles => 'Problemas';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Rating $r · $n resolvidos';
+  }
+
+  @override
+  String get noPuzzles => 'Ainda não há problemas para este jogo.';
+
+  @override
+  String findBest(String side) {
+    return 'Encontre o melhor lance para as $side.';
+  }
+
+  @override
+  String get keepGoing => 'Bom! Continue.';
+
+  @override
+  String get notBest => 'Esse não é o melhor lance.';
+
+  @override
+  String get solved => 'Resolvido!';
+
+  @override
+  String get solutionShown => 'Esta é a solução.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Rating $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Sequência $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Nível $n';
+  }
+
+  @override
+  String get hint => 'Dica';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get showSolution => 'Ver solução';
+
+  @override
+  String get nextPuzzle => 'Próximo problema';
+
+  @override
+  String get lessons => 'Lições';
+
+  @override
+  String get rulesTitle => 'Regras de cada jogo';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Passo $done de $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return '$n passos';
+  }
+
+  @override
+  String get lessonWellDone => 'Muito bem!';
+
+  @override
+  String get lessonNotQuite => 'Ainda não. Tente de novo.';
+
+  @override
+  String get next => 'Seguinte';
+
+  @override
+  String get finish => 'Concluir';
+
+  @override
+  String get lsMoveTitle => 'Mover as pedras';
+
+  @override
+  String get lsMove1 =>
+      'As pedras andam uma casa na diagonal para a frente. Toque na sua pedra e depois num ponto.';
+
+  @override
+  String get lsMove2 => 'Agora leve a sua pedra à casa marcada.';
+
+  @override
+  String get lsCaptureTitle => 'Capturar';
+
+  @override
+  String get lsCapture1 =>
+      'Salte sobre uma peça adversária para a casa vazia atrás dela. A peça é capturada.';
+
+  @override
+  String get lsCapture2 =>
+      'Quando pode capturar, tem de capturar. A peça assinalada tem de saltar.';
+
+  @override
+  String get lsMultiTitle => 'Capturas múltiplas';
+
+  @override
+  String get lsMulti1 =>
+      'Depois de um salto, continue a saltar se puder. Capture as duas peças num só lance.';
+
+  @override
+  String get lsMulti2 => 'Agora capture três peças num só lance.';
+
+  @override
+  String get lsKingTitle => 'Damas';
+
+  @override
+  String get lsKing1 => 'Chegue à última fila e a sua pedra torna-se dama.';
+
+  @override
+  String get lsKing2 =>
+      'As damas andam e capturam também para trás. Capture com a sua dama.';
+
+  @override
+  String get lsFlyTitle => 'Damas voadoras';
+
+  @override
+  String get lsFly1 =>
+      'Nas damas internacionais, russas e brasileiras as damas voam: andam várias casas e capturam de longe. Capture!';
+
+  @override
+  String get lsMost1 =>
+      'Nas damas internacionais é obrigatório capturar o maior número de peças. Encontre a captura de duas.';
+
+  @override
+  String get lsShotTitle => 'A sua primeira tática: duas por uma';
+
+  @override
+  String get lsShot1 =>
+      'Dê uma pedra para o adversário ser obrigado a capturá-la. Depois capture duas! Encontre o lance.';
+
+  @override
+  String get lsWinTitle => 'Ganhar a partida';
+
+  @override
+  String get lsWin1 =>
+      'Ganha quando o adversário fica sem peças ou não pode jogar. Capture a última peça.';
+
+  @override
+  String get myGames => 'As minhas partidas';
+
+  @override
+  String get recentGames => 'Partidas recentes';
+
+  @override
+  String get seeAll => 'Ver todas';
+
+  @override
+  String get noGamesYet =>
+      'As suas partidas terminadas aparecem aqui, prontas a analisar.';
+
+  @override
+  String gamesCount(int n) {
+    return '$n partidas';
+  }
+
+  @override
+  String get importPdn => 'Abrir partida PDN';
+
+  @override
+  String get pastePdnHint => 'Cole aqui o texto da partida';
+
+  @override
+  String get pdnInvalid => 'Este texto não é uma partida legível.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'O lance $n não é legal neste jogo.';
+  }
+
+  @override
+  String get deleteGame => 'Apagar';
+
+  @override
+  String get reasonAbandoned => 'o adversário saiu';
+
+  @override
+  String get reasonAgreed => 'acordo';
+
+  @override
+  String get reasonAborted => 'anulada';
 }

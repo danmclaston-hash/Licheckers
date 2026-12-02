@@ -41,6 +41,8 @@ dependencies:
     path: ../packages/checkers_core
   checkers_engine:
     path: ../packages/checkers_engine
+  licheckers_shared:
+    path: ../packages/licheckers_shared
   file_picker: ^13.3.3
   http: ^1.6.0
   flutter_localizations:
@@ -78,6 +80,7 @@ flutter:
     # Arabic font: loaded only when Arabic is chosen (see lib/src/fonts.dart).
     - assets/fonts/
     - assets/sounds/
+    - assets/puzzles/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

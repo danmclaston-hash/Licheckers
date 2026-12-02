@@ -1295,4 +1295,265 @@ class LFr extends L {
 
   @override
   String get backToGame => 'Retour à la partie';
+
+  @override
+  String get flipBoard => 'Tourner le damier';
+
+  @override
+  String get reviewGame => 'Analyser la partie';
+
+  @override
+  String get more => 'Plus';
+
+  @override
+  String get copyPdn => 'Copier la partie (PDN)';
+
+  @override
+  String get pdnCopied =>
+      'Partie copiée. Collez-la où vous voulez pour la partager.';
+
+  @override
+  String get qBest => 'Meilleur';
+
+  @override
+  String get qGood => 'Bon';
+
+  @override
+  String get qInaccuracy => 'Imprécision';
+
+  @override
+  String get qMistake => 'Erreur';
+
+  @override
+  String get qBlunder => 'Gaffe';
+
+  @override
+  String accuracy(int pct) {
+    return '$pct % de précision';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'Analyse du coup $done sur $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Erreur suivante';
+
+  @override
+  String get onlyMove => 'Le seul coup légal.';
+
+  @override
+  String bestWas(String move) {
+    return 'Mieux : $move.';
+  }
+
+  @override
+  String get showBest => 'Voir le meilleur';
+
+  @override
+  String get showPlayed => 'Voir le coup joué';
+
+  @override
+  String get dailyPuzzle => 'Problème du jour';
+
+  @override
+  String get dailySub => 'Un nouveau problème chaque jour.';
+
+  @override
+  String get dailyDone => 'Résolu aujourd\'hui. Revenez demain !';
+
+  @override
+  String get puzzles => 'Problèmes';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Classement $r · $n résolus';
+  }
+
+  @override
+  String get noPuzzles => 'Pas encore de problèmes pour ce jeu.';
+
+  @override
+  String findBest(String side) {
+    return 'Trouvez le meilleur coup pour les $side.';
+  }
+
+  @override
+  String get keepGoing => 'Bien ! Continuez.';
+
+  @override
+  String get notBest => 'Ce n\'est pas le meilleur coup.';
+
+  @override
+  String get solved => 'Résolu !';
+
+  @override
+  String get solutionShown => 'Voici la solution.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Classement $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Série $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Niveau $n';
+  }
+
+  @override
+  String get hint => 'Indice';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get showSolution => 'Voir la solution';
+
+  @override
+  String get nextPuzzle => 'Problème suivant';
+
+  @override
+  String get lessons => 'Leçons';
+
+  @override
+  String get rulesTitle => 'Les règles de chaque jeu';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Étape $done sur $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return '$n étapes';
+  }
+
+  @override
+  String get lessonWellDone => 'Bravo !';
+
+  @override
+  String get lessonNotQuite => 'Pas tout à fait. Réessayez.';
+
+  @override
+  String get next => 'Suivant';
+
+  @override
+  String get finish => 'Terminer';
+
+  @override
+  String get lsMoveTitle => 'Déplacer vos pions';
+
+  @override
+  String get lsMove1 =>
+      'Les pions avancent d\'une case en diagonale. Touchez votre pion, puis un point.';
+
+  @override
+  String get lsMove2 => 'Maintenant, amenez votre pion sur la case marquée.';
+
+  @override
+  String get lsCaptureTitle => 'Prendre';
+
+  @override
+  String get lsCapture1 =>
+      'Sautez par-dessus une pièce adverse vers la case vide derrière elle. La pièce est prise.';
+
+  @override
+  String get lsCapture2 =>
+      'Quand vous pouvez prendre, vous devez. La pièce entourée doit sauter.';
+
+  @override
+  String get lsMultiTitle => 'Rafles';
+
+  @override
+  String get lsMulti1 =>
+      'Après un saut, continuez si vous pouvez. Prenez les deux pièces en un coup.';
+
+  @override
+  String get lsMulti2 => 'Maintenant, prenez trois pièces en un coup.';
+
+  @override
+  String get lsKingTitle => 'Les dames';
+
+  @override
+  String get lsKing1 =>
+      'Atteignez la dernière rangée et votre pion devient une dame.';
+
+  @override
+  String get lsKing2 =>
+      'Les dames avancent et prennent aussi en arrière. Prenez avec votre dame.';
+
+  @override
+  String get lsFlyTitle => 'Dames volantes';
+
+  @override
+  String get lsFly1 =>
+      'Aux dames internationales, russes et brésiliennes, les dames volent : elles parcourent plusieurs cases et prennent de loin. Prenez !';
+
+  @override
+  String get lsMost1 =>
+      'Aux dames internationales, il faut prendre le plus de pièces. Trouvez la prise de deux pièces.';
+
+  @override
+  String get lsShotTitle => 'Votre premier coup tactique : deux pour un';
+
+  @override
+  String get lsShot1 =>
+      'Donnez un pion : l\'adversaire doit le prendre. Ensuite vous en prenez deux ! Trouvez le coup.';
+
+  @override
+  String get lsWinTitle => 'Gagner la partie';
+
+  @override
+  String get lsWin1 =>
+      'Vous gagnez quand l\'adversaire n\'a plus de pièces ou ne peut plus jouer. Prenez la dernière pièce.';
+
+  @override
+  String get myGames => 'Mes parties';
+
+  @override
+  String get recentGames => 'Parties récentes';
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get noGamesYet =>
+      'Vos parties terminées apparaissent ici, prêtes à être analysées.';
+
+  @override
+  String gamesCount(int n) {
+    return '$n parties';
+  }
+
+  @override
+  String get importPdn => 'Ouvrir une partie PDN';
+
+  @override
+  String get pastePdnHint => 'Collez le texte de la partie ici';
+
+  @override
+  String get pdnInvalid => 'Ce texte n\'est pas une partie lisible.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'Le coup $n n\'est pas légal dans ce jeu.';
+  }
+
+  @override
+  String get deleteGame => 'Supprimer';
+
+  @override
+  String get reasonAbandoned => 'l\'adversaire est parti';
+
+  @override
+  String get reasonAgreed => 'accord';
+
+  @override
+  String get reasonAborted => 'annulée';
 }

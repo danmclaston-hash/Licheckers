@@ -111,6 +111,10 @@ String reasonText(L l, String? reason) {
   if (reason == 'no legal moves') return l.reasonNoMoves;
   if (reason == 'same position three times') return l.reasonRepetition;
   if (reason == 'time ran out') return l.reasonTimeout;
+  if (reason == 'left the game') return l.reasonAbandoned;
+  if (reason == 'draw agreed') return l.reasonAgreed;
+  if (reason == 'aborted') return l.reasonAborted;
+  if (reason == 'no progress') return l.reasonNoProgress(25);
   final n = RegExp(r'^(\d+) moves each').firstMatch(reason);
   if (n != null) return l.reasonNoProgress(int.parse(n.group(1)!));
   return reason;
@@ -212,3 +216,12 @@ String placeLabel(L l, int n) => l.place('$n');
 
 @visibleForTesting
 const supportedCodes = ['en', 'fr', 'sw', 'lg', 'ar', 'pt', 'es'];
+
+/// Player names saved with a game: "@you", "@white" and "@black" become
+/// words in the reader's language; real names stay as they are.
+String displayName(L l, String raw) => switch (raw) {
+      '@you' => l.you,
+      '@white' => l.white,
+      '@black' => l.black,
+      _ => raw,
+    };

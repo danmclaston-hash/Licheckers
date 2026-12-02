@@ -2290,6 +2290,456 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Back to the game'**
   String get backToGame;
+
+  /// No description provided for @flipBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the board'**
+  String get flipBoard;
+
+  /// No description provided for @reviewGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the game'**
+  String get reviewGame;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @copyPdn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy game (PDN)'**
+  String get copyPdn;
+
+  /// No description provided for @pdnCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Game copied. Paste it anywhere to share it.'**
+  String get pdnCopied;
+
+  /// No description provided for @qBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get qBest;
+
+  /// No description provided for @qGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get qGood;
+
+  /// No description provided for @qInaccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccuracy'**
+  String get qInaccuracy;
+
+  /// No description provided for @qMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake'**
+  String get qMistake;
+
+  /// No description provided for @qBlunder.
+  ///
+  /// In en, this message translates to:
+  /// **'Blunder'**
+  String get qBlunder;
+
+  /// No description provided for @accuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% accuracy'**
+  String accuracy(int pct);
+
+  /// No description provided for @reviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking move {done} of {steps}…'**
+  String reviewing(int done, int steps);
+
+  /// No description provided for @nextMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mistake'**
+  String get nextMistake;
+
+  /// No description provided for @onlyMove.
+  ///
+  /// In en, this message translates to:
+  /// **'The only legal move.'**
+  String get onlyMove;
+
+  /// No description provided for @bestWas.
+  ///
+  /// In en, this message translates to:
+  /// **'Better was {move}.'**
+  String bestWas(String move);
+
+  /// No description provided for @showBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Show best'**
+  String get showBest;
+
+  /// No description provided for @showPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show played'**
+  String get showPlayed;
+
+  /// No description provided for @dailyPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily puzzle'**
+  String get dailyPuzzle;
+
+  /// No description provided for @dailySub.
+  ///
+  /// In en, this message translates to:
+  /// **'One new puzzle every day.'**
+  String get dailySub;
+
+  /// No description provided for @dailyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved today. Come back tomorrow!'**
+  String get dailyDone;
+
+  /// No description provided for @puzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles'**
+  String get puzzles;
+
+  /// No description provided for @puzzlesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {r} · {n} solved'**
+  String puzzlesSub(String r, int n);
+
+  /// No description provided for @noPuzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'No puzzles for this game yet.'**
+  String get noPuzzles;
+
+  /// No description provided for @findBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the best move for {side}.'**
+  String findBest(String side);
+
+  /// No description provided for @keepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Good! Keep going.'**
+  String get keepGoing;
+
+  /// No description provided for @notBest.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not the best move.'**
+  String get notBest;
+
+  /// No description provided for @solved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get solved;
+
+  /// No description provided for @solutionShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is the solution.'**
+  String get solutionShown;
+
+  /// No description provided for @puzzleRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {r}'**
+  String puzzleRating(String r);
+
+  /// No description provided for @streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak {n}'**
+  String streak(int n);
+
+  /// No description provided for @puzzleLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String puzzleLevel(int n);
+
+  /// No description provided for @hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @showSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show solution'**
+  String get showSolution;
+
+  /// No description provided for @nextPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get nextPuzzle;
+
+  /// No description provided for @lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get lessons;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules of each game'**
+  String get rulesTitle;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {done} of {steps}'**
+  String stepOf(int done, int steps);
+
+  /// No description provided for @stepsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} steps'**
+  String stepsCount(int n);
+
+  /// No description provided for @lessonWellDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done!'**
+  String get lessonWellDone;
+
+  /// No description provided for @lessonNotQuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. Try again.'**
+  String get lessonNotQuite;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @lsMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving your men'**
+  String get lsMoveTitle;
+
+  /// No description provided for @lsMove1.
+  ///
+  /// In en, this message translates to:
+  /// **'Men move one square diagonally forward. Tap your man, then tap a dot.'**
+  String get lsMove1;
+
+  /// No description provided for @lsMove2.
+  ///
+  /// In en, this message translates to:
+  /// **'Now move your man to the marked square.'**
+  String get lsMove2;
+
+  /// No description provided for @lsCaptureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing'**
+  String get lsCaptureTitle;
+
+  /// No description provided for @lsCapture1.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump over an enemy piece to an empty square behind it. The piece is captured.'**
+  String get lsCapture1;
+
+  /// No description provided for @lsCapture2.
+  ///
+  /// In en, this message translates to:
+  /// **'When you can capture, you must. The ringed piece has to jump.'**
+  String get lsCapture2;
+
+  /// No description provided for @lsMultiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple jumps'**
+  String get lsMultiTitle;
+
+  /// No description provided for @lsMulti1.
+  ///
+  /// In en, this message translates to:
+  /// **'After a jump, keep jumping if you can. Take both pieces in one move.'**
+  String get lsMulti1;
+
+  /// No description provided for @lsMulti2.
+  ///
+  /// In en, this message translates to:
+  /// **'Now take three pieces in one move.'**
+  String get lsMulti2;
+
+  /// No description provided for @lsKingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kings'**
+  String get lsKingTitle;
+
+  /// No description provided for @lsKing1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach the far row and your man becomes a king.'**
+  String get lsKing1;
+
+  /// No description provided for @lsKing2.
+  ///
+  /// In en, this message translates to:
+  /// **'Kings move and capture backwards too. Capture with your king.'**
+  String get lsKing2;
+
+  /// No description provided for @lsFlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flying kings'**
+  String get lsFlyTitle;
+
+  /// No description provided for @lsFly1.
+  ///
+  /// In en, this message translates to:
+  /// **'In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!'**
+  String get lsFly1;
+
+  /// No description provided for @lsMost1.
+  ///
+  /// In en, this message translates to:
+  /// **'In International draughts you must take the most pieces. Find the capture that takes two.'**
+  String get lsMost1;
+
+  /// No description provided for @lsShotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first tactic: two for one'**
+  String get lsShotTitle;
+
+  /// No description provided for @lsShot1.
+  ///
+  /// In en, this message translates to:
+  /// **'Give one man away so your opponent must take it. Then you take two! Find the move.'**
+  String get lsShot1;
+
+  /// No description provided for @lsWinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning the game'**
+  String get lsWinTitle;
+
+  /// No description provided for @lsWin1.
+  ///
+  /// In en, this message translates to:
+  /// **'You win when your opponent has no pieces left or cannot move. Capture the last piece.'**
+  String get lsWin1;
+
+  /// No description provided for @myGames.
+  ///
+  /// In en, this message translates to:
+  /// **'My games'**
+  String get myGames;
+
+  /// No description provided for @recentGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent games'**
+  String get recentGames;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @noGamesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your finished games appear here, ready to review.'**
+  String get noGamesYet;
+
+  /// No description provided for @gamesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} games'**
+  String gamesCount(int n);
+
+  /// No description provided for @importPdn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a PDN game'**
+  String get importPdn;
+
+  /// No description provided for @pastePdnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the game text here'**
+  String get pastePdnHint;
+
+  /// No description provided for @pdnInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is not a game we can read.'**
+  String get pdnInvalid;
+
+  /// No description provided for @pdnBadMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {n} is not legal in this game.'**
+  String pdnBadMove(int n);
+
+  /// No description provided for @deleteGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteGame;
+
+  /// No description provided for @reasonAbandoned.
+  ///
+  /// In en, this message translates to:
+  /// **'the opponent left'**
+  String get reasonAbandoned;
+
+  /// No description provided for @reasonAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'agreement'**
+  String get reasonAgreed;
+
+  /// No description provided for @reasonAborted.
+  ///
+  /// In en, this message translates to:
+  /// **'aborted'**
+  String get reasonAborted;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

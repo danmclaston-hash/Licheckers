@@ -235,7 +235,7 @@ T = {
 }
 
 # Placeholders that are numbers (all others are text).
-INTS = {"size", "count", "n", "max", "min", "h", "m", "s", "pct"}
+INTS = {"size", "count", "n", "max", "min", "h", "m", "s", "pct", "done", "steps", "delta"}
 
 # Home grid, clocks, sounds, move strip (Nov 2026)
 T.update({
@@ -245,4 +245,48 @@ T.update({
 "noClock": "No clock", "reasonTimeout": "time ran out", "newGame": "New game",
 "sounds": "Sounds and vibration", "soundsSub": "Moves, captures, kings, low time and game end",
 "prevMove": "Previous move", "nextMove": "Next move", "backToGame": "Back to the game",
+})
+
+# Review, PDN, puzzles, lessons, saved games
+T.update({
+"flipBoard": "Turn the board", "reviewGame": "Review the game", "more": "More",
+"copyPdn": "Copy game (PDN)", "pdnCopied": "Game copied. Paste it anywhere to share it.",
+"qBest": "Best", "qGood": "Good", "qInaccuracy": "Inaccuracy", "qMistake": "Mistake", "qBlunder": "Blunder",
+"accuracy": "{pct}% accuracy", "reviewing": "Checking move {done} of {steps}…",
+"nextMistake": "Next mistake", "onlyMove": "The only legal move.", "bestWas": "Better was {move}.",
+"showBest": "Show best", "showPlayed": "Show played",
+"dailyPuzzle": "Daily puzzle", "dailySub": "One new puzzle every day.", "dailyDone": "Solved today. Come back tomorrow!",
+"puzzles": "Puzzles", "puzzlesSub": "Rating {r} · {n} solved", "noPuzzles": "No puzzles for this game yet.",
+"findBest": "Find the best move for {side}.", "keepGoing": "Good! Keep going.",
+"notBest": "That's not the best move.", "solved": "Solved!", "solutionShown": "Here is the solution.",
+"puzzleRating": "Rating {r}", "streak": "Streak {n}", "puzzleLevel": "Level {n}",
+"hint": "Hint", "tryAgain": "Try again", "showSolution": "Show solution", "nextPuzzle": "Next puzzle",
+"lessons": "Lessons", "rulesTitle": "Rules of each game", "stepOf": "Step {done} of {steps}",
+"stepsCount": "{n} steps", "lessonWellDone": "Well done!", "lessonNotQuite": "Not quite. Try again.",
+"next": "Next", "finish": "Finish",
+"lsMoveTitle": "Moving your men",
+"lsMove1": "Men move one square diagonally forward. Tap your man, then tap a dot.",
+"lsMove2": "Now move your man to the marked square.",
+"lsCaptureTitle": "Capturing",
+"lsCapture1": "Jump over an enemy piece to an empty square behind it. The piece is captured.",
+"lsCapture2": "When you can capture, you must. The ringed piece has to jump.",
+"lsMultiTitle": "Multiple jumps",
+"lsMulti1": "After a jump, keep jumping if you can. Take both pieces in one move.",
+"lsMulti2": "Now take three pieces in one move.",
+"lsKingTitle": "Kings",
+"lsKing1": "Reach the far row and your man becomes a king.",
+"lsKing2": "Kings move and capture backwards too. Capture with your king.",
+"lsFlyTitle": "Flying kings",
+"lsFly1": "In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!",
+"lsMost1": "In International draughts you must take the most pieces. Find the capture that takes two.",
+"lsShotTitle": "Your first tactic: two for one",
+"lsShot1": "Give one man away so your opponent must take it. Then you take two! Find the move.",
+"lsWinTitle": "Winning the game",
+"lsWin1": "You win when your opponent has no pieces left or cannot move. Capture the last piece.",
+"myGames": "My games", "recentGames": "Recent games", "seeAll": "See all",
+"noGamesYet": "Your finished games appear here, ready to review.", "gamesCount": "{n} games",
+"importPdn": "Open a PDN game", "pastePdnHint": "Paste the game text here",
+"pdnInvalid": "This text is not a game we can read.", "pdnBadMove": "Move {n} is not legal in this game.",
+"deleteGame": "Delete",
+"reasonAbandoned": "the opponent left", "reasonAgreed": "agreement", "reasonAborted": "aborted",
 })

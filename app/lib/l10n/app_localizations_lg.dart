@@ -1296,4 +1296,265 @@ class LLg extends L {
 
   @override
   String get backToGame => 'Ddayo ku muzannyo';
+
+  @override
+  String get flipBoard => 'Kyusa olubaawo';
+
+  @override
+  String get reviewGame => 'Kebera omuzannyo';
+
+  @override
+  String get more => 'Ebirala';
+
+  @override
+  String get copyPdn => 'Koppa omuzannyo (PDN)';
+
+  @override
+  String get pdnCopied => 'Omuzannyo gukoppeddwa. Gukwase wonna okugugabana.';
+
+  @override
+  String get qBest => 'Ekisinga';
+
+  @override
+  String get qGood => 'Kirungi';
+
+  @override
+  String get qInaccuracy => 'Kiwaza';
+
+  @override
+  String get qMistake => 'Nsobi';
+
+  @override
+  String get qBlunder => 'Nsobi ennene';
+
+  @override
+  String accuracy(int pct) {
+    return 'Obutuufu $pct%';
+  }
+
+  @override
+  String reviewing(int done, int steps) {
+    return 'Kekebera omutendera $done ku $steps…';
+  }
+
+  @override
+  String get nextMistake => 'Ensobi eddako';
+
+  @override
+  String get onlyMove => 'Omutendera gwokka ogukkirizibwa.';
+
+  @override
+  String bestWas(String move) {
+    return 'Ekyali kisinga: $move.';
+  }
+
+  @override
+  String get showBest => 'Laga ekisinga';
+
+  @override
+  String get showPlayed => 'Laga ekyazannyiddwa';
+
+  @override
+  String get dailyPuzzle => 'Ekikokko kya leero';
+
+  @override
+  String get dailySub => 'Ekikokko ekipya buli lunaku.';
+
+  @override
+  String get dailyDone => 'Okimazizza leero. Komawo enkya!';
+
+  @override
+  String get puzzles => 'Ebikokko';
+
+  @override
+  String puzzlesSub(String r, int n) {
+    return 'Omutindo $r · $n bimaliriziddwa';
+  }
+
+  @override
+  String get noPuzzles => 'Tewannabaawo bikokko bya muzannyo guno.';
+
+  @override
+  String findBest(String side) {
+    return 'Noonya omutendera ogusinga eri $side.';
+  }
+
+  @override
+  String get keepGoing => 'Kirungi! Weeyongereyo.';
+
+  @override
+  String get notBest => 'Ogwo si gwe mutendera ogusinga.';
+
+  @override
+  String get solved => 'Okimazizza!';
+
+  @override
+  String get solutionShown => 'Kino kye kiddibwamu.';
+
+  @override
+  String puzzleRating(String r) {
+    return 'Omutindo $r';
+  }
+
+  @override
+  String streak(int n) {
+    return 'Omuddiringanwa $n';
+  }
+
+  @override
+  String puzzleLevel(int n) {
+    return 'Eddaala $n';
+  }
+
+  @override
+  String get hint => 'Akabonero';
+
+  @override
+  String get tryAgain => 'Ddamu ogezeeko';
+
+  @override
+  String get showSolution => 'Laga eky\'okuddamu';
+
+  @override
+  String get nextPuzzle => 'Ekikokko ekiddako';
+
+  @override
+  String get lessons => 'Amasomo';
+
+  @override
+  String get rulesTitle => 'Amateeka ga buli muzannyo';
+
+  @override
+  String stepOf(int done, int steps) {
+    return 'Omutendera $done ku $steps';
+  }
+
+  @override
+  String stepsCount(int n) {
+    return 'Emitendera $n';
+  }
+
+  @override
+  String get lessonWellDone => 'Weebale nnyo!';
+
+  @override
+  String get lessonNotQuite => 'Tekinnaba. Ddamu ogezeeko.';
+
+  @override
+  String get next => 'Ekiddako';
+
+  @override
+  String get finish => 'Maliriza';
+
+  @override
+  String get lsMoveTitle => 'Okutambuza obubaale';
+
+  @override
+  String get lsMove1 =>
+      'Akabaale katambula akasenge kamu mu kkona nga kagenda mu maaso. Kwata akabaale ko, oluvannyuma kwata akatonnyeze.';
+
+  @override
+  String get lsMove2 =>
+      'Kaakano tambuza akabaale ko okutuuka ku kasenge akalambiddwa.';
+
+  @override
+  String get lsCaptureTitle => 'Okulya';
+
+  @override
+  String get lsCapture1 =>
+      'Buuka ku kabaale k\'omulabe ogwe ku kasenge akali ebweru emabega waako. Kaliiriddwa.';
+
+  @override
+  String get lsCapture2 =>
+      'Bw\'oba osobola okulya, olina okulya. Akabaale akeetooloddwa kalina okubuuka.';
+
+  @override
+  String get lsMultiTitle => 'Okulya emirundi egiddiringana';
+
+  @override
+  String get lsMulti1 =>
+      'Bw\'omala okubuuka, weeyongere okubuuka bw\'oba osobola. Lya obubaale bubiri mu mutendera gumu.';
+
+  @override
+  String get lsMulti2 => 'Kaakano lya obubaale busatu mu mutendera gumu.';
+
+  @override
+  String get lsKingTitle => 'Bakabaka';
+
+  @override
+  String get lsKing1 =>
+      'Tuuka ku lunyiriri olusembayo, akabaale ko kafuuke kabaka.';
+
+  @override
+  String get lsKing2 =>
+      'Bakabaka batambula era balya ne bwe badda emabega. Lya ne kabaka wo.';
+
+  @override
+  String get lsFlyTitle => 'Bakabaka ababuuka';
+
+  @override
+  String get lsFly1 =>
+      'Mu dama ez\'ensi yonna, eza Russia n\'eza Brazil, bakabaka babuuka: batambula obusenge bungi era balya nga bali wala. Lya!';
+
+  @override
+  String get lsMost1 =>
+      'Mu dama ez\'ensi yonna olina okulya obubaale obusinga obungi. Noonya okulya okutwala bubiri.';
+
+  @override
+  String get lsShotTitle => 'Akakodyo ko akasooka: bubiri ku kamu';
+
+  @override
+  String get lsShot1 =>
+      'Waayo akabaale kamu omulabe akalye. Oluvannyuma ggwe olya bubiri! Noonya omutendera.';
+
+  @override
+  String get lsWinTitle => 'Okuwangula omuzannyo';
+
+  @override
+  String get lsWin1 =>
+      'Owangula omulabe bw\'aba takyalina bubaale oba nga tasobola kutambula. Lya akabaale akasembayo.';
+
+  @override
+  String get myGames => 'Emizannyo gyange';
+
+  @override
+  String get recentGames => 'Emizannyo egy\'akaakano';
+
+  @override
+  String get seeAll => 'Laba gyonna';
+
+  @override
+  String get noGamesYet =>
+      'Emizannyo gy\'omalirizza gijja kulabikira wano, nga gyetegefu okukeberwa.';
+
+  @override
+  String gamesCount(int n) {
+    return 'Emizannyo $n';
+  }
+
+  @override
+  String get importPdn => 'Ggulawo omuzannyo gwa PDN';
+
+  @override
+  String get pastePdnHint => 'Kwasa wano ebiwandiiko by\'omuzannyo';
+
+  @override
+  String get pdnInvalid => 'Ebiwandiiko bino si muzannyo ogusomekeka.';
+
+  @override
+  String pdnBadMove(int n) {
+    return 'Omutendera $n tegukkirizibwa mu muzannyo guno.';
+  }
+
+  @override
+  String get deleteGame => 'Sangula';
+
+  @override
+  String get reasonAbandoned => 'omulabe yagenze';
+
+  @override
+  String get reasonAgreed => 'okukkaanya';
+
+  @override
+  String get reasonAborted => 'gusaziddwamu';
 }
