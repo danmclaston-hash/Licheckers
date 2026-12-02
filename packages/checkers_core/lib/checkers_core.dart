@@ -9,3 +9,4 @@ export 'src/move.dart';
 export 'src/movegen.dart';
 export 'src/game.dart';
 export 'src/notation.dart';
+export 'src/pdn.dart';
