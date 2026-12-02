@@ -959,7 +959,7 @@
       }
     }
   },
-  "stepsCount": "{n} steps",
+  "stepsCount": "{n, plural, =1{1 step} other{{n} steps}}",
   "@stepsCount": {
     "placeholders": {
       "n": {
@@ -994,7 +994,7 @@
   "recentGames": "Recent games",
   "seeAll": "See all",
   "noGamesYet": "Your finished games appear here, ready to review.",
-  "gamesCount": "{n} games",
+  "gamesCount": "{n, plural, =1{1 game} other{{n} games}}",
   "@gamesCount": {
     "placeholders": {
       "n": {
@@ -1195,7 +1195,7 @@
   "refunded": "You left. The entry fee is back in your wallet.",
   "standings": "Standings",
   "noStandingsYet": "The table appears when the tournament starts.",
-  "gamesPlayed": "{n} games",
+  "gamesPlayed": "{n, plural, =1{1 game} other{{n} games}}",
   "@gamesPlayed": {
     "placeholders": {
       "n": {

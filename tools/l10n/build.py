@@ -15,7 +15,7 @@ en = importlib.import_module('en')
 def ordered(s):
     """Placeholders in the order they first appear (this becomes the
     order of the Dart function's parameters, so it must be stable)."""
-    if ', select,' in s:  # ICU select: only the main variable counts
+    if ', select,' in s or ', plural,' in s:  # ICU: only the main variable counts
         return [re.match(r'\{(\w+),', s).group(1)]
     out = []
     for h in re.findall(r'\{(\w+)\}', s):
@@ -46,7 +46,7 @@ for lang in LANGS:
         if lang == 'en':
             hs = ordered(T[k])
             if hs:
-                sel = ', select,' in T[k]
+                sel = ', select,' in T[k]  # plural keeps its int type
                 out['@' + arb_key(k)] = {'placeholders': {
                     h: {'type': 'String' if sel or h not in en.INTS else 'int'} for h in hs}}
     with open(os.path.join(OUT, f'app_{lang}.arb'), 'w', encoding='utf-8') as f:

@@ -1429,7 +1429,13 @@ class LPt extends L {
 
   @override
   String stepsCount(int n) {
-    return '$n passos';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n passos',
+      one: '1 passo',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1525,7 +1531,13 @@ class LPt extends L {
 
   @override
   String gamesCount(int n) {
-    return '$n partidas';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n partidas',
+      one: '1 partida',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1967,7 +1979,13 @@ class LPt extends L {
 
   @override
   String gamesPlayed(int n) {
-    return '$n partidas';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n partidas',
+      one: '1 partida',
+    );
+    return '$_temp0';
   }
 
   @override

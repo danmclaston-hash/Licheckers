@@ -1431,7 +1431,13 @@ class LFr extends L {
 
   @override
   String stepsCount(int n) {
-    return '$n étapes';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n étapes',
+      one: '1 étape',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1528,7 +1534,13 @@ class LFr extends L {
 
   @override
   String gamesCount(int n) {
-    return '$n parties';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n parties',
+      one: '1 partie',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1974,7 +1986,13 @@ class LFr extends L {
 
   @override
   String gamesPlayed(int n) {
-    return '$n parties';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n parties',
+      one: '1 partie',
+    );
+    return '$_temp0';
   }
 
   @override

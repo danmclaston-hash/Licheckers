@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:checkers_core/checkers_core.dart';
 import 'package:checkers_engine/checkers_engine.dart';
@@ -126,6 +127,31 @@ void main() {
       expect(a!.id, b!.id);
       expect(a.id, isNot(c!.id));
     });
+  });
+
+  test('every shipped puzzle is legal and wins material', () {
+    final dir = Directory('assets/puzzles');
+    var count = 0;
+    for (final f in dir.listSync().whereType<File>()) {
+      if (!f.path.endsWith('.json')) continue;
+      final list = Puzzle.listFromJson(f.readAsStringSync());
+      expect(list, isNotEmpty, reason: f.path);
+      final ids = <String>{};
+      for (final z in list) {
+        expect(ids.add(z.id), isTrue, reason: 'duplicate id ${z.id}');
+        expect(z.line.length.isOdd, isTrue, reason: '${z.id} must end with your move');
+        var pos = z.position;
+        for (final step in z.line) {
+          final m = legalMoves(pos).where((m) => moveMatches(m, step)).firstOrNull;
+          expect(m, isNotNull, reason: '${z.id}: illegal step $step');
+          pos = pos.apply(m!);
+        }
+        expect(material(pos, z.turn) - material(z.position, z.turn),
+            greaterThanOrEqualTo(100), reason: '${z.id} wins nothing');
+        count++;
+      }
+    }
+    expect(count, greaterThanOrEqualTo(8 * 50));
   });
 
   group('saved games', () {

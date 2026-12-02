@@ -1,14 +1,14 @@
 name: test
 on: [push, pull_request]
 jobs:
-  test:
+  packages:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [checkers_core, checkers_engine]
+        package: [packages/checkers_core, packages/checkers_engine, packages/licheckers_shared, server]
     defaults:
       run:
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1
@@ -28,3 +28,29 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+  payments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - working-directory: supabase/functions
+        run: |
+          deno check payments/index.ts
+          deno lint
+          deno test tests/
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          PGPASSWORD: postgres
+        run: tools/test_sql.sh "-h localhost -U postgres"

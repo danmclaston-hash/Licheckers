@@ -1429,7 +1429,13 @@ class LSw extends L {
 
   @override
   String stepsCount(int n) {
-    return 'Hatua $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Hatua $n',
+      one: 'Hatua 1',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1525,7 +1531,13 @@ class LSw extends L {
 
   @override
   String gamesCount(int n) {
-    return 'Michezo $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Michezo $n',
+      one: 'Mchezo 1',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1967,7 +1979,13 @@ class LSw extends L {
 
   @override
   String gamesPlayed(int n) {
-    return 'Michezo $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Michezo $n',
+      one: 'Mchezo 1',
+    );
+    return '$_temp0';
   }
 
   @override

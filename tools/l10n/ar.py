@@ -318,3 +318,10 @@ T.update({
 "gamesPlayed": "{n} مباريات", "points": "{n} نقاط",
 "paidFromWallet": "يُدفع هذا الآن من محفظتك.", "tournamentCreated": "أُنشئت البطولة. شاركها مع اللاعبين!",
 })
+
+# Counts that change with the number (1 step / 2 steps)
+T.update({
+"stepsCount": "{n, plural, =1{خطوة واحدة} =2{خطوتان} few{{n} خطوات} other{{n} خطوة}}",
+"gamesCount": "{n, plural, =1{مباراة واحدة} =2{مباراتان} few{{n} مباريات} other{{n} مباراة}}",
+"gamesPlayed": "{n, plural, =1{مباراة واحدة} =2{مباراتان} few{{n} مباريات} other{{n} مباراة}}",
+})

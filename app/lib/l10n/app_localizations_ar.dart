@@ -1416,7 +1416,15 @@ class LAr extends L {
 
   @override
   String stepsCount(int n) {
-    return '$n خطوات';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n خطوة',
+      few: '$n خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1510,7 +1518,15 @@ class LAr extends L {
 
   @override
   String gamesCount(int n) {
-    return '$n مباريات';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مباراة',
+      few: '$n مباريات',
+      two: 'مباراتان',
+      one: 'مباراة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1948,7 +1964,15 @@ class LAr extends L {
 
   @override
   String gamesPlayed(int n) {
-    return '$n مباريات';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مباراة',
+      few: '$n مباريات',
+      two: 'مباراتان',
+      one: 'مباراة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override

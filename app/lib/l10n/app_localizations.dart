@@ -2522,7 +2522,7 @@ abstract class L {
   /// No description provided for @stepsCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} steps'**
+  /// **'{n, plural, =1{1 step} other{{n} steps}}'**
   String stepsCount(int n);
 
   /// No description provided for @lessonWellDone.
@@ -2690,7 +2690,7 @@ abstract class L {
   /// No description provided for @gamesCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} games'**
+  /// **'{n, plural, =1{1 game} other{{n} games}}'**
   String gamesCount(int n);
 
   /// No description provided for @importPdn.
@@ -3524,7 +3524,7 @@ abstract class L {
   /// No description provided for @gamesPlayed.
   ///
   /// In en, this message translates to:
-  /// **'{n} games'**
+  /// **'{n, plural, =1{1 game} other{{n} games}}'**
   String gamesPlayed(int n);
 
   /// No description provided for @points.

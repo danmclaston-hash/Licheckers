@@ -47,25 +47,23 @@ void main() {
     expect(review.accuracy(white, white), 100);
   });
 
-  test('a found puzzle replays and its first move wins material', () {
-    // White sacrifices nothing here: 2-for-1 shot. Search the position.
-    final rules = Variants.english;
-    Puzzle? p;
-    final s = Searcher();
-    for (var seed = 1; seed < 40 && p == null; seed++) {
-      final list = generatePuzzles(rules, 1, seed: seed, maxGames: 3);
-      if (list.isNotEmpty) p = list.first;
-    }
-    expect(p, isNotNull);
-    final pz = p!;
+  test('a two-for-one shot is found as a puzzle, and its line replays', () {
+    // White gives a man (5,4 -> 4,3); black must take; white takes two.
+    final start = Position.fromRows(Variants.english, [
+      '........', '........', '...b....', 'w.b.....',
+      '.b......', 'w...w...', '........', '........',
+    ], white);
+    final game = Game(Variants.english, start: start);
+    // Searches are timed; a generous time keeps this stable on busy machines.
+    final pz = findPuzzle(game, Searcher(), timeMs: 1500, id: 't1');
+    expect(pz, isNotNull);
+    expect(pz!.line.first, [44, 35]);
     var pos = pz.position;
     for (final step in pz.line) {
       final m = legalMoves(pos).firstWhere((m) => moveMatches(m, step));
       pos = pos.apply(m);
     }
-    expect(material(pos, pz.turn) - material(pz.position, pz.turn),
-        greaterThanOrEqualTo(100));
+    expect(material(pos, white) - material(start, white), greaterThanOrEqualTo(100));
     expect(Puzzle.fromJson(pz.toJson()).line, pz.line);
-    s.search(pos, maxDepth: 1); // still a legal, playable position
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  });
 }

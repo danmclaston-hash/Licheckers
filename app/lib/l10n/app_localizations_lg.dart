@@ -1431,7 +1431,13 @@ class LLg extends L {
 
   @override
   String stepsCount(int n) {
-    return 'Emitendera $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Emitendera $n',
+      one: 'Omutendera 1',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1529,7 +1535,13 @@ class LLg extends L {
 
   @override
   String gamesCount(int n) {
-    return 'Emizannyo $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Emizannyo $n',
+      one: 'Omuzannyo 1',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1974,7 +1986,13 @@ class LLg extends L {
 
   @override
   String gamesPlayed(int n) {
-    return 'Emizannyo $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Emizannyo $n',
+      one: 'Omuzannyo 1',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -320,3 +320,10 @@ T.update({
 "gamesPlayed": "Emizannyo {n}", "points": "Obubonero {n}",
 "paidFromWallet": "Kino kisasulwa kaakano okuva mu wallet yo.", "tournamentCreated": "Empaka zikoleddwa. Zigabane n'abazannyi!",
 })
+
+# Counts that change with the number (1 step / 2 steps)
+T.update({
+"stepsCount": "{n, plural, =1{Omutendera 1} other{Emitendera {n}}}",
+"gamesCount": "{n, plural, =1{Omuzannyo 1} other{Emizannyo {n}}}",
+"gamesPlayed": "{n, plural, =1{Omuzannyo 1} other{Emizannyo {n}}}",
+})

@@ -1424,7 +1424,13 @@ class LEn extends L {
 
   @override
   String stepsCount(int n) {
-    return '$n steps';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n steps',
+      one: '1 step',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1519,7 +1525,13 @@ class LEn extends L {
 
   @override
   String gamesCount(int n) {
-    return '$n games';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n games',
+      one: '1 game',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1959,7 +1971,13 @@ class LEn extends L {
 
   @override
   String gamesPlayed(int n) {
-    return '$n games';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n games',
+      one: '1 game',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -318,3 +318,10 @@ T.update({
 "gamesPlayed": "Michezo {n}", "points": "Alama {n}",
 "paidFromWallet": "Hii inalipwa sasa kutoka pochi yako.", "tournamentCreated": "Mashindano yameundwa. Washirikishe wachezaji!",
 })
+
+# Counts that change with the number (1 step / 2 steps)
+T.update({
+"stepsCount": "{n, plural, =1{Hatua 1} other{Hatua {n}}}",
+"gamesCount": "{n, plural, =1{Mchezo 1} other{Michezo {n}}}",
+"gamesPlayed": "{n, plural, =1{Mchezo 1} other{Michezo {n}}}",
+})
