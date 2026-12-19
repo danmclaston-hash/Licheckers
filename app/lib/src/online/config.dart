@@ -5,7 +5,7 @@
 ///     --dart-define=GAME_SERVER=wss://play.example.com/ws
 ///
 /// GAME_SERVER may also be a path such as /ws when the web app and the game
-/// server share one address (the Cloudflare deployment does this).
+/// server share one address (the Cloudflare deployment, wrangler.toml).
 ///
 /// Without them the app still works fully offline, and the online parts
 /// say that online play is not switched on yet.
