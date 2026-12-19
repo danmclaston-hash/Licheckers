@@ -75,6 +75,14 @@ String variantName(L l, String id) => switch (id) {
       _ => id,
     };
 
+String styleName(L l, String id) => switch (id) {
+      'green' => l.style_green,
+      'wood' => l.style_wood,
+      'ocean' => l.style_ocean,
+      'sunset' => l.style_sunset,
+      _ => id,
+    };
+
 String boardName(L l, String id) => switch (id) {
       'walnut' => l.board_walnut,
       'forest' => l.board_forest,

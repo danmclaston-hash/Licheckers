@@ -443,7 +443,7 @@
   "playersOnline": "{n} online",
   "offline": "Offline",
   "connecting": "A ligar…",
-  "guestCasual": "Está a jogar como convidado: só partidas amigáveis. Entre (Definições) para partidas com rating.",
+  "guestCasual": "Está a jogar como convidado: só partidas amigáveis. Entre para partidas com rating.",
   "playFriend": "Jogar com um amigo",
   "watchTv": "Assistir",
   "continueGame": "A sua partida continua: voltar",
@@ -583,5 +583,14 @@
   "reasonShortEndgame": "o final não foi ganho a tempo",
   "payoutHold": "Os seus dados de pagamento mudaram há menos de 48 horas. Por segurança, os levantamentos reabrem depois disso.",
   "payoutHoldNote": "Por segurança: depois de adicionar ou mudar estes dados, os levantamentos esperam 48 horas.",
-  "testMoneyNoWithdraw": "Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app."
+  "testMoneyNoWithdraw": "Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app.",
+  "appColours": "Cores da app",
+  "style_green": "Verde e dourado",
+  "style_wood": "Madeira",
+  "style_ocean": "Oceano",
+  "style_sunset": "Pôr do sol",
+  "namesOff": "Não",
+  "namesEdges": "Bordas",
+  "namesAll": "Todas",
+  "solvePuzzle": "Resolver"
 }

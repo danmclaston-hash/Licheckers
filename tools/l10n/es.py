@@ -262,7 +262,7 @@ T.update({
 
 T.update({
 "playOnline": "Jugar en línea", "playersOnline": "{n} en línea", "offline": "Sin conexión", "connecting": "Conectando…",
-"guestCasual": "Juegas como invitado: solo partidas amistosas. Inicia sesión (Ajustes) para partidas con puntuación.",
+"guestCasual": "Juegas como invitado: solo partidas amistosas. Inicia sesión para partidas con puntuación.",
 "playFriend": "Jugar con un amigo", "watchTv": "Ver", "continueGame": "Tu partida sigue: continuar",
 "lookingForOpponent": "Buscando rival…", "clockLabel": "Reloj", "randomColour": "Al azar",
 "makeLink": "Crear enlace de invitación", "sendThisLink": "Envía este enlace a tu amigo:", "orCode": "o el código {code}",
@@ -345,3 +345,16 @@ T.update({
 })
 
 T.update({"testMoneyNoWithdraw": "Esta cuenta usó dinero de prueba, así que no puede retirar dinero. El dinero de prueba es solo para probar la app."})
+
+# App design refresh: colour sets, square names, daily puzzle card.
+T.update({
+"appColours": "Colores de la app",
+"style_green": "Verde y oro",
+"style_wood": "Madera cálida",
+"style_ocean": "Océano",
+"style_sunset": "Atardecer",
+"namesOff": "No",
+"namesEdges": "Bordes",
+"namesAll": "Todas",
+"solvePuzzle": "Resolver"
+})

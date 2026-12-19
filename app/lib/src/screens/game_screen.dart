@@ -70,7 +70,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     Widget bar(int side) => _PlayerBar(
           name: name(side),
-          note: c.playerNote(side),
+          note: c.playerNote(l, side),
           side: side,
           style: style,
           active: !over && game.position.turn == side,
@@ -95,7 +95,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             theme: boardThemeById(s.boardTheme),
             style: style,
             animMs: s.animMs,
-            showCoords: s.showCoords,
+            squareNames: s.squareNames,
             selected: c.selected,
             // While choosing the way of a capture the choices always show.
             targets: s.showLegalMoves || c.choosingWay ? c.targets : const {},
@@ -171,19 +171,29 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             ),
           ],
         ),
+        bottomNavigationBar: wide
+            ? null
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: actions,
+                ),
+              ),
         body: SafeArea(
+          bottom: wide,
           child: LayoutBuilder(builder: (context, inner) {
             // Everything that sits around the board, in pixels.
-            const bars = 2 * 56.0, strip = 44.0, status = 40.0;
-            const actionRow = 64.0, gaps = 24.0;
+            const bars = 2 * 56.0, strip = 44.0, status = 40.0, gaps = 16.0;
             if (!wide) {
+              // The buttons sit at the very bottom (thumb reach); the board
+              // takes all the room left between them and the title bar.
               final side = max(
                   200.0,
-                  min(inner.maxWidth - 16,
-                      inner.maxHeight - bars - strip - status - actionRow - gaps));
-              // Sit a little above the middle, close under the title bar.
+                  min(inner.maxWidth - 12,
+                      inner.maxHeight - bars - strip - status - gaps));
               return Align(
-                alignment: const Alignment(0, -0.6),
+                alignment: const Alignment(0, -0.4),
                 child: SingleChildScrollView(
                   child: SizedBox(
                     width: side,
@@ -195,7 +205,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       bar(bottom),
                       _MoveStrip(session: c),
                       _StatusLine(session: c, name: name),
-                      actions,
                       ?widget.panel,
                     ]),
                   ),
@@ -285,25 +294,32 @@ class _PlayerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final s = t.colorScheme;
+    // Both players get the same card; the one whose turn it is gets a
+    // coloured frame and a tinted fill, so the turn shows at a glance.
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      height: 50,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: 56,
+      padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
       decoration: BoxDecoration(
-        color: active ? s.primaryContainer.withValues(alpha: .35) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        // A clear 2 px frame shows whose turn it is (not only a faint fill).
-        border: Border.all(
-            width: 2, color: active ? s.primary : Colors.transparent),
+        color: active ? s.primaryContainer : s.surfaceContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(width: active ? 2 : 1, color: active ? s.primary : s.outlineVariant),
       ),
       child: Row(children: [
+        // The colour this player plays, as a piece.
         Container(
-          width: 26,
-          height: 26,
+          width: 32,
+          height: 32,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: side == white ? style.whiteA : style.blackB,
-            // A light ring keeps the black dot visible on dark backgrounds.
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: side == white
+                  ? [style.whiteA, style.whiteB]
+                  : [style.blackA, style.blackB],
+            ),
+            // A ring keeps both colours visible on light and dark cards.
             border: Border.all(
                 width: 2,
                 color: side == white ? s.outline : const Color(0xFF8A8F98)),
@@ -311,16 +327,44 @@ class _PlayerBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text.rich(
-            TextSpan(text: name, children: [
-              if (note != null)
-                TextSpan(
-                    text: '  $note',
-                    style: t.textTheme.bodySmall
-                        ?.copyWith(color: s.onSurfaceVariant)),
-            ]),
-            overflow: TextOverflow.ellipsis,
-            style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              if (note != null || taken > 0)
+                Row(children: [
+                  if (note != null)
+                    Flexible(
+                      child: Text(note!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+                    ),
+                  // The pieces this player has captured: a small coin of
+                  // the other colour and how many.
+                  if (taken > 0) ...[
+                    if (note != null) const SizedBox(width: 8),
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: side == white ? style.blackB : style.whiteA,
+                        border: Border.all(color: s.outline),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text('$taken',
+                        style: t.textTheme.labelMedium?.copyWith(
+                            color: s.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()])),
+                  ],
+                ]),
+            ],
           ),
         ),
         if (thinking)
@@ -331,25 +375,7 @@ class _PlayerBar extends StatelessWidget {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2)),
           ),
-        // The pieces this player has captured: a small coin of the other
-        // colour and how many.
-        if (taken > 0) ...[
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: side == white ? style.blackB : style.whiteA,
-              border: Border.all(color: s.outline),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text('$taken',
-              style: t.textTheme.labelLarge?.copyWith(
-                  color: s.onSurfaceVariant,
-                  fontFeatures: const [FontFeature.tabularFigures()])),
-        ],
-        if (clock != null) ...[const SizedBox(width: 10), clock!],
+        if (clock != null) ...[const SizedBox(width: 8), clock!] else const SizedBox(width: 4),
       ]),
     );
   }
@@ -678,16 +704,16 @@ class _ClockFaceState extends State<_ClockFace> {
     final bg = running ? (low ? s.error : s.primary) : s.surfaceContainerHigh;
     final fg = running ? (low ? s.onError : s.onPrimary) : (low ? s.error : s.onSurface);
     return Container(
-      constraints: const BoxConstraints(minWidth: 72),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      constraints: const BoxConstraints(minWidth: 80),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
       child: Text(text,
           textAlign: TextAlign.center,
           textDirection: TextDirection.ltr,
           style: TextStyle(
               color: fg,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
               fontFeatures: const [FontFeature.tabularFigures()])),
     );
   }

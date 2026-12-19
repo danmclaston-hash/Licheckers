@@ -10,6 +10,8 @@ import '../i18n.dart';
 import '../screens/game_screen.dart';
 import '../settings.dart';
 import '../sounds.dart';
+import '../theme.dart';
+import '../widgets.dart';
 import 'account.dart';
 import 'client.dart';
 import 'config.dart';
@@ -79,73 +81,108 @@ class OnlineSection extends ConsumerWidget {
       for (final g in c.games.values)
         if (!g.spectating && g.result == GameResult.ongoing) g
     ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final g in live)
-        Card(
-          color: t.colorScheme.primaryContainer,
-          child: ListTile(
-            leading: const Icon(Icons.play_circle_fill),
-            title: Text(l.continueGame),
-            subtitle: Text('${g.playerName(l, white)} – ${g.playerName(l, black)}',
-                overflow: TextOverflow.ellipsis),
-            onTap: () => openOnlineGame(Navigator.of(context), g),
+    final s = t.colorScheme;
+    String speedName(String speed) => switch (speed) {
+          'bullet' => l.clock_bullet,
+          'blitz' => l.clock_blitz,
+          'rapid' => l.clock_rapid,
+          _ => l.clock_classic,
+        };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final g in live)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Material(
+              color: s.primary,
+              borderRadius: BorderRadius.circular(kRadius),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                iconColor: s.onPrimary,
+                textColor: s.onPrimary,
+                leading: const Icon(Icons.play_circle_fill, size: 32),
+                title: Text(l.continueGame, style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text('${g.playerName(l, white)} – ${g.playerName(l, black)}',
+                    overflow: TextOverflow.ellipsis),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openOnlineGame(Navigator.of(context), g),
+              ),
+            ),
           ),
+        // The main way to play: a tinted card that stands out from the rest.
+        Container(
+          decoration: BoxDecoration(
+            color: s.primaryContainer,
+            borderRadius: BorderRadius.circular(kRadius),
+            border: Border.all(color: s.primary.withValues(alpha: .35)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                    color: s.primary, borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.public, color: s.onPrimary, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l.playOnline, style: t.textTheme.titleLarge)),
+              Icon(Icons.circle, size: 10, color: dot),
+              const SizedBox(width: 6),
+              Text(c.link == Link.online ? l.playersOnline(c.players) : l.offline,
+                  style: t.textTheme.labelMedium),
+            ]),
+            if (!signedIn)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(l.guestCasual,
+                    style: t.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+              ),
+            const SizedBox(height: 14),
+            ChoiceGrid(children: [
+              for (final (i, p) in pools.indexed)
+                ChoiceTile(
+                  label: p.id,
+                  sub: speedName(p.speed),
+                  // The most played pool is the one to tap without thinking.
+                  strong: i == 2,
+                  onTint: true,
+                  onTap: () => seek(p),
+                ),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    c.connect();
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => FriendScreen(variant: variant)));
+                  },
+                  icon: const Icon(Icons.person_add_alt),
+                  label: Text(l.playFriend, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    c.connect();
+                    c.watchTv();
+                  },
+                  icon: const Icon(Icons.live_tv),
+                  label: Text(l.watchTv, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ]),
+          ]),
         ),
-      Row(children: [
-        Expanded(child: Text(l.playOnline, style: t.textTheme.titleMedium)),
-        Icon(Icons.circle, size: 10, color: dot),
-        const SizedBox(width: 6),
-        Text(c.link == Link.online ? l.playersOnline(c.players) : l.offline,
-            style: t.textTheme.bodySmall),
       ]),
-      if (!signedIn)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(l.guestCasual, style: t.textTheme.bodySmall),
-        ),
-      const SizedBox(height: 8),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final p in pools)
-          ActionChip(
-            label: Text(p.id, style: const TextStyle(fontWeight: FontWeight.w700)),
-            avatar: Icon(_speedIcon(p.speed), size: 18),
-            onPressed: () => seek(p),
-          ),
-      ]),
-      const SizedBox(height: 8),
-      Row(children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () {
-              c.connect();
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => FriendScreen(variant: variant)));
-            },
-            icon: const Icon(Icons.person_add_alt),
-            label: Text(l.playFriend, overflow: TextOverflow.ellipsis),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () {
-              c.connect();
-              c.watchTv();
-            },
-            icon: const Icon(Icons.live_tv),
-            label: Text(l.watchTv, overflow: TextOverflow.ellipsis),
-          ),
-        ),
-      ]),
-    ]);
+    );
   }
-
-  static IconData _speedIcon(String speed) => switch (speed) {
-        'bullet' => Icons.bolt,
-        'blitz' => Icons.local_fire_department_outlined,
-        'rapid' => Icons.timer_outlined,
-        _ => Icons.hourglass_bottom,
-      };
 }
 
 /// Waiting for an opponent. Closes by itself when the game starts.

@@ -1576,7 +1576,7 @@ class LEn extends L {
 
   @override
   String get guestCasual =>
-      'Playing as a guest: casual games only. Sign in (Settings) for rated games.';
+      'Playing as a guest: casual games only. Sign in for rated games.';
 
   @override
   String get playFriend => 'Play a friend';
@@ -2028,4 +2028,31 @@ class LEn extends L {
   @override
   String get testMoneyNoWithdraw =>
       'This account used test money, so it cannot take money out. Test money is only for trying the app.';
+
+  @override
+  String get appColours => 'App colours';
+
+  @override
+  String get style_green => 'Green & gold';
+
+  @override
+  String get style_wood => 'Warm wood';
+
+  @override
+  String get style_ocean => 'Ocean';
+
+  @override
+  String get style_sunset => 'Sunset';
+
+  @override
+  String get namesOff => 'Off';
+
+  @override
+  String get namesEdges => 'Edges';
+
+  @override
+  String get namesAll => 'All';
+
+  @override
+  String get solvePuzzle => 'Solve it';
 }

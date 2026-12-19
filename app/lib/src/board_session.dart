@@ -57,6 +57,6 @@ abstract interface class BoardSession implements Listenable {
   /// Name shown in the player bar for [side].
   String playerName(L l, int side);
 
-  /// Extra text after the name (a rating), or null.
-  String? playerNote(int side);
+  /// A line under the name (a rating, or the computer's level), or null.
+  String? playerNote(L l, int side);
 }

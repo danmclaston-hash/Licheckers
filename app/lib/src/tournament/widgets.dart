@@ -169,7 +169,7 @@ class BoardPreview extends StatelessWidget {
         theme: boardThemeById(d.boardId),
         style: pieceStyleById(d.pieceId),
         animMs: 0,
-        showCoords: false,
+        squareNames: SquareNames.off,
         whiteLabel: showA ? d.sponsorA : null,
         blackLabel: showB ? d.sponsorB : null,
       ),

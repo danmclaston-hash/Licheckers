@@ -262,7 +262,7 @@ T.update({
 
 T.update({
 "playOnline": "العب عبر الإنترنت", "playersOnline": "{n} متصل", "offline": "غير متصل", "connecting": "جارٍ الاتصال…",
-"guestCasual": "أنت تلعب كضيف: مباريات ودية فقط. سجّل الدخول (الإعدادات) للمباريات المصنفة.",
+"guestCasual": "أنت تلعب كضيف: مباريات ودية فقط. سجّل الدخول للمباريات المصنفة.",
 "playFriend": "العب مع صديق", "watchTv": "شاهد", "continueGame": "مباراتك ما زالت جارية: تابع",
 "lookingForOpponent": "جارٍ البحث عن خصم…", "clockLabel": "الساعة", "randomColour": "عشوائي",
 "makeLink": "أنشئ رابط دعوة", "sendThisLink": "أرسل هذا الرابط إلى صديقك:", "orCode": "أو الرمز {code}",
@@ -345,3 +345,16 @@ T.update({
 })
 
 T.update({"testMoneyNoWithdraw": "استخدم هذا الحساب مالًا تجريبيًا، لذا لا يمكنه السحب. المال التجريبي لتجربة التطبيق فقط."})
+
+# App design refresh: colour sets, square names, daily puzzle card.
+T.update({
+"appColours": "ألوان التطبيق",
+"style_green": "أخضر وذهبي",
+"style_wood": "خشب دافئ",
+"style_ocean": "محيط",
+"style_sunset": "غروب",
+"namesOff": "إيقاف",
+"namesEdges": "الحواف",
+"namesAll": "الكل",
+"solvePuzzle": "حُلّها"
+})

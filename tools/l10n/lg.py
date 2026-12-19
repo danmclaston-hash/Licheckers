@@ -264,7 +264,7 @@ T.update({
 
 T.update({
 "playOnline": "Zannya ku mutimbagano", "playersOnline": "{n} bali ku mutimbagano", "offline": "Toli ku mutimbagano", "connecting": "Kyeyunga…",
-"guestCasual": "Ozannya ng'omugenyi: emizannyo egy'omukwano gyokka. Yingira (Enteekateeka) olw'emizannyo egy'omutindo.",
+"guestCasual": "Ozannya ng'omugenyi: emizannyo egy'omukwano gyokka. Yingira olw'emizannyo egy'omutindo.",
 "playFriend": "Zannya ne mukwano gwo", "watchTv": "Laba", "continueGame": "Omuzannyo gwo gukyagenda: genda mu maaso",
 "lookingForOpponent": "Kinoonya omulabe…", "clockLabel": "Essaawa", "randomColour": "Kyonna",
 "makeLink": "Kola link y'okuyita", "sendThisLink": "Weereza mukwano gwo link eno:", "orCode": "oba namba {code}",
@@ -347,3 +347,16 @@ T.update({
 })
 
 T.update({"testMoneyNoWithdraw": "Akawunti eno yakozesa ssente z'okugezesa, kale tesobola kuggyayo ssente. Ssente z'okugezesa za kugezesa app yokka."})
+
+# App design refresh: colour sets, square names, daily puzzle card.
+T.update({
+"appColours": "Langi za app",
+"style_green": "Kiragala ne zaabu",
+"style_wood": "Omuti",
+"style_ocean": "Ennyanja",
+"style_sunset": "Enjuba ng'egwa",
+"namesOff": "Ggyako",
+"namesEdges": "Ku mabbali",
+"namesAll": "Byonna",
+"solvePuzzle": "Gonjoola"
+})

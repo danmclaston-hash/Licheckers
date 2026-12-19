@@ -2,54 +2,291 @@ import 'package:flutter/material.dart';
 
 import 'fonts.dart';
 
-// Green that passes text contrast (4.5:1) in each mode:
-// darker in light mode, lighter (with dark text on it) in dark mode.
-const _greenLight = Color(0xFF4F7A28);
-const _greenDark = Color(0xFF8FBF5A);
-const _amber = Color(0xFFD9A441); // results and money only
+/// The app's own font, bundled with the app (see pubspec.yaml).
+const appFont = 'Manrope';
 
-ThemeData appTheme(Brightness b) {
+/// One set of colours for the app around the board, in a light and a dark
+/// version. The player picks the set in Settings; light or dark follows
+/// the separate light/dark setting (or the phone).
+class AppStyle {
+  final String id;
+  final StyleColors light, dark;
+  const AppStyle(this.id, this.light, this.dark);
+}
+
+/// The colours of one version of a style. Every [primary] passes text
+/// contrast (4.5:1) with [onPrimary], and [text] with [bg] and [card].
+class StyleColors {
+  final Color bg, card, high, line, text, muted, primary, onPrimary, gold;
+  const StyleColors({
+    required this.bg,
+    required this.card,
+    required this.high,
+    required this.line,
+    required this.text,
+    required this.muted,
+    required this.primary,
+    required this.onPrimary,
+    this.gold = const Color(0xFFD9A441),
+  });
+}
+
+const appStyles = [
+  // Green and gold: the Licheckers colours.
+  AppStyle(
+    'green',
+    StyleColors(
+      bg: Color(0xFFF2F4EE),
+      card: Color(0xFFFFFFFF),
+      high: Color(0xFFE6EADF),
+      line: Color(0xFFD9DED1),
+      text: Color(0xFF161B14),
+      muted: Color(0xFF5B6356),
+      primary: Color(0xFF3B7420),
+      onPrimary: Color(0xFFFFFFFF),
+      gold: Color(0xFF8F6210),
+    ),
+    StyleColors(
+      bg: Color(0xFF0E1311),
+      card: Color(0xFF161D19),
+      high: Color(0xFF1F2823),
+      line: Color(0xFF2A352F),
+      text: Color(0xFFEAEEE7),
+      muted: Color(0xFF9AA69E),
+      primary: Color(0xFF7CC25A),
+      onPrimary: Color(0xFF0B1A06),
+      gold: Color(0xFFE2B33C),
+    ),
+  ),
+  // Warm wood: cream paper and walnut, like a real board.
+  AppStyle(
+    'wood',
+    StyleColors(
+      bg: Color(0xFFF5EFE4),
+      card: Color(0xFFFFFCF6),
+      high: Color(0xFFEDE3D2),
+      line: Color(0xFFE0D3BD),
+      text: Color(0xFF231A12),
+      muted: Color(0xFF6B5B4A),
+      primary: Color(0xFF85532E),
+      onPrimary: Color(0xFFFFFFFF),
+      gold: Color(0xFF8F6210),
+    ),
+    StyleColors(
+      bg: Color(0xFF17110D),
+      card: Color(0xFF211913),
+      high: Color(0xFF2C221A),
+      line: Color(0xFF3A2D22),
+      text: Color(0xFFF2E9DD),
+      muted: Color(0xFFB5A38F),
+      primary: Color(0xFFE3AA6C),
+      onPrimary: Color(0xFF2A1606),
+      gold: Color(0xFFE8BC55),
+    ),
+  ),
+  // Ocean: cool blue slate.
+  AppStyle(
+    'ocean',
+    StyleColors(
+      bg: Color(0xFFEDF2F5),
+      card: Color(0xFFFFFFFF),
+      high: Color(0xFFDFE8EE),
+      line: Color(0xFFD0DCE4),
+      text: Color(0xFF111A20),
+      muted: Color(0xFF52616B),
+      primary: Color(0xFF1D6788),
+      onPrimary: Color(0xFFFFFFFF),
+      gold: Color(0xFF8F6210),
+    ),
+    StyleColors(
+      bg: Color(0xFF0B1217),
+      card: Color(0xFF121C24),
+      high: Color(0xFF1A2832),
+      line: Color(0xFF243541),
+      text: Color(0xFFE6EEF3),
+      muted: Color(0xFF93A6B3),
+      primary: Color(0xFF6BC4EA),
+      onPrimary: Color(0xFF04202D),
+      gold: Color(0xFFE2B33C),
+    ),
+  ),
+  // Sunset: terracotta and rose.
+  AppStyle(
+    'sunset',
+    StyleColors(
+      bg: Color(0xFFF7EEE9),
+      card: Color(0xFFFFFFFF),
+      high: Color(0xFFF0E0D7),
+      line: Color(0xFFE6D2C7),
+      text: Color(0xFF21140F),
+      muted: Color(0xFF6E5A52),
+      primary: Color(0xFFAE3F35),
+      onPrimary: Color(0xFFFFFFFF),
+      gold: Color(0xFF8F6210),
+    ),
+    StyleColors(
+      bg: Color(0xFF170E0F),
+      card: Color(0xFF221617),
+      high: Color(0xFF2D1E1F),
+      line: Color(0xFF3B292A),
+      text: Color(0xFFF4E8E5),
+      muted: Color(0xFFBBA39F),
+      primary: Color(0xFFF08C7C),
+      onPrimary: Color(0xFF2E0904),
+      gold: Color(0xFFE8BC55),
+    ),
+  ),
+];
+
+AppStyle appStyleById(String id) =>
+    appStyles.firstWhere((s) => s.id == id, orElse: () => appStyles.first);
+
+/// Corner radius of cards and tiles everywhere.
+const kRadius = 16.0;
+
+ThemeData appTheme(Brightness b, [String styleId = 'green']) {
   final dark = b == Brightness.dark;
-  final green = dark ? _greenDark : _greenLight;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: green,
-    brightness: b,
-    surface: dark ? const Color(0xFF16191D) : const Color(0xFFF4F2EE),
-  ).copyWith(
-    primary: green,
-    onPrimary: dark ? const Color(0xFF10210A) : Colors.white,
-    secondary: _amber,
-    surfaceContainer: dark ? const Color(0xFF1E2227) : Colors.white,
-    surfaceContainerHigh: dark ? const Color(0xFF262B31) : const Color(0xFFECE9E3),
+  final style = appStyleById(styleId);
+  final c = dark ? style.dark : style.light;
+  final scheme = ColorScheme.fromSeed(seedColor: c.primary, brightness: b).copyWith(
+    primary: c.primary,
+    onPrimary: c.onPrimary,
+    primaryContainer: Color.alphaBlend(c.primary.withValues(alpha: dark ? .22 : .14), c.card),
+    onPrimaryContainer: c.text,
+    secondary: c.gold, // results and money only
+    surface: c.bg,
+    onSurface: c.text,
+    onSurfaceVariant: c.muted,
+    surfaceContainerLowest: c.bg,
+    surfaceContainerLow: c.card,
+    surfaceContainer: c.card,
+    surfaceContainerHigh: c.high,
+    surfaceContainerHighest: c.high,
+    outline: c.muted,
+    outlineVariant: c.line,
   );
-  return ThemeData(
+  final base = ThemeData(
     useMaterial3: true,
+    brightness: b,
+    fontFamily: appFont,
     // Arabic letters come from this font once it is loaded (fonts.dart).
     fontFamilyFallback: const [arabicFont],
     colorScheme: scheme,
-    scaffoldBackgroundColor: scheme.surface,
+  );
+  final text = base.textTheme.copyWith(
+    headlineLarge: base.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.5),
+    headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.4),
+    headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.3),
+    titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    labelLarge: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+  );
+  final round = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  return base.copyWith(
+    textTheme: text,
+    scaffoldBackgroundColor: c.bg,
+    dividerTheme: DividerThemeData(color: c.line, space: 1),
     appBarTheme: AppBarTheme(
-      backgroundColor: scheme.surface,
+      backgroundColor: c.bg,
+      foregroundColor: c.text,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
+      titleTextStyle: text.titleLarge?.copyWith(color: c.text, fontWeight: FontWeight.w800),
     ),
     cardTheme: CardThemeData(
-      color: scheme.surfaceContainer,
+      color: c.card,
       elevation: 0,
       margin: EdgeInsets.zero,
-      // Light mode: a thin border instead of a shadow. Dark mode: tonal fill.
+      // A thin line instead of a shadow, in both modes.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: dark ? BorderSide.none : BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(kRadius),
+        side: BorderSide(color: c.line),
       ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: scheme.primaryContainer,
+      height: 68,
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+            fontFamily: appFont,
+            fontSize: 12,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+            color: s.contains(WidgetState.selected) ? c.text : c.muted,
+          )),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+            color: s.contains(WidgetState.selected) ? c.primary : c.muted)),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: c.card,
+      indicatorColor: scheme.primaryContainer,
+      selectedIconTheme: IconThemeData(color: c.primary),
+      unselectedIconTheme: IconThemeData(color: c.muted),
+      selectedLabelTextStyle: TextStyle(
+          fontFamily: appFont, fontSize: 12, fontWeight: FontWeight.w800, color: c.text),
+      unselectedLabelTextStyle: TextStyle(
+          fontFamily: appFont, fontSize: 12, fontWeight: FontWeight.w600, color: c.muted),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: round,
+        textStyle: const TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700, fontSize: 15),
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        shape: round,
+        side: BorderSide(color: c.line),
+        foregroundColor: c.text,
+        textStyle: const TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: c.card,
+      selectedColor: scheme.primaryContainer,
+      side: BorderSide(color: c.line),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      labelStyle: TextStyle(fontFamily: appFont, fontWeight: FontWeight.w600, color: c.text),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: c.muted,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: c.card,
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.line)),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.line)),
+    ),
   );
+}
+
+/// Which squares show their names (numbers like 11 or letters like c3).
+enum SquareNames {
+  off,
+
+  /// Only around the edge of the board: enough to find any square, without
+  /// covering the middle (like lichess).
+  edges,
+  all,
 }
 
 /// Colours of a board. Each square colour is a gentle gradient across the

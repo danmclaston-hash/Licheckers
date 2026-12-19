@@ -4,16 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'theme.dart';
+
 /// Everything the user can change in Settings. Saved on the device, so it
 /// works offline. Each player's choices only change THEIR screen.
 class AppSettings {
   final ThemeMode themeMode;
+
+  /// The colours of the app around the board (see appStyles).
+  final String appStyle;
   final String boardTheme;
   final String pieceStyle;
 
   /// Milliseconds a piece takes to slide one step. 0 = no animation.
   final int animMs;
-  final bool showCoords;
+  final SquareNames squareNames;
   final bool showLegalMoves;
 
   /// The small (i) buttons that explain things.
@@ -39,10 +44,11 @@ class AppSettings {
 
   const AppSettings({
     this.themeMode = ThemeMode.system,
+    this.appStyle = 'green',
     this.boardTheme = 'walnut',
     this.pieceStyle = 'classic',
     this.animMs = 220,
-    this.showCoords = true,
+    this.squareNames = SquareNames.edges,
     this.showLegalMoves = true,
     this.showInfo = true,
     this.textScale = 1.0,
@@ -55,10 +61,11 @@ class AppSettings {
 
   AppSettings copyWith({
     ThemeMode? themeMode,
+    String? appStyle,
     String? boardTheme,
     String? pieceStyle,
     int? animMs,
-    bool? showCoords,
+    SquareNames? squareNames,
     bool? showLegalMoves,
     bool? showInfo,
     double? textScale,
@@ -70,10 +77,11 @@ class AppSettings {
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
+        appStyle: appStyle ?? this.appStyle,
         boardTheme: boardTheme ?? this.boardTheme,
         pieceStyle: pieceStyle ?? this.pieceStyle,
         animMs: animMs ?? this.animMs,
-        showCoords: showCoords ?? this.showCoords,
+        squareNames: squareNames ?? this.squareNames,
         showLegalMoves: showLegalMoves ?? this.showLegalMoves,
         showInfo: showInfo ?? this.showInfo,
         textScale: textScale ?? this.textScale,
@@ -86,10 +94,11 @@ class AppSettings {
 
   Map<String, dynamic> toJson() => {
         'themeMode': themeMode.name,
+        'appStyle': appStyle,
         'boardTheme': boardTheme,
         'pieceStyle': pieceStyle,
         'animMs': animMs,
-        'showCoords': showCoords,
+        'squareNames': squareNames.name,
         'showLegalMoves': showLegalMoves,
         'showInfo': showInfo,
         'textScale': textScale,
@@ -106,10 +115,15 @@ class AppSettings {
       themeMode: ThemeMode.values.firstWhere(
           (m) => m.name == j['themeMode'],
           orElse: () => d.themeMode),
+      appStyle: j['appStyle'] as String? ?? d.appStyle,
       boardTheme: j['boardTheme'] as String? ?? d.boardTheme,
       pieceStyle: j['pieceStyle'] as String? ?? d.pieceStyle,
       animMs: j['animMs'] as int? ?? d.animMs,
-      showCoords: j['showCoords'] as bool? ?? d.showCoords,
+      squareNames: SquareNames.values.firstWhere(
+          (m) => m.name == j['squareNames'],
+          // Older saves only had on/off: "off" stays off, "on" becomes
+          // the new default (edges).
+          orElse: () => j['showCoords'] == false ? SquareNames.off : d.squareNames),
       showLegalMoves: j['showLegalMoves'] as bool? ?? d.showLegalMoves,
       showInfo: j['showInfo'] as bool? ?? d.showInfo,
       textScale: (j['textScale'] as num?)?.toDouble() ?? d.textScale,

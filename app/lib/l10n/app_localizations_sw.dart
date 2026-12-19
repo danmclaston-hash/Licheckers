@@ -1582,7 +1582,7 @@ class LSw extends L {
 
   @override
   String get guestCasual =>
-      'Unacheza kama mgeni: michezo ya kirafiki tu. Ingia (Mipangilio) kwa michezo ya viwango.';
+      'Unacheza kama mgeni: michezo ya kirafiki tu. Ingia kwa michezo ya viwango.';
 
   @override
   String get playFriend => 'Cheza na rafiki';
@@ -2037,4 +2037,31 @@ class LSw extends L {
   @override
   String get testMoneyNoWithdraw =>
       'Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu.';
+
+  @override
+  String get appColours => 'Rangi za programu';
+
+  @override
+  String get style_green => 'Kijani na dhahabu';
+
+  @override
+  String get style_wood => 'Mbao';
+
+  @override
+  String get style_ocean => 'Bahari';
+
+  @override
+  String get style_sunset => 'Machweo';
+
+  @override
+  String get namesOff => 'Zima';
+
+  @override
+  String get namesEdges => 'Kingoni';
+
+  @override
+  String get namesAll => 'Zote';
+
+  @override
+  String get solvePuzzle => 'Tatua';
 }

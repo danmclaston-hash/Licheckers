@@ -262,7 +262,7 @@ T.update({
 
 T.update({
 "playOnline": "Cheza mtandaoni", "playersOnline": "{n} mtandaoni", "offline": "Nje ya mtandao", "connecting": "Inaunganisha…",
-"guestCasual": "Unacheza kama mgeni: michezo ya kirafiki tu. Ingia (Mipangilio) kwa michezo ya viwango.",
+"guestCasual": "Unacheza kama mgeni: michezo ya kirafiki tu. Ingia kwa michezo ya viwango.",
 "playFriend": "Cheza na rafiki", "watchTv": "Tazama", "continueGame": "Mchezo wako bado unaendelea: endelea",
 "lookingForOpponent": "Inatafuta mpinzani…", "clockLabel": "Saa", "randomColour": "Bahati nasibu",
 "makeLink": "Tengeneza kiungo cha mwaliko", "sendThisLink": "Mtumie rafiki yako kiungo hiki:", "orCode": "au msimbo {code}",
@@ -345,3 +345,16 @@ T.update({
 })
 
 T.update({"testMoneyNoWithdraw": "Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu."})
+
+# App design refresh: colour sets, square names, daily puzzle card.
+T.update({
+"appColours": "Rangi za programu",
+"style_green": "Kijani na dhahabu",
+"style_wood": "Mbao",
+"style_ocean": "Bahari",
+"style_sunset": "Machweo",
+"namesOff": "Zima",
+"namesEdges": "Kingoni",
+"namesAll": "Zote",
+"solvePuzzle": "Tatua"
+})

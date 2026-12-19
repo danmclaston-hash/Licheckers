@@ -28,7 +28,7 @@ class BoardView extends StatefulWidget {
 
   /// Time for one sliding step. 0 = no animation.
   final int animMs;
-  final bool showCoords;
+  final SquareNames squareNames;
   final int? selected;
   final Set<int> targets;
   final Set<int> mustMove;
@@ -66,7 +66,7 @@ class BoardView extends StatefulWidget {
     this.moveSerial = 0,
     this.flipped = false,
     this.animMs = 220,
-    this.showCoords = true,
+    this.squareNames = SquareNames.edges,
     this.selected,
     this.targets = const {},
     this.mustMove = const {},
@@ -190,7 +190,7 @@ class _BoardViewState extends State<BoardView>
               widget.position.rules,
               cell,
               widget.flipped,
-              widget.showCoords,
+              widget.squareNames,
               widget.theme,
             );
             return GestureDetector(
@@ -319,7 +319,8 @@ class _Sprites {
 class _Labels {
   final String rulesId;
   final double cell;
-  final bool flipped, show;
+  final bool flipped;
+  final SquareNames show;
   final BoardTheme theme;
   final List<(Offset, TextPainter)> items;
   _Labels(
@@ -336,7 +337,7 @@ class _Labels {
     VariantRules rules,
     double cell,
     bool flipped,
-    bool show,
+    SquareNames show,
     BoardTheme theme,
   ) {
     if (old != null &&
@@ -350,32 +351,42 @@ class _Labels {
     final n = rules.size;
     final items = <(Offset, TextPainter)>[];
     // Too small to read on tiny boards (under 30 px squares): skip them.
-    if (show && cell >= 30) {
+    if (show != SquareNames.off && cell >= 30) {
       final base = rules.allSquares ? theme.lightA : theme.darkA;
       final ink = (base.computeLuminance() > .5 ? Colors.black : Colors.white)
           .withValues(alpha: .85);
-      for (var sq = 0; sq < n * n; sq++) {
-        if (!rules.playable(sq ~/ n, sq % n)) continue;
-        var row = sq ~/ n, col = sq % n;
-        if (flipped) {
-          row = n - 1 - row;
-          col = n - 1 - col;
-        }
-        final tp = TextPainter(
-          text: TextSpan(
-            text: squareName(rules, sq),
-            style: TextStyle(
-              fontSize: max(10, cell * .2),
-              fontWeight: FontWeight.w700,
-              color: ink,
+      TextPainter paint(String text, Color colour) => TextPainter(
+            text: TextSpan(
+              text: text,
+              style: TextStyle(
+                fontSize: max(10, cell * .2),
+                fontWeight: FontWeight.w700,
+                color: colour,
+              ),
             ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        items.add((
-          Offset(col * cell + cell * .06, row * cell + cell * .04),
-          tp,
-        ));
+            textDirection: TextDirection.ltr,
+          )..layout();
+      final pad = Offset(cell * .06, cell * .04);
+      for (var sq = 0; sq < n * n; sq++) {
+        final r0 = sq ~/ n, c0 = sq % n;
+        // Where the square is drawn (the board may be turned around).
+        final row = flipped ? n - 1 - r0 : r0, col = flipped ? n - 1 - c0 : c0;
+        final at = Offset(col * cell, row * cell);
+        if (rules.allSquares && show == SquareNames.edges) {
+          // Chess-style: letters along the bottom, numbers up the left.
+          final dark = rules.playable(r0, c0);
+          final c = (dark ? theme.lightA : theme.darkA).withValues(alpha: .9);
+          if (col == 0) items.add((at + pad, paint('${n - r0}', c)));
+          if (row == n - 1) {
+            final tp = paint(String.fromCharCode(97 + c0), c);
+            items.add((at + Offset(cell - tp.width - pad.dx, cell - tp.height - pad.dy), tp));
+          }
+          continue;
+        }
+        if (!rules.playable(r0, c0)) continue;
+        final edge = row == 0 || row == n - 1 || col == 0 || col == n - 1;
+        if (show == SquareNames.edges && !edge) continue;
+        items.add((at + pad, paint(squareName(rules, sq), ink)));
       }
     }
     return _Labels(rules.id, cell, flipped, show, theme, items);

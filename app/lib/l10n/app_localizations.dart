@@ -2765,7 +2765,7 @@ abstract class L {
   /// No description provided for @guestCasual.
   ///
   /// In en, this message translates to:
-  /// **'Playing as a guest: casual games only. Sign in (Settings) for rated games.'**
+  /// **'Playing as a guest: casual games only. Sign in for rated games.'**
   String get guestCasual;
 
   /// No description provided for @playFriend.
@@ -3607,6 +3607,60 @@ abstract class L {
   /// In en, this message translates to:
   /// **'This account used test money, so it cannot take money out. Test money is only for trying the app.'**
   String get testMoneyNoWithdraw;
+
+  /// No description provided for @appColours.
+  ///
+  /// In en, this message translates to:
+  /// **'App colours'**
+  String get appColours;
+
+  /// No description provided for @style_green.
+  ///
+  /// In en, this message translates to:
+  /// **'Green & gold'**
+  String get style_green;
+
+  /// No description provided for @style_wood.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm wood'**
+  String get style_wood;
+
+  /// No description provided for @style_ocean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get style_ocean;
+
+  /// No description provided for @style_sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get style_sunset;
+
+  /// No description provided for @namesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get namesOff;
+
+  /// No description provided for @namesEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges'**
+  String get namesEdges;
+
+  /// No description provided for @namesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get namesAll;
+
+  /// No description provided for @solvePuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve it'**
+  String get solvePuzzle;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

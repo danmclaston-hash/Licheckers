@@ -1582,7 +1582,7 @@ class LPt extends L {
 
   @override
   String get guestCasual =>
-      'Está a jogar como convidado: só partidas amigáveis. Entre (Definições) para partidas com rating.';
+      'Está a jogar como convidado: só partidas amigáveis. Entre para partidas com rating.';
 
   @override
   String get playFriend => 'Jogar com um amigo';
@@ -2039,4 +2039,31 @@ class LPt extends L {
   @override
   String get testMoneyNoWithdraw =>
       'Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app.';
+
+  @override
+  String get appColours => 'Cores da app';
+
+  @override
+  String get style_green => 'Verde e dourado';
+
+  @override
+  String get style_wood => 'Madeira';
+
+  @override
+  String get style_ocean => 'Oceano';
+
+  @override
+  String get style_sunset => 'Pôr do sol';
+
+  @override
+  String get namesOff => 'Não';
+
+  @override
+  String get namesEdges => 'Bordas';
+
+  @override
+  String get namesAll => 'Todas';
+
+  @override
+  String get solvePuzzle => 'Resolver';
 }

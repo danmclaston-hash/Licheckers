@@ -1585,7 +1585,7 @@ class LEs extends L {
 
   @override
   String get guestCasual =>
-      'Juegas como invitado: solo partidas amistosas. Inicia sesión (Ajustes) para partidas con puntuación.';
+      'Juegas como invitado: solo partidas amistosas. Inicia sesión para partidas con puntuación.';
 
   @override
   String get playFriend => 'Jugar con un amigo';
@@ -2043,4 +2043,31 @@ class LEs extends L {
   @override
   String get testMoneyNoWithdraw =>
       'Esta cuenta usó dinero de prueba, así que no puede retirar dinero. El dinero de prueba es solo para probar la app.';
+
+  @override
+  String get appColours => 'Colores de la app';
+
+  @override
+  String get style_green => 'Verde y oro';
+
+  @override
+  String get style_wood => 'Madera cálida';
+
+  @override
+  String get style_ocean => 'Océano';
+
+  @override
+  String get style_sunset => 'Atardecer';
+
+  @override
+  String get namesOff => 'No';
+
+  @override
+  String get namesEdges => 'Bordes';
+
+  @override
+  String get namesAll => 'Todas';
+
+  @override
+  String get solvePuzzle => 'Resolver';
 }

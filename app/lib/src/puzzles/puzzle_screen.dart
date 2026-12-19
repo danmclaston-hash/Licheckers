@@ -209,7 +209,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
             theme: boardThemeById(s.boardTheme),
             style: pieceStyleById(s.pieceStyle),
             animMs: s.animMs,
-            showCoords: s.showCoords,
+            squareNames: s.squareNames,
             selected: t.selected,
             targets: s.showLegalMoves || t.choosingWay ? t.targets : const {},
             mustMove: s.showLegalMoves ? t.mustMove : const {},

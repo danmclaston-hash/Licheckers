@@ -270,10 +270,10 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
   }
 
   @override
-  String? playerNote(int side) {
+  String? playerNote(L l, int side) {
     final p = side == white ? snap.white : snap.black;
     if (p.rating == null) return null;
-    return p.provisional ? '${p.rating}?' : '${p.rating}';
+    return l.puzzleRating(p.provisional ? '${p.rating}?' : '${p.rating}');
   }
 
   // ---- actions ----

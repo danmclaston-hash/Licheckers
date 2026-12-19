@@ -1571,7 +1571,7 @@ class LAr extends L {
 
   @override
   String get guestCasual =>
-      'أنت تلعب كضيف: مباريات ودية فقط. سجّل الدخول (الإعدادات) للمباريات المصنفة.';
+      'أنت تلعب كضيف: مباريات ودية فقط. سجّل الدخول للمباريات المصنفة.';
 
   @override
   String get playFriend => 'العب مع صديق';
@@ -2023,4 +2023,31 @@ class LAr extends L {
   @override
   String get testMoneyNoWithdraw =>
       'استخدم هذا الحساب مالًا تجريبيًا، لذا لا يمكنه السحب. المال التجريبي لتجربة التطبيق فقط.';
+
+  @override
+  String get appColours => 'ألوان التطبيق';
+
+  @override
+  String get style_green => 'أخضر وذهبي';
+
+  @override
+  String get style_wood => 'خشب دافئ';
+
+  @override
+  String get style_ocean => 'محيط';
+
+  @override
+  String get style_sunset => 'غروب';
+
+  @override
+  String get namesOff => 'إيقاف';
+
+  @override
+  String get namesEdges => 'الحواف';
+
+  @override
+  String get namesAll => 'الكل';
+
+  @override
+  String get solvePuzzle => 'حُلّها';
 }

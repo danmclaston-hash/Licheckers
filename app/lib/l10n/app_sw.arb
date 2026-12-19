@@ -443,7 +443,7 @@
   "playersOnline": "{n} mtandaoni",
   "offline": "Nje ya mtandao",
   "connecting": "Inaunganisha…",
-  "guestCasual": "Unacheza kama mgeni: michezo ya kirafiki tu. Ingia (Mipangilio) kwa michezo ya viwango.",
+  "guestCasual": "Unacheza kama mgeni: michezo ya kirafiki tu. Ingia kwa michezo ya viwango.",
   "playFriend": "Cheza na rafiki",
   "watchTv": "Tazama",
   "continueGame": "Mchezo wako bado unaendelea: endelea",
@@ -583,5 +583,14 @@
   "reasonShortEndgame": "mwisho wa mchezo haukushindwa kwa wakati",
   "payoutHold": "Taarifa zako za malipo zimebadilishwa chini ya saa 48 zilizopita. Kwa usalama wako, utoaji utafunguliwa baada ya hapo.",
   "payoutHoldNote": "Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.",
-  "testMoneyNoWithdraw": "Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu."
+  "testMoneyNoWithdraw": "Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu.",
+  "appColours": "Rangi za programu",
+  "style_green": "Kijani na dhahabu",
+  "style_wood": "Mbao",
+  "style_ocean": "Bahari",
+  "style_sunset": "Machweo",
+  "namesOff": "Zima",
+  "namesEdges": "Kingoni",
+  "namesAll": "Zote",
+  "solvePuzzle": "Tatua"
 }

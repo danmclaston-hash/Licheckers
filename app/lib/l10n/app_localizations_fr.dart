@@ -1585,7 +1585,7 @@ class LFr extends L {
 
   @override
   String get guestCasual =>
-      'Vous jouez en invité : parties amicales seulement. Connectez-vous (Réglages) pour les parties classées.';
+      'Vous jouez en invité : parties amicales seulement. Connectez-vous pour les parties classées.';
 
   @override
   String get playFriend => 'Jouer avec un ami';
@@ -2047,4 +2047,31 @@ class LFr extends L {
   @override
   String get testMoneyNoWithdraw =>
       'Ce compte a utilisé de l\'argent de test, il ne peut donc rien retirer. L\'argent de test sert seulement à essayer l\'application.';
+
+  @override
+  String get appColours => 'Couleurs de l\'app';
+
+  @override
+  String get style_green => 'Vert et or';
+
+  @override
+  String get style_wood => 'Bois chaleureux';
+
+  @override
+  String get style_ocean => 'Océan';
+
+  @override
+  String get style_sunset => 'Coucher de soleil';
+
+  @override
+  String get namesOff => 'Non';
+
+  @override
+  String get namesEdges => 'Bords';
+
+  @override
+  String get namesAll => 'Toutes';
+
+  @override
+  String get solvePuzzle => 'Résoudre';
 }
