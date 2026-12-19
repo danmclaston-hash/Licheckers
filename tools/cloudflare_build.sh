@@ -9,6 +9,8 @@ FLUTTER_VERSION=3.50.3
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SUPABASE_URL="${SUPABASE_URL:-https://pwasdcosnotwpaecyihl.supabase.co}"
 SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-sb_publishable_f9gLvrDQskON9c-Fmyk0cA_87kvUFIb}"
+# Invite links point here, where online play lives.
+SITE_URL="${SITE_URL:-https://licheckers.danmclaston.workers.dev/}"
 
 if ! command -v flutter >/dev/null; then
   SDK="${FLUTTER_HOME:-$HOME/flutter-$FLUTTER_VERSION}"
@@ -33,7 +35,7 @@ echo "Web app"
     --dart-define=SUPABASE_URL="$SUPABASE_URL" \
     --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
     --dart-define=GAME_SERVER=/ws \
-    ${SITE_URL:+--dart-define=SITE_URL="$SITE_URL"})
+    --dart-define=SITE_URL="$SITE_URL")
 
 echo "Game server"
 (cd "$ROOT/server" && dart pub get >/dev/null &&
