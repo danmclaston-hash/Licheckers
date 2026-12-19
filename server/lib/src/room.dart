@@ -134,7 +134,9 @@ class Room {
   // ---- moves ----
 
   /// Returns an error code, or null if the move was played.
-  String? move(String userId, int ply, int from, List<int> path) {
+  /// [lagMs]: the network delay of the player's connection; up to
+  /// [maxLagCredit] of it is not charged to their clock.
+  String? move(String userId, int ply, int from, List<int> path, {int lagMs = 0}) {
     if (over) return ErrorCode.noSuchGame;
     final side = sideOf(userId);
     if (side == null || side != game.position.turn) return ErrorCode.notYourTurn;
@@ -148,7 +150,9 @@ class Room {
     if (m == null || !game.play(m)) return ErrorCode.illegalMove;
 
     if (game.moves.length > 2 && _turnStart != null) {
-      left[side] -= now.difference(_turnStart!).inMilliseconds;
+      final spent = now.difference(_turnStart!).inMilliseconds;
+      final credit = min(min(lagMs, maxLagCredit), spent ~/ 2);
+      left[side] -= spent - max(0, credit);
       left[side] += incSec * 1000;
     }
     if (game.moves.length >= 2) _turnStart = now;
@@ -166,11 +170,9 @@ class Room {
     });
 
     if (game.result != GameResult.ongoing) {
-      _end(game.result, game.reason == 'no legal moves'
-          ? EndReason.noMoves
-          : game.reason == 'same position three times'
-              ? EndReason.repetition
-              : EndReason.noProgress);
+      // The rules code says why (the same words the app translates, e.g.
+      // "40 moves each without progress"), so nothing is lost on the way.
+      _end(game.result, game.reason ?? EndReason.noProgress);
       return null;
     }
     _armFirstMove();

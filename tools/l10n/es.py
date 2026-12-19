@@ -325,3 +325,21 @@ T.update({
 "gamesCount": "{n, plural, =1{1 partida} other{{n} partidas}}",
 "gamesPlayed": "{n, plural, =1{1 partida} other{{n} partidas}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "Premovimiento",
+"premoveSub": "Elige tu próxima jugada mientras el rival piensa. Se juega en cuanto sea tu turno, si sigue permitida.",
+"autoCaptureTitle": "Jugar sola la única captura",
+"autoCaptureSub": "Cuando una captura es tu única jugada legal, la app la juega por ti.",
+"chooseWay": "Dos caminos acaban ahí: toca la casilla por donde pasar",
+"premoveSet": "Premovimiento listo. Toca el tablero para cancelarlo.",
+"botFailed": "El ordenador no pudo jugar.",
+"reasonShortEndgame": "el final no se ganó a tiempo",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "Tus datos de cobro cambiaron hace menos de 48 horas. Por tu seguridad, los retiros se abren de nuevo después.",
+"payoutHoldNote": "Por tu seguridad: tras añadir o cambiar estos datos, los retiros esperan 48 horas.",
+})

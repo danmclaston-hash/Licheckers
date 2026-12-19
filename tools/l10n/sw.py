@@ -325,3 +325,21 @@ T.update({
 "gamesCount": "{n, plural, =1{Mchezo 1} other{Michezo {n}}}",
 "gamesPlayed": "{n, plural, =1{Mchezo 1} other{Michezo {n}}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "Hatua ya mapema",
+"premoveSub": "Chagua hatua yako ijayo wakati mpinzani anafikiri. Itachezwa mara zamu yako ikifika, ikiwa bado inaruhusiwa.",
+"autoCaptureTitle": "Cheza kula pekee kwa yenyewe",
+"autoCaptureSub": "Kula kukiwa ndiyo hatua yako pekee halali, programu inakuchezea.",
+"chooseWay": "Njia mbili zinafika hapo: gusa mraba wa kupitia",
+"premoveSet": "Hatua ya mapema iko tayari. Gusa ubao kuighairi.",
+"botFailed": "Kompyuta imeshindwa kucheza.",
+"reasonShortEndgame": "mwisho wa mchezo haukushindwa kwa wakati",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "Taarifa zako za malipo zimebadilishwa chini ya saa 48 zilizopita. Kwa usalama wako, utoaji utafunguliwa baada ya hapo.",
+"payoutHoldNote": "Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.",
+})

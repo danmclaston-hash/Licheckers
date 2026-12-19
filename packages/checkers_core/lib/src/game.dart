@@ -17,6 +17,10 @@ class Game {
   String? reason;
   late List<Move> _legal;
 
+  /// Plies played in the current short endgame (see [KingEndgameRule]).
+  int _endgamePlies = 0;
+  String? _endgameShape;
+
   Game(this.rules, {Position? start})
       : position = start ?? Position.initial(rules) {
     _seen[position.key] = 1;
@@ -66,6 +70,38 @@ class Game {
     } else if (position.noProgress >= rules.drawPlies) {
       result = GameResult.draw;
       reason = '${rules.drawPlies ~/ 2} moves each without progress';
+    } else if (_shortEndgameOver()) {
+      result = GameResult.draw;
+      reason = 'short endgame not won in time';
     }
+  }
+
+  /// Counts plies while the same short endgame lasts (a capture changes
+  /// the shape and starts the count again).
+  bool _shortEndgameOver() {
+    final rule = rules.kingEndgame;
+    if (rule == null) return false;
+    final wm = position.count(wMan), wk = position.count(wKing);
+    final bm = position.count(bMan), bk = position.count(bKing);
+    int? limit;
+    for (final (lm, lk, om, ok) in [(bm, bk, wm, wk), (wm, wk, bm, bk)]) {
+      final strong = om + ok;
+      if (lm == 0 && lk == 1 && ok >= 1 && strong <= 3) {
+        limit = strong == 3 ? rule.threePieces : rule.fewerPieces;
+      }
+    }
+    if (limit == null) {
+      _endgamePlies = 0;
+      _endgameShape = null;
+      return false;
+    }
+    final shape = '$wm,$wk,$bm,$bk';
+    if (shape != _endgameShape) {
+      _endgameShape = shape;
+      _endgamePlies = 0;
+    } else {
+      _endgamePlies++;
+    }
+    return _endgamePlies >= limit * 2;
   }
 }

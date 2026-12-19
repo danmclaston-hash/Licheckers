@@ -50,6 +50,19 @@ enum MidPromo {
   asKing,
 }
 
+/// The short-endgame draw rule of flying-king games (FMJD style): when one
+/// side has a single king left against at most three pieces with a king,
+/// the stronger side must win within a fixed number of moves, or it is a
+/// draw. Without this rule such endings could go on for ever.
+class KingEndgameRule {
+  /// Moves each when the stronger side has three pieces.
+  final int threePieces;
+
+  /// Moves each when the stronger side has one or two pieces.
+  final int fewerPieces;
+  const KingEndgameRule({required this.threePieces, required this.fewerPieces});
+}
+
 /// All the rules of one variant. The engine reads this; nothing is hard-coded.
 class VariantRules {
   final String id;
@@ -108,6 +121,9 @@ class VariantRules {
   /// Draw after this many plies (half-moves) with no capture and no man move.
   final int drawPlies;
 
+  /// The short-endgame draw rule, or null if the variant has none.
+  final KingEndgameRule? kingEndgame;
+
   const VariantRules({
     required this.id,
     required this.name,
@@ -130,6 +146,7 @@ class VariantRules {
     this.midPromo = MidPromo.stop,
     this.kingPlainMoveLimit,
     this.drawPlies = 80,
+    this.kingEndgame,
   });
 
   /// Is this square used in the game?

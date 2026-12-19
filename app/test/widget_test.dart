@@ -97,26 +97,31 @@ void main() {
   });
 
   group('clocks', () {
-    test('the first move is free, then the clock runs and increments', () async {
+    test('both first moves are free, then the clock runs and increments',
+        () async {
       final c = GameController()
         ..start(const GameSetup(Variants.english, null, white,
             clock: TimeControl(1, 2)));
       // In English (American) checkers Black moves first.
       final first = c.game!.position.turn, second = 1 - first;
-      expect(c.timeLeft(first), 60000);
+      void play() {
+        final m = c.game!.legal.first;
+        c.tap(m.from);
+        c.tap(m.to);
+      }
+
       expect(c.clockRunning, isFalse); // nobody has moved yet
-      var m = c.game!.legal.first;
-      c.tap(m.from);
-      c.tap(m.to);
-      expect(c.clockRunning, isTrue);
-      expect(c.timeLeft(first), 60000); // first move: no charge, no increment
+      play();
+      expect(c.clockRunning, isFalse); // the second player's first move is free too
       await Future<void>.delayed(const Duration(milliseconds: 120));
-      expect(c.timeLeft(second), lessThan(60000));
-      m = c.game!.legal.first;
-      c.tap(m.from);
-      c.tap(m.to);
-      // The second player paid ~120 ms and earned 2 s back.
-      expect(c.timeLeft(second), greaterThan(61500));
+      play();
+      expect(c.timeLeft(second), 60000); // no charge, no increment
+      expect(c.clockRunning, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(c.timeLeft(first), lessThan(60000));
+      play();
+      // The first player paid ~120 ms and earned 2 s back.
+      expect(c.timeLeft(first), greaterThan(61500));
       expect(c.canUndo, isFalse); // no undo in timed games
       c.close();
     });
@@ -126,12 +131,14 @@ void main() {
         ..start(const GameSetup(Variants.english, null, white,
             clock: TimeControl(0, 0)));
       final first = c.game!.position.turn;
-      final m = c.game!.legal.first;
-      c.tap(m.from);
-      c.tap(m.to); // the other side's clock (0 ms) starts now
+      for (var i = 0; i < 2; i++) {
+        final m = c.game!.legal.first;
+        c.tap(m.from);
+        c.tap(m.to);
+      }
+      // Now the first player's clock (0 ms) runs: they lose on time.
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      // The side that moved first wins: the other one ran out of time.
-      expect(c.result, first == white ? GameResult.whiteWins : GameResult.blackWins);
+      expect(c.result, first == white ? GameResult.blackWins : GameResult.whiteWins);
       expect(c.resultReason, 'time ran out');
       c.close();
     });

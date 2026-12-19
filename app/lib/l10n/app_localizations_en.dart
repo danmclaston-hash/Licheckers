@@ -1990,4 +1990,38 @@ class LEn extends L {
 
   @override
   String get tournamentCreated => 'Tournament created. Share it with players!';
+
+  @override
+  String get premoveTitle => 'Premove';
+
+  @override
+  String get premoveSub =>
+      'Choose your next move while the opponent thinks. It is played the moment it is your turn, if still allowed.';
+
+  @override
+  String get autoCaptureTitle => 'Play the only capture by itself';
+
+  @override
+  String get autoCaptureSub =>
+      'When a capture is your only legal move, the app plays it for you.';
+
+  @override
+  String get chooseWay => 'Two ways end there: tap the square to pass through';
+
+  @override
+  String get premoveSet => 'Premove ready. Tap the board to cancel it.';
+
+  @override
+  String get botFailed => 'The computer could not move.';
+
+  @override
+  String get reasonShortEndgame => 'the endgame was not won in time';
+
+  @override
+  String get payoutHold =>
+      'Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.';
+
+  @override
+  String get payoutHoldNote =>
+      'For your safety: after you add or change these details, withdrawals wait 48 hours.';
 }

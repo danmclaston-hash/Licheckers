@@ -6,6 +6,7 @@ export 'src/rules.dart';
 export 'src/variants.dart';
 export 'src/position.dart';
 export 'src/move.dart';
+export 'src/move_input.dart';
 export 'src/movegen.dart';
 export 'src/game.dart';
 export 'src/notation.dart';

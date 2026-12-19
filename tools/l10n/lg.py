@@ -327,3 +327,21 @@ T.update({
 "gamesCount": "{n, plural, =1{Omuzannyo 1} other{Emizannyo {n}}}",
 "gamesPlayed": "{n, plural, =1{Omuzannyo 1} other{Emizannyo {n}}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "Omutendera ogw'omu maaso",
+"premoveSub": "Londa omutendera gwo oguddako ng'omulabe akyalowooza. Gujja kuzannyibwa amangu ddala ng'omukisa gwo gutuuse, bwe guba nga gukyakkirizibwa.",
+"autoCaptureTitle": "Zannya okulya okumu kwokka ku bwakyo",
+"autoCaptureSub": "Okulya bwe kuba nga gwe mutendera gwo gwokka ogukkirizibwa, app egukuzannyira.",
+"chooseWay": "Amakubo abiri gatuuka awo: kwata akasenge k'oyitamu",
+"premoveSet": "Omutendera ogw'omu maaso gwetegefu. Kwata olubaawo okugusazaamu.",
+"botFailed": "Kompyuta eremeddwa okuzannya.",
+"reasonShortEndgame": "enkomerero y'omuzannyo teyawangulwa mu budde",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "Ebikwata ku kusasulwa kwo bikyusiddwa mu ssaawa 48 eziyise. Olw'obukuumi bwo, okuggyayo ssente kujja kuddamu oluvannyuma lwa kino.",
+"payoutHoldNote": "Olw'obukuumi bwo: bw'oteekamu oba bw'okyusa bino, okuggyayo ssente kulinda essaawa 48.",
+})

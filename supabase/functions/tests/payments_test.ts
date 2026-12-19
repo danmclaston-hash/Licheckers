@@ -38,8 +38,10 @@ class FakeDb implements Db {
     if (p.direction === "out") this.balances.set(p.user_id, this.bal(p.user_id) + p.amount);
     return Promise.resolve();
   }
+  held = new Set<string>();
   async requestWithdrawal(token: string, amount: number, key: string) {
     const user = token.replace("tok-", "");
+    if (this.held.has(user)) throw new Error("payout details changed recently");
     if (this.bal(user) < amount) throw new Error("not enough money in the wallet");
     const d = this.payout.get(user)!;
     const p = await this.insertPayment({ user_id: user, direction: "out", provider: d.provider, msisdn: d.msisdn, amount, idempotency_key: key });
@@ -123,6 +125,16 @@ Deno.test("withdraw: needs details and balance; a failed payout is refunded", as
   d.db.payout.set("u1", { provider: "sandbox", msisdn: "256750123451" });
   assertEquals((await withdraw(d, "tok-u1", { amount: 2000, key: "abcdefgh7" })).status, "success");
   assertEquals(d.db.bal("u1"), 3000);
+});
+
+Deno.test("withdrawals wait after the payout number changed", async () => {
+  const d = deps();
+  d.db.payout.set("u1", { provider: "sandbox", msisdn: "256750123451" });
+  d.db.balances.set("u1", 5000);
+  d.db.held.add("u1");
+  const e = await assertRejects(() => withdraw(d, "tok-u1", { amount: 2000, key: "abcdefgh9" }), HttpError);
+  assertEquals(e.code, "payout_hold");
+  assertEquals(d.db.bal("u1"), 5000);
 });
 
 Deno.test("reconcile settles payments whose callback never came", async () => {

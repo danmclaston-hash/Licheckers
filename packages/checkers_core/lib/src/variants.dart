@@ -24,6 +24,7 @@ abstract final class Variants {
     priority: Priority.maxCount,
     midPromo: MidPromo.asMan,
     drawPlies: 50,
+    kingEndgame: KingEndgameRule(threePieces: 16, fewerPieces: 5),
   );
 
   static const brazilian = VariantRules(
@@ -33,6 +34,7 @@ abstract final class Variants {
     priority: Priority.maxCount,
     midPromo: MidPromo.asMan,
     drawPlies: 40,
+    kingEndgame: KingEndgameRule(threePieces: 16, fewerPieces: 5),
   );
 
   static const russian = VariantRules(
@@ -41,6 +43,7 @@ abstract final class Variants {
     flyingKings: true,
     midPromo: MidPromo.asKing,
     drawPlies: 30,
+    kingEndgame: KingEndgameRule(threePieces: 15, fewerPieces: 15),
   );
 
   static const italian = VariantRules(
@@ -93,6 +96,7 @@ abstract final class Variants {
     priority: Priority.maxCount,
     midPromo: MidPromo.asMan,
     drawPlies: 50,
+    kingEndgame: KingEndgameRule(threePieces: 16, fewerPieces: 5),
   );
 
   static const all = [

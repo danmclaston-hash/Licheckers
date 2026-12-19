@@ -357,3 +357,21 @@ T.update({
 "gamesCount": "{n, plural, =1{1 game} other{{n} games}}",
 "gamesPlayed": "{n, plural, =1{1 game} other{{n} games}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "Premove",
+"premoveSub": "Choose your next move while the opponent thinks. It is played the moment it is your turn, if still allowed.",
+"autoCaptureTitle": "Play the only capture by itself",
+"autoCaptureSub": "When a capture is your only legal move, the app plays it for you.",
+"chooseWay": "Two ways end there: tap the square to pass through",
+"premoveSet": "Premove ready. Tap the board to cancel it.",
+"botFailed": "The computer could not move.",
+"reasonShortEndgame": "the endgame was not won in time",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.",
+"payoutHoldNote": "For your safety: after you add or change these details, withdrawals wait 48 hours.",
+})

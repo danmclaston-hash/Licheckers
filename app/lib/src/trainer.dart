@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/foundation.dart';
 
-/// A board you practise on (puzzles and lessons): tap a piece, tap where it
-/// goes. Subclasses decide what a move means ([onPlayed]).
-abstract class Trainer extends ChangeNotifier {
+import 'board_input.dart';
+
+/// A board you practise on (puzzles and lessons): tap or drag pieces like in
+/// a game. Subclasses decide what a move means ([onPlayed]).
+abstract class Trainer extends ChangeNotifier with BoardInput {
   late Game game;
-  int? selected;
   Position? prevPosition;
   Move? lastMove;
   int moveSerial = 0;
@@ -18,7 +19,7 @@ abstract class Trainer extends ChangeNotifier {
 
   void reset(Position start) {
     game = Game(start.rules, start: start);
-    selected = null;
+    resetInput();
     prevPosition = null;
     lastMove = null;
     locked = false;
@@ -26,33 +27,16 @@ abstract class Trainer extends ChangeNotifier {
     _notify();
   }
 
-  Set<int> get targets {
-    final sel = selected;
-    if (sel == null) return const {};
-    return {for (final m in game.movesFrom(sel)) m.to};
-  }
+  @override
+  Game? get inputGame => game;
 
-  Set<int> get mustMove {
-    final l = game.legal;
-    if (locked || l.isEmpty || !l.first.isCapture) return const {};
-    return {for (final m in l) m.from};
-  }
+  @override
+  bool get canMove => !locked;
 
-  void tap(int sq) {
-    if (locked) return;
-    final sel = selected;
-    if (sel != null) {
-      final options = [for (final m in game.movesFrom(sel)) if (m.to == sq) m];
-      if (options.isNotEmpty) {
-        options.sort((a, b) => b.captured.length - a.captured.length);
-        final m = options.first;
-        play(m);
-        onPlayed(m);
-        return;
-      }
-    }
-    selected = game.movesFrom(sq).isNotEmpty && sq != sel ? sq : null;
-    _notify();
+  @override
+  void commit(Move m) {
+    play(m);
+    onPlayed(m);
   }
 
   /// Play a move on the board (yours or the trainer's answer).
@@ -62,7 +46,7 @@ abstract class Trainer extends ChangeNotifier {
     prevPosition = before;
     lastMove = game.moves.last;
     moveSerial++;
-    selected = null;
+    input.clear();
     _notify();
   }
 

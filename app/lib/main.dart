@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/fonts.dart';
 import 'src/i18n.dart';
+import 'src/sounds.dart';
 import 'src/online/config.dart';
 import 'src/online/online_screens.dart';
 import 'src/screens/home.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
     await Supabase.initialize(
         url: OnlineConfig.supabaseUrl, publishableKey: OnlineConfig.supabaseAnonKey);
   }
+  Sounds.instance.warmUp();
   runApp(ProviderScope(
     overrides: [prefsProvider.overrideWithValue(prefs)],
     child: const LicheckersApp(),

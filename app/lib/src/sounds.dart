@@ -10,7 +10,7 @@ class Sounds {
   Sounds._();
   static final instance = Sounds._();
 
-  final Map<GameSound, AudioPlayer> _players = {};
+  final Map<GameSound, Future<AudioPlayer>> _players = {};
 
   static const _files = {
     GameSound.move: 'sounds/move.wav',
@@ -20,18 +20,36 @@ class Sounds {
     GameSound.end: 'sounds/end.wav',
   };
 
+  /// Each sound is loaded once and kept ready, so a move sounds at once
+  /// instead of after the file is read again.
+  Future<AudioPlayer> _player(GameSound s) => _players.putIfAbsent(s, () async {
+        final p = AudioPlayer();
+        await p.setReleaseMode(ReleaseMode.stop);
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+          // Android has a faster mode made for short game sounds.
+          await p.setPlayerMode(PlayerMode.lowLatency);
+        }
+        await p.setVolume(.8);
+        await p.setSource(AssetSource(_files[s]!));
+        return p;
+      });
+
+  /// Load every sound in the background when the app starts.
+  void warmUp() {
+    for (final s in GameSound.values) {
+      _player(s).ignore();
+    }
+  }
+
   Future<void> play(GameSound s) async {
     _buzz(s);
     try {
-      final p = _players.putIfAbsent(s, () {
-        final p = AudioPlayer();
-        p.setReleaseMode(ReleaseMode.stop);
-        return p;
-      });
+      final p = await _player(s);
       await p.stop();
-      await p.play(AssetSource(_files[s]!), volume: .8);
+      await p.resume();
     } catch (_) {
       // No sound device, or the browser blocked it until the first tap.
+      _players.remove(s); // try loading it again next time
     }
   }
 

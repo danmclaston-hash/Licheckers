@@ -1985,4 +1985,38 @@ class LAr extends L {
 
   @override
   String get tournamentCreated => 'أُنشئت البطولة. شاركها مع اللاعبين!';
+
+  @override
+  String get premoveTitle => 'النقلة المسبقة';
+
+  @override
+  String get premoveSub =>
+      'اختر نقلتك التالية بينما يفكر الخصم. تُلعب فور حلول دورك إن بقيت مسموحة.';
+
+  @override
+  String get autoCaptureTitle => 'العب الأكلة الوحيدة تلقائيًا';
+
+  @override
+  String get autoCaptureSub =>
+      'عندما تكون الأكلة نقلتك القانونية الوحيدة، يلعبها التطبيق عنك.';
+
+  @override
+  String get chooseWay => 'طريقان ينتهيان هناك: المس مربع المرور';
+
+  @override
+  String get premoveSet => 'النقلة المسبقة جاهزة. المس الرقعة لإلغائها.';
+
+  @override
+  String get botFailed => 'لم يتمكن الحاسوب من اللعب.';
+
+  @override
+  String get reasonShortEndgame => 'لم تُحسم النهاية في الوقت المحدد';
+
+  @override
+  String get payoutHold =>
+      'تغيّرت بيانات الدفع قبل أقل من 48 ساعة. حفاظًا على أمانك، يُفتح السحب بعد ذلك.';
+
+  @override
+  String get payoutHoldNote =>
+      'حفاظًا على أمانك: بعد إضافة هذه البيانات أو تغييرها ينتظر السحب 48 ساعة.';
 }

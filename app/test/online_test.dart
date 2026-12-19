@@ -71,6 +71,26 @@ void main() {
       expect(second.lastMove!.sameAs(m), isTrue);
     });
 
+    test('premove: chosen while the opponent thinks, sent the moment they move',
+        () async {
+      final (ga, gb) = await startGame();
+      final first = ga.game.position.turn == ga.mySide ? ga : gb;
+      final second = first == ga ? gb : ga;
+      // The second player picks a move of their own before it is their turn.
+      final mine = legalMoves(second.game.position.withTurn(second.mySide!)).last;
+      second.tap(mine.from);
+      second.tap(mine.to);
+      expect(second.premoveSquares, {mine.from, mine.to});
+      // The first player moves somewhere that keeps the premove legal.
+      final theirs = first.game.legal.firstWhere((m) =>
+          legalMoves(first.game.position.apply(m))
+              .any((r) => r.from == mine.from && r.to == mine.to));
+      first.tap(theirs.from);
+      first.tap(theirs.to);
+      await until(() => first.game.moves.length == 2);
+      expect(first.game.moves.last.from, mine.from);
+    });
+
     test('chat, draw offer and the end of the game', () async {
       final (ga, gb) = await startGame();
       ga.say(preset: 'goodLuck');

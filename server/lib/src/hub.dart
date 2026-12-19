@@ -124,6 +124,11 @@ class Hub {
     }
     final type = m['t'];
     if (type == Msg.ping) return c.send({'t': Msg.pong});
+    if (type == Msg.lagPong) {
+      final at = m['at'];
+      if (at is num) c.measured(at.toInt());
+      return;
+    }
     if (type == Msg.hello) return _hello(c, m);
     final who = c.who;
     if (who == null) {
@@ -161,7 +166,8 @@ class Hub {
         final r = room();
         if (r == null) return ErrorCode.noSuchGame;
         final mv = (m['move'] as List).cast<num>().map((e) => e.toInt()).toList();
-        return r.move(who.id, (m['ply'] as num).toInt(), mv.first, mv.sublist(1));
+        return r.move(who.id, (m['ply'] as num).toInt(), mv.first, mv.sublist(1),
+            lagMs: c.lagMs);
       case Msg.resign:
         return room()?.resign(who.id) ?? ErrorCode.noSuchGame;
       case Msg.abort:
@@ -597,6 +603,13 @@ class Hub {
             ])));
       }
       if (before != t.status || pairs.isNotEmpty) _sendTour(t);
+    }
+    if (_ticks % 5 == 0) {
+      // Measure each device's network delay (see Room.move).
+      final ping = {'t': Msg.lagPing, 'at': now.millisecondsSinceEpoch};
+      for (final c in _conns) {
+        if (c.who != null) c.send(ping);
+      }
     }
     if (_ticks % 10 == 0) {
       final lobby = {'t': Msg.lobby, ..._lobbyCounts()};

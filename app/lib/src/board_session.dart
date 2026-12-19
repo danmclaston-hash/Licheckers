@@ -17,10 +17,22 @@ abstract interface class BoardSession implements Listenable {
   Move? get lastMove;
   int get moveSerial;
 
+  // How the player moves pieces (see BoardInput): tap, drag and drop,
+  // choosing the way of a capture, premoves.
   int? get selected;
+  List<int> get route;
   Set<int> get targets;
   Set<int> get mustMove;
+  Set<int> get premoveSquares;
+  bool get choosingWay;
   void tap(int square);
+  bool grab(int square);
+  void drop(int square);
+  void cancelDrag();
+
+  /// Settings the screen copies in.
+  set premoveEnabled(bool on);
+  set autoCapture(bool on);
 
   /// null = live. 0 = start, n = after the n-th move.
   int? get viewIndex;
