@@ -14,12 +14,14 @@ if ! command -v flutter >/dev/null; then
   SDK="${FLUTTER_HOME:-$HOME/flutter-$FLUTTER_VERSION}"
   if [ ! -x "$SDK/bin/flutter" ]; then
     echo "Installing Flutter $FLUTTER_VERSION..."
-    git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
       https://github.com/flutter/flutter.git "$SDK"
   fi
   export PATH="$SDK/bin:$PATH"
 fi
-flutter --version --suppress-analytics | head -1
+# Print the version whole: cutting the output short (| head) breaks the
+# pipe and makes Flutter crash.
+flutter --version --suppress-analytics
 
 echo "Bot worker"
 (cd "$ROOT/packages/checkers_engine" && dart pub get >/dev/null &&
