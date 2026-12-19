@@ -3601,6 +3601,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'For your safety: after you add or change these details, withdrawals wait 48 hours.'**
   String get payoutHoldNote;
+
+  /// No description provided for @testMoneyNoWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'This account used test money, so it cannot take money out. Test money is only for trying the app.'**
+  String get testMoneyNoWithdraw;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -1,0 +1,23 @@
+# Deployed by .github/workflows/deploy-cloudflare.yml.
+name = "licheckers"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# The web app, built by `flutter build web` before deploying.
+[assets]
+directory = "../../app/build/web"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "GameHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameHub"]
+
+# Public settings (the secret service key is set with `wrangler secret put`).
+[vars]
+SUPABASE_URL = "https://pwasdcosnotwpaecyihl.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_f9gLvrDQskON9c-Fmyk0cA_87kvUFIb"

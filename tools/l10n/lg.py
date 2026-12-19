@@ -345,3 +345,5 @@ T.update({
 "payoutHold": "Ebikwata ku kusasulwa kwo bikyusiddwa mu ssaawa 48 eziyise. Olw'obukuumi bwo, okuggyayo ssente kujja kuddamu oluvannyuma lwa kino.",
 "payoutHoldNote": "Olw'obukuumi bwo: bw'oteekamu oba bw'okyusa bino, okuggyayo ssente kulinda essaawa 48.",
 })
+
+T.update({"testMoneyNoWithdraw": "Akawunti eno yakozesa ssente z'okugezesa, kale tesobola kuggyayo ssente. Ssente z'okugezesa za kugezesa app yokka."})

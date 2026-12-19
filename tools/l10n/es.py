@@ -343,3 +343,5 @@ T.update({
 "payoutHold": "Tus datos de cobro cambiaron hace menos de 48 horas. Por tu seguridad, los retiros se abren de nuevo después.",
 "payoutHoldNote": "Por tu seguridad: tras añadir o cambiar estos datos, los retiros esperan 48 horas.",
 })
+
+T.update({"testMoneyNoWithdraw": "Esta cuenta usó dinero de prueba, así que no puede retirar dinero. El dinero de prueba es solo para probar la app."})

@@ -2033,4 +2033,8 @@ class LSw extends L {
   @override
   String get payoutHoldNote =>
       'Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu.';
 }

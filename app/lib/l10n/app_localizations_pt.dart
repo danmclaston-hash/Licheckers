@@ -2035,4 +2035,8 @@ class LPt extends L {
   @override
   String get payoutHoldNote =>
       'Por segurança: depois de adicionar ou mudar estes dados, os levantamentos esperam 48 horas.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app.';
 }

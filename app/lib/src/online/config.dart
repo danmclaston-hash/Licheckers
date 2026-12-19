@@ -4,6 +4,9 @@
 ///     --dart-define=SUPABASE_ANON_KEY=... \
 ///     --dart-define=GAME_SERVER=wss://play.example.com/ws
 ///
+/// GAME_SERVER may also be a path such as /ws when the web app and the game
+/// server share one address (the Cloudflare deployment does this).
+///
 /// Without them the app still works fully offline, and the online parts
 /// say that online play is not switched on yet.
 abstract final class OnlineConfig {
@@ -20,4 +23,15 @@ abstract final class OnlineConfig {
 
   static bool get accounts => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   static bool get play => gameServer.isNotEmpty;
+
+  /// The game server's WebSocket address. A path is taken from the page's
+  /// own address (https becomes wss).
+  static Uri get gameServerUri => serverUri(gameServer, Uri.base);
+
+  static Uri serverUri(String setting, Uri page) {
+    final u = Uri.parse(setting);
+    if (u.hasScheme) return u;
+    final at = page.resolveUri(u);
+    return at.replace(scheme: at.scheme == 'https' ? 'wss' : 'ws');
+  }
 }

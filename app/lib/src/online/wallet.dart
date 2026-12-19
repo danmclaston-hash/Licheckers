@@ -294,6 +294,7 @@ String _paymentError(L l, FunctionException e) {
     'not_enough_money' => l.notEnoughMoney,
     'no_payout_details' => l.addPayoutFirst,
     'payout_hold' => l.payoutHold,
+    'test_money' => l.testMoneyNoWithdraw,
     _ => l.errGeneric,
   };
 }

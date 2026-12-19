@@ -343,3 +343,5 @@ T.update({
 "payoutHold": "Vos coordonnées de paiement ont changé il y a moins de 48 heures. Par sécurité, les retraits rouvrent ensuite.",
 "payoutHoldNote": "Par sécurité : après un ajout ou un changement, les retraits attendent 48 heures.",
 })
+
+T.update({"testMoneyNoWithdraw": "Ce compte a utilisé de l'argent de test, il ne peut donc rien retirer. L'argent de test sert seulement à essayer l'application."})

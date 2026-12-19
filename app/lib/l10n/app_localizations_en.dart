@@ -2024,4 +2024,8 @@ class LEn extends L {
   @override
   String get payoutHoldNote =>
       'For your safety: after you add or change these details, withdrawals wait 48 hours.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'This account used test money, so it cannot take money out. Test money is only for trying the app.';
 }

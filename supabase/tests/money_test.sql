@@ -10,11 +10,12 @@ create function pg_temp.bal(u text) returns bigint language sql as $$
 $$;
 create function pg_temp.expect(ok boolean, what text) returns void
 language plpgsql as $$ begin if not ok then raise exception 'FAILED: %', what; end if; end $$;
-create function pg_temp.deposit(u text, amount bigint) returns uuid language plpgsql as $$
+create function pg_temp.deposit(u text, amount bigint, net text default 'airtel')
+returns uuid language plpgsql as $$
 declare pid uuid;
 begin
   insert into public.payments (user_id, direction, provider, msisdn, amount)
-  values (u::uuid, 'in', 'sandbox', '256700000000', amount) returning id into pid;
+  values (u::uuid, 'in', net, '256700000000', amount) returning id into pid;
   perform public.confirm_deposit(pid, 'ref-' || pid);
   return pid;
 end $$;
@@ -185,6 +186,26 @@ begin
   perform public.cancel_tournament('T3');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
     = h0 - 3700 - 18000, 'cancel returns the pool');
+end $$;
+
+-- Test money can never be withdrawn.
+do $$
+declare failed boolean := false; pid uuid;
+begin
+  insert into auth.users (id) values ('00000000-0000-0000-0000-000000000006');
+  perform pg_temp.deposit('00000000-0000-0000-0000-000000000006', 9000, 'sandbox');
+  insert into public.payout_details (user_id, legal_name, provider, msisdn)
+  values ('00000000-0000-0000-0000-000000000006', 'Test Person', 'mtn', '256770000006');
+  alter table public.payout_details disable trigger payout_details_touch;
+  update public.payout_details set changed_at = now() - interval '3 days'
+   where user_id = '00000000-0000-0000-0000-000000000006';
+  alter table public.payout_details enable trigger payout_details_touch;
+  perform pg_temp.as_user('00000000-0000-0000-0000-000000000006');
+  begin
+    pid := public.request_withdrawal(5000, 'k-test');
+  exception when others then failed := sqlerrm like '%test money%';
+  end;
+  perform pg_temp.expect(failed, 'test money cannot be withdrawn');
 end $$;
 
 -- The app cannot write money directly.

@@ -20,7 +20,7 @@ export 'src/store.dart';
 /// Serve the hub: WebSocket at /ws, a health check at /health.
 Future<HttpServer> serve(Hub hub, {int port = 8080, InternetAddress? address}) {
   final ws = webSocketHandler((channel, _) {
-    final c = Conn(channel);
+    final c = Conn.ws(channel);
     hub.connected(c);
     channel.stream.listen(
       (data) {

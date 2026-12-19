@@ -2019,4 +2019,8 @@ class LAr extends L {
   @override
   String get payoutHoldNote =>
       'حفاظًا على أمانك: بعد إضافة هذه البيانات أو تغييرها ينتظر السحب 48 ساعة.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'استخدم هذا الحساب مالًا تجريبيًا، لذا لا يمكنه السحب. المال التجريبي لتجربة التطبيق فقط.';
 }

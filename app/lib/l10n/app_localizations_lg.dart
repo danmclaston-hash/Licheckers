@@ -2042,4 +2042,8 @@ class LLg extends L {
   @override
   String get payoutHoldNote =>
       'Olw\'obukuumi bwo: bw\'oteekamu oba bw\'okyusa bino, okuggyayo ssente kulinda essaawa 48.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'Akawunti eno yakozesa ssente z\'okugezesa, kale tesobola kuggyayo ssente. Ssente z\'okugezesa za kugezesa app yokka.';
 }

@@ -27,7 +27,7 @@ final onlineClientProvider = ChangeNotifierProvider<OnlineClient?>((ref) {
   // Sign in or out: reconnect with the new identity.
   ref.watch(accountProvider.select((a) => a?.id));
   final c = OnlineClient(
-    server: Uri.parse(OnlineConfig.gameServer),
+    server: OnlineConfig.gameServerUri,
     token: () => ref.read(accountProvider.notifier).token,
     guestId: guestIdFrom(ref),
   );
