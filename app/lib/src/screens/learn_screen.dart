@@ -103,7 +103,7 @@ class VariantRulesScreen extends ConsumerWidget {
               position: Position.initial(rules),
               theme: boardThemeById(s.boardTheme),
               style: pieceStyleById(s.pieceStyle),
-              showCoords: s.showCoords,
+              squareNames: s.squareNames,
             ),
           ),
         ),

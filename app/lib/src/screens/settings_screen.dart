@@ -58,13 +58,15 @@ class SettingsScreen extends ConsumerWidget {
         ]),
       ),
       SectionCard(
-        title: l.rulesOfVariants,
-        trailing: InfoTip(title: l.rulesOfVariants, text: l.rulesOfVariantsSub),
-        child: const VariantList(),
-      ),
-      SectionCard(
         title: l.display,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.appColours, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          _StylePicker(
+            selected: s.appStyle,
+            onPick: (id) => set((x) => x.copyWith(appStyle: id)),
+          ),
+          const SizedBox(height: 16),
           SegmentedButton<ThemeMode>(
             showSelectedIcon: false,
             segments: [
@@ -111,7 +113,7 @@ class SettingsScreen extends ConsumerWidget {
                 position: preview,
                 theme: boardThemeById(s.boardTheme),
                 style: pieceStyleById(s.pieceStyle),
-                showCoords: s.showCoords,
+                squareNames: s.squareNames,
               ),
             ),
           ),
@@ -139,11 +141,18 @@ class SettingsScreen extends ConsumerWidget {
                 onSelected: (_) => set((x) => x.copyWith(pieceStyle: p.id)),
               ),
           ]),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.squareNumbers),
-            value: s.showCoords,
-            onChanged: (v) => set((x) => x.copyWith(showCoords: v)),
+          const SizedBox(height: 14),
+          Text(l.squareNumbers, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 6),
+          SegmentedButton<SquareNames>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: SquareNames.off, label: Text(l.namesOff)),
+              ButtonSegment(value: SquareNames.edges, label: Text(l.namesEdges)),
+              ButtonSegment(value: SquareNames.all, label: Text(l.namesAll)),
+            ],
+            selected: {s.squareNames},
+            onSelectionChanged: (v) => set((x) => x.copyWith(squareNames: v.first)),
           ),
         ]),
       ),
@@ -194,6 +203,90 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ]),
       ),
+      // Reference reading last: the choices people change most come first.
+      SectionCard(
+        title: l.rulesOfVariants,
+        trailing: InfoTip(title: l.rulesOfVariants, text: l.rulesOfVariantsSub),
+        child: const VariantList(),
+      ),
+    ]);
+  }
+}
+
+/// The app colour sets, each shown as a small card in its own colours
+/// (light and dark halves), so you see the choice before you pick it.
+class _StylePicker extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onPick;
+  const _StylePicker({required this.selected, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context);
+    return Wrap(spacing: 10, runSpacing: 10, children: [
+      for (final st in appStyles)
+        Semantics(
+          selected: st.id == selected,
+          button: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onPick(st.id),
+            child: Container(
+              width: 132,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    width: st.id == selected ? 2 : 1,
+                    color: st.id == selected ? t.colorScheme.primary : t.colorScheme.outlineVariant),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    height: 44,
+                    child: Row(children: [
+                      for (final c in [st.light, st.dark])
+                        Expanded(
+                          child: Container(
+                            color: c.bg,
+                            padding: const EdgeInsets.all(6),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(height: 8, width: 30, color: c.primary),
+                                  Row(children: [
+                                    Container(height: 8, width: 14, color: c.card),
+                                    const SizedBox(width: 3),
+                                    Container(
+                                        height: 8,
+                                        width: 8,
+                                        decoration:
+                                            BoxDecoration(color: c.gold, shape: BoxShape.circle)),
+                                  ]),
+                                ]),
+                          ),
+                        ),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Expanded(
+                    child: Text(styleName(l, st.id),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.textTheme.labelLarge),
+                  ),
+                  if (st.id == selected)
+                    Icon(Icons.check_circle, size: 18, color: t.colorScheme.primary),
+                ]),
+              ]),
+            ),
+          ),
+        ),
     ]);
   }
 }

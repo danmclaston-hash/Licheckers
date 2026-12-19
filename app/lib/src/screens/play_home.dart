@@ -5,11 +5,17 @@ import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../board_view.dart';
 import '../game_archive.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
 import '../online/online_screens.dart';
+import '../puzzles/puzzle_screen.dart';
+import '../puzzles/puzzle_store.dart';
 import '../settings.dart';
+import '../theme.dart';
+import '../top_bar.dart';
+import '../widgets.dart';
 import '../tournament/tournament_detail_screen.dart';
 import '../tournament/tournament_store.dart';
 import '../tournament/widgets.dart';
@@ -18,12 +24,15 @@ import 'games_screen.dart';
 import 'home.dart';
 import 'play_setup.dart';
 
-/// The Play tab, lichess style: pick the game once (it is remembered),
-/// then one tap on a tile starts playing. Everything else is in "Custom".
+/// The Play page. The ways to play are grouped by kind, biggest first:
+/// online (when the game server is on), against the computer, and on one
+/// device. Beside them: the daily puzzle on a real board, the next
+/// tournament and your last games. Phones get one column; wider screens
+/// get two or three, so the whole screen is used.
 class PlayHome extends ConsumerWidget {
   const PlayHome({super.key});
 
-  // Bot levels behind the quick tiles.
+  // Bot levels behind the quick buttons.
   static const easy = 3, medium = 8, hard = 13;
 
   static VariantRules variantOf(String id) =>
@@ -32,80 +41,60 @@ class PlayHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final s = ref.watch(settingsProvider);
-    final rules = variantOf(s.variant);
+    final rules = variantOf(ref.watch(settingsProvider).variant);
 
-    void go(BotProfile? bot, {TimeControl? clock}) {
-      final side = Random().nextBool() ? white : black; // fair: random colour
-      ref.read(gameProvider).start(GameSetup(rules, bot, side, clock: clock));
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
-    }
-
-    final tiles = <Widget>[
-      _Tile(l.quickEasy, bots[easy - 1].name, () => go(bots[easy - 1])),
-      _Tile(l.quickMedium, bots[medium - 1].name, () => go(bots[medium - 1])),
-      _Tile(l.quickHard, bots[hard - 1].name, () => go(bots[hard - 1])),
-      _Tile('1+0', l.clock_bullet,
-          () => go(bots[medium - 1], clock: const TimeControl(1, 0))),
-      _Tile('3+2', l.clock_blitz,
-          () => go(bots[medium - 1], clock: const TimeControl(3, 2))),
-      _Tile('10+5', l.clock_rapid,
-          () => go(bots[medium - 1], clock: const TimeControl(10, 5))),
-      _Tile(l.twoPlayers, l.twoPlayersSub, () => go(null)),
-      _Tile('5+3', l.twoPlayers, () => go(null, clock: const TimeControl(5, 3))),
-      _Tile(l.customTile, l.customSub, () {
-        Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const PlaySetupScreen()));
-      }, icon: Icons.tune),
+    final play = <Widget>[
+      _VariantPill(rules),
+      const SizedBox(height: 12),
+      OnlineSection(variant: rules.id),
+      _ComputerCard(rules: rules),
+      const SizedBox(height: 12),
+      _SameDeviceCard(rules: rules),
+    ];
+    const side = <Widget>[
+      _PracticeCard(),
+      NextTournamentCard(),
+      RecentGames(),
     ];
 
-    final grid = GridView.count(
-      crossAxisCount: 3,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: MediaQuery.sizeOf(context).width >= 1000 ? 1.7 : 1.25,
-      children: tiles,
-    );
-
     return LayoutBuilder(builder: (context, box) {
-      final wide = box.maxWidth >= 1000;
-      final main = <Widget>[
-        _VariantPill(rules),
-        const SizedBox(height: 14),
-        grid,
-        const SizedBox(height: 18),
-        OnlineSection(variant: rules.id),
-        const SizedBox(height: 18),
-        const RecentGames(),
-      ];
-      if (!wide) {
-        return PageBody(title: l.navPlay, children: [
-          ...main,
-          const SizedBox(height: 18),
-          const NextTournamentCard(),
+      final w = box.maxWidth;
+      if (w < 760) {
+        return PageBody(title: l.appTitle, brand: true, children: [
+          ...play,
+          const SizedBox(height: 12),
+          const DailyPuzzleCard(),
+          const SizedBox(height: 12),
+          ...side,
         ]);
       }
-      // Desktop: the grid in the middle, the next tournament beside it.
+      Widget column(List<Widget> c) =>
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c);
+      final three = w >= 1180;
       return Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
+          constraints: BoxConstraints(maxWidth: three ? 1440 : 1040),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
             children: [
-              Text(l.navPlay,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              TopBar(title: l.appTitle, brand: true),
               const SizedBox(height: 16),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: Column(children: main)),
-                const SizedBox(width: 24),
-                const SizedBox(width: 320, child: NextTournamentCard()),
+                SizedBox(width: three ? 400 : null, child: three ? column(play) : null),
+                if (!three) Expanded(child: column(play)),
+                const SizedBox(width: 20),
+                // Three columns: the puzzle board gets the middle, big.
+                if (three)
+                  const Expanded(child: DailyPuzzleCard(big: true))
+                else
+                  Expanded(
+                      child: column(
+                          [const DailyPuzzleCard(), const SizedBox(height: 12), ...side])),
+                if (three) ...[
+                  const SizedBox(width: 20),
+                  SizedBox(width: 340, child: column(side)),
+                ],
               ]),
             ],
           ),
@@ -115,44 +104,167 @@ class PlayHome extends ConsumerWidget {
   }
 }
 
-/// One quick-start tile: a big label (level or clock) and a small line.
-class _Tile extends StatelessWidget {
-  final String label, sub;
-  final VoidCallback onTap;
-  final IconData? icon;
-  const _Tile(this.label, this.sub, this.onTap, {this.icon});
+void _startLocal(BuildContext context, WidgetRef ref, VariantRules rules, BotProfile? bot,
+    {TimeControl? clock}) {
+  final side = Random().nextBool() ? white : black; // fair: random colour
+  ref.read(gameProvider).start(GameSetup(rules, bot, side, clock: clock));
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
+}
+
+/// Play the computer: three levels, one tap each. More in "Custom".
+class _ComputerCard extends ConsumerWidget {
+  final VariantRules rules;
+  const _ComputerCard({required this.rules});
 
   @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final s = t.colorScheme;
-    return Material(
-      color: s.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: s.outlineVariant),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    BotProfile bot(int level) => bots[level - 1];
+    Widget level(String label, int n) => ChoiceTile(
+          label: label,
+          sub: bot(n).name,
+          onTap: () => _startLocal(context, ref, rules, bot(n)),
+        );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CardHeading(
+            icon: Icons.smart_toy_outlined,
+            title: l.computer,
+            trailing: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PlaySetupScreen())),
+              icon: const Icon(Icons.tune, size: 18),
+              label: Text(l.customTile, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+          const SizedBox(height: 12),
+          ChoiceGrid(children: [
+            level(l.quickEasy, PlayHome.easy),
+            level(l.quickMedium, PlayHome.medium),
+            level(l.quickHard, PlayHome.hard),
+          ]),
+        ]),
       ),
+    );
+  }
+}
+
+/// Two people on one phone or computer, with or without a clock.
+class _SameDeviceCard extends ConsumerWidget {
+  final VariantRules rules;
+  const _SameDeviceCard({required this.rules});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CardHeading(icon: Icons.people_outline, title: l.twoPlayers, sub: l.twoPlayersSub),
+          const SizedBox(height: 12),
+          ChoiceGrid(columns: 2, children: [
+            ChoiceTile(label: l.noClock, onTap: () => _startLocal(context, ref, rules, null)),
+            ChoiceTile(
+                label: '5+3',
+                sub: l.clock_blitz,
+                onTap: () =>
+                    _startLocal(context, ref, rules, null, clock: const TimeControl(5, 3))),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Puzzle practice at your level: your puzzle rating and how many solved.
+class _PracticeCard extends ConsumerWidget {
+  const _PracticeCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final variant = ref.watch(settingsProvider).variant;
+    final p = ref.watch(puzzleProgressProvider);
+    void open() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PuzzleScreen(variant: variant)));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: CardHeading(
+              icon: Icons.psychology_alt_outlined,
+              title: l.puzzles,
+              sub: l.puzzlesSub(p.rating.toString(), p.solved.length),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Today's puzzle on a real board. Tap to solve it. [big] fills the middle
+/// column on wide screens.
+class DailyPuzzleCard extends ConsumerWidget {
+  final bool big;
+  const DailyPuzzleCard({super.key, this.big = false});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final t = Theme.of(context);
+    final s = ref.watch(settingsProvider);
+    final all = ref.watch(puzzlesProvider(s.variant)).value ?? const [];
+    final z = dailyPuzzle(all, DateTime.now());
+    if (z == null) return const SizedBox.shrink();
+    final done = ref.watch(puzzleProgressProvider).dailyDone == dayKey(DateTime.now());
+    void open() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PuzzleScreen(variant: s.variant, daily: true)));
+    final board = BoardView(
+      position: z.position,
+      theme: boardThemeById(s.boardTheme),
+      style: pieceStyleById(s.pieceStyle),
+      squareNames: SquareNames.off,
+      // Seen from the side that must find the moves.
+      flipped: z.turn == black,
+      onTap: (_) => open(),
+    );
+    return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: open,
         child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) Icon(icon, size: 22, color: s.primary),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label,
-                  maxLines: 1,
-                  style: t.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            CardHeading(
+              icon: done ? Icons.check_circle_outline : Icons.extension_outlined,
+              colour: t.colorScheme.secondary,
+              title: l.dailyPuzzle,
+              sub: done
+                  ? l.dailyDone
+                  : '${l.puzzleRating('${z.rating}')} · ${l.toMove(z.turn == white ? l.white : l.black)}',
             ),
-            const SizedBox(height: 2),
-            Text(sub,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: t.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: big ? 620 : 420),
+                child: ClipRRect(borderRadius: BorderRadius.circular(10), child: board),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: open,
+              icon: Icon(done ? Icons.replay : Icons.play_arrow_rounded),
+              label: Text(done ? l.nextPuzzle : l.solvePuzzle),
+            ),
           ]),
         ),
       ),
@@ -249,32 +361,30 @@ class NextTournamentCard extends ConsumerWidget {
     ]..sort((a, b) => a.d.start.compareTo(b.d.start));
     if (open.isEmpty) return const SizedBox.shrink();
     final x = open.first;
-    return SectionCard(
-      title: l.nextTournament,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => TournamentDetailScreen(id: x.id))),
-        child: Row(children: [
-          Icon(Icons.emoji_events_outlined, color: t.colorScheme.secondary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(x.d.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text(clockText(l, x.d), style: t.textTheme.bodySmall),
-              Countdown(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => TournamentDetailScreen(id: x.id))),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: CardHeading(
+              icon: Icons.emoji_events_outlined,
+              colour: t.colorScheme.secondary,
+              title: x.d.name,
+              sub: '${l.nextTournament} · ${clockText(l, x.d)}',
+              trailing: Countdown(
                 start: x.d.start,
                 end: x.d.end,
-                style: t.textTheme.bodySmall?.copyWith(
-                    color: t.colorScheme.primary, fontWeight: FontWeight.w700),
+                style: t.textTheme.labelLarge?.copyWith(
+                    color: t.colorScheme.primary,
+                    fontFeatures: const [FontFeature.tabularFigures()]),
               ),
-            ]),
+            ),
           ),
-          const Icon(Icons.chevron_right),
-        ]),
+        ),
       ),
     );
   }

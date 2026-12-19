@@ -154,7 +154,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   theme: boardThemeById(s.boardTheme),
                   style: pieceStyleById(s.pieceStyle),
                   animMs: s.animMs,
-                  showCoords: s.showCoords,
+                  squareNames: s.squareNames,
                   selected: _t.selected,
                   // Lessons always show where pieces can go: that is the point.
                   targets: _t.targets,

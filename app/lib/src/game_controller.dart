@@ -138,10 +138,10 @@ class GameController extends ChangeNotifier with BoardInput implements BoardSess
   }
 
   @override
-  String? playerNote(int side) {
+  String? playerNote(L l, int side) {
     final s = setup;
     if (s?.bot == null || side == s!.humanSide) return null;
-    return '${s.bot!.level}';
+    return l.levelN(s.bot!.level);
   }
 
   @override

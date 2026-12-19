@@ -46,8 +46,8 @@ class LicheckersApp extends ConsumerWidget {
       supportedLocales: L.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       themeMode: s.themeMode,
-      theme: appTheme(Brightness.light),
-      darkTheme: appTheme(Brightness.dark),
+      theme: appTheme(Brightness.light, s.appStyle),
+      darkTheme: appTheme(Brightness.dark, s.appStyle),
       // Font size setting: scales every text in the app.
       builder: (context, child) => _FontGate(
         code: Localizations.localeOf(context).languageCode,

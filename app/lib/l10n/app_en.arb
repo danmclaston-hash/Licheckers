@@ -1028,7 +1028,7 @@
   },
   "offline": "Offline",
   "connecting": "Connecting…",
-  "guestCasual": "Playing as a guest: casual games only. Sign in (Settings) for rated games.",
+  "guestCasual": "Playing as a guest: casual games only. Sign in for rated games.",
   "playFriend": "Play a friend",
   "watchTv": "Watch",
   "continueGame": "Your game is still on: continue",
@@ -1223,5 +1223,14 @@
   "reasonShortEndgame": "the endgame was not won in time",
   "payoutHold": "Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.",
   "payoutHoldNote": "For your safety: after you add or change these details, withdrawals wait 48 hours.",
-  "testMoneyNoWithdraw": "This account used test money, so it cannot take money out. Test money is only for trying the app."
+  "testMoneyNoWithdraw": "This account used test money, so it cannot take money out. Test money is only for trying the app.",
+  "appColours": "App colours",
+  "style_green": "Green & gold",
+  "style_wood": "Warm wood",
+  "style_ocean": "Ocean",
+  "style_sunset": "Sunset",
+  "namesOff": "Off",
+  "namesEdges": "Edges",
+  "namesAll": "All",
+  "solvePuzzle": "Solve it"
 }

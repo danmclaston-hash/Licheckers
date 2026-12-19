@@ -21,14 +21,14 @@ Future<ProviderScope> app() async {
 }
 
 void main() {
-  testWidgets('home grid: one tap on "Two players" opens a board', (tester) async {
+  testWidgets('Play page: one tap on "No clock" (two players) opens a board', (tester) async {
     tester.view.physicalSize = const Size(500, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(await app());
     expect(find.text('Easy'), findsOneWidget);
-    expect(find.text('3+2'), findsOneWidget);
-    await tester.tap(find.text('Two players').first);
+    expect(find.text('Two players'), findsOneWidget);
+    await tester.tap(find.text('No clock'));
     await tester.pumpAndSettle();
     expect(find.text('Resign'), findsOneWidget);
     expect(find.textContaining('to move'), findsOneWidget);

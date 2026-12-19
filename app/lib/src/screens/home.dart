@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../i18n.dart';
 import '../install/install_banner.dart';
 import '../layout.dart';
+import '../top_bar.dart';
 import '../tournament/tournaments_screen.dart';
 import 'learn_screen.dart';
 import 'play_home.dart';
@@ -86,25 +87,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Page title + centred, width-limited content.
+/// The top bar (title, wallet, account) and centred, width-limited content.
 class PageBody extends StatelessWidget {
   final String title;
   final List<Widget> children;
-  const PageBody({super.key, required this.title, required this.children});
+
+  /// Show the Licheckers logo and name instead of [title] (Play page).
+  final bool brand;
+  final double maxWidth;
+  const PageBody({
+    super.key,
+    required this.title,
+    required this.children,
+    this.brand = false,
+    this.maxWidth = 720,
+  });
 
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              Text(title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              TopBar(title: title, brand: brand),
               const SizedBox(height: 16),
               ...children,
             ],

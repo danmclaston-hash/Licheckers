@@ -1586,7 +1586,7 @@ class LLg extends L {
 
   @override
   String get guestCasual =>
-      'Ozannya ng\'omugenyi: emizannyo egy\'omukwano gyokka. Yingira (Enteekateeka) olw\'emizannyo egy\'omutindo.';
+      'Ozannya ng\'omugenyi: emizannyo egy\'omukwano gyokka. Yingira olw\'emizannyo egy\'omutindo.';
 
   @override
   String get playFriend => 'Zannya ne mukwano gwo';
@@ -2046,4 +2046,31 @@ class LLg extends L {
   @override
   String get testMoneyNoWithdraw =>
       'Akawunti eno yakozesa ssente z\'okugezesa, kale tesobola kuggyayo ssente. Ssente z\'okugezesa za kugezesa app yokka.';
+
+  @override
+  String get appColours => 'Langi za app';
+
+  @override
+  String get style_green => 'Kiragala ne zaabu';
+
+  @override
+  String get style_wood => 'Omuti';
+
+  @override
+  String get style_ocean => 'Ennyanja';
+
+  @override
+  String get style_sunset => 'Enjuba ng\'egwa';
+
+  @override
+  String get namesOff => 'Ggyako';
+
+  @override
+  String get namesEdges => 'Ku mabbali';
+
+  @override
+  String get namesAll => 'Byonna';
+
+  @override
+  String get solvePuzzle => 'Gonjoola';
 }

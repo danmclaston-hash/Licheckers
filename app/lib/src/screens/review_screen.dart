@@ -188,7 +188,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       arrow: best ? r.best : null,
       theme: boardThemeById(s.boardTheme),
       style: pieceStyleById(s.pieceStyle),
-      showCoords: s.showCoords,
+      squareNames: s.squareNames,
       animMs: 0,
     );
   }

@@ -294,7 +294,7 @@ T.update({
 # Online play, accounts, wallet, online tournaments
 T.update({
 "playOnline": "Play online", "playersOnline": "{n} online", "offline": "Offline", "connecting": "Connecting…",
-"guestCasual": "Playing as a guest: casual games only. Sign in (Settings) for rated games.",
+"guestCasual": "Playing as a guest: casual games only. Sign in for rated games.",
 "playFriend": "Play a friend", "watchTv": "Watch", "continueGame": "Your game is still on: continue",
 "lookingForOpponent": "Looking for an opponent…", "clockLabel": "Clock", "randomColour": "Random",
 "makeLink": "Make an invite link", "sendThisLink": "Send this link to your friend:", "orCode": "or the code {code}",
@@ -377,3 +377,16 @@ T.update({
 })
 
 T.update({"testMoneyNoWithdraw": "This account used test money, so it cannot take money out. Test money is only for trying the app."})
+
+# App design refresh: colour sets, square names, daily puzzle card.
+T.update({
+"appColours": "App colours",
+"style_green": "Green & gold",
+"style_wood": "Warm wood",
+"style_ocean": "Ocean",
+"style_sunset": "Sunset",
+"namesOff": "Off",
+"namesEdges": "Edges",
+"namesAll": "All",
+"solvePuzzle": "Solve it"
+})
