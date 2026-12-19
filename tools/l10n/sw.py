@@ -343,3 +343,5 @@ T.update({
 "payoutHold": "Taarifa zako za malipo zimebadilishwa chini ya saa 48 zilizopita. Kwa usalama wako, utoaji utafunguliwa baada ya hapo.",
 "payoutHoldNote": "Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.",
 })
+
+T.update({"testMoneyNoWithdraw": "Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu."})

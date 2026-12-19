@@ -2043,4 +2043,8 @@ class LFr extends L {
   @override
   String get payoutHoldNote =>
       'Par sécurité : après un ajout ou un changement, les retraits attendent 48 heures.';
+
+  @override
+  String get testMoneyNoWithdraw =>
+      'Ce compte a utilisé de l\'argent de test, il ne peut donc rien retirer. L\'argent de test sert seulement à essayer l\'application.';
 }

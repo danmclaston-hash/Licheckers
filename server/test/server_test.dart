@@ -7,9 +7,7 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:licheckers_server/licheckers_server.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 import 'package:test/test.dart';
-import 'package:stream_channel/stream_channel.dart';
 import 'package:web_socket_channel/io.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// A pretend app: connects, says hello, and reads messages in order.
 class Client {
@@ -269,7 +267,7 @@ void main() {
   });
 
   test('conn smooths round-trip times and halves them for the delay', () {
-    final c = Conn(_FakeChannel());
+    final c = Conn((_) {}, () {});
     final t0 = DateTime(2026);
     c.measured(t0.millisecondsSinceEpoch, t0.add(const Duration(milliseconds: 200)));
     expect(c.lagMs, 100);
@@ -346,7 +344,3 @@ void main() {
   });
 }
 
-class _FakeChannel extends StreamChannelMixin<dynamic> implements WebSocketChannel {
-  @override
-  noSuchMethod(Invocation i) => null;
-}

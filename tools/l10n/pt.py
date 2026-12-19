@@ -343,3 +343,5 @@ T.update({
 "payoutHold": "Os seus dados de pagamento mudaram há menos de 48 horas. Por segurança, os levantamentos reabrem depois disso.",
 "payoutHoldNote": "Por segurança: depois de adicionar ou mudar estes dados, os levantamentos esperam 48 horas.",
 })
+
+T.update({"testMoneyNoWithdraw": "Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app."})

@@ -375,3 +375,5 @@ T.update({
 "payoutHold": "Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.",
 "payoutHoldNote": "For your safety: after you add or change these details, withdrawals wait 48 hours.",
 })
+
+T.update({"testMoneyNoWithdraw": "This account used test money, so it cannot take money out. Test money is only for trying the app."})

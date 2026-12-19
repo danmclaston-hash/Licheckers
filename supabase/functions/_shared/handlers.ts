@@ -113,6 +113,7 @@ export async function withdraw(d: Deps, token: string | null, body: Record<strin
     const msg = e instanceof Error ? e.message : "";
     if (msg.includes("not enough")) throw new HttpError(400, "not_enough_money");
     if (msg.includes("changed recently")) throw new HttpError(400, "payout_hold");
+    if (msg.includes("test money")) throw new HttpError(400, "test_money");
     throw e;
   }
   try {

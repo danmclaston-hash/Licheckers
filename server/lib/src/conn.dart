@@ -6,8 +6,12 @@ import 'auth.dart';
 
 /// One open WebSocket. A player may have several (two tabs, a phone and a
 /// laptop); every message for the player goes to all of them.
+///
+/// The hub only needs "send text" and "close", so the same game code runs
+/// in the Dart server (dart:io) and in a Cloudflare Durable Object.
 class Conn {
-  final WebSocketChannel channel;
+  final void Function(String text) _out;
+  final void Function() _close;
   Identity? who;
   bool closed = false;
 
@@ -17,7 +21,11 @@ class Conn {
 
   /// Round-trip time to this device (smoothed), in milliseconds.
   double? rttMs;
-  Conn(this.channel);
+  Conn(this._out, this._close);
+
+  /// A connection over a Dart WebSocket channel.
+  factory Conn.ws(WebSocketChannel ch) =>
+      Conn(ch.sink.add, () => ch.sink.close());
 
   /// A lag.pong arrived for a ping sent at [sentAt].
   void measured(int sentAt, [DateTime? now]) {
@@ -32,7 +40,7 @@ class Conn {
   void send(Map<String, Object?> msg) {
     if (closed) return;
     try {
-      channel.sink.add(jsonEncode(msg));
+      _out(jsonEncode(msg));
     } catch (_) {
       closed = true;
     }
@@ -40,6 +48,6 @@ class Conn {
 
   void close() {
     closed = true;
-    channel.sink.close();
+    _close();
   }
 }
