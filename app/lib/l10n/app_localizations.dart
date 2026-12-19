@@ -82,8 +82,7 @@ abstract class L {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class L {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3544,6 +3541,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Tournament created. Share it with players!'**
   String get tournamentCreated;
+
+  /// No description provided for @premoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premove'**
+  String get premoveTitle;
+
+  /// No description provided for @premoveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your next move while the opponent thinks. It is played the moment it is your turn, if still allowed.'**
+  String get premoveSub;
+
+  /// No description provided for @autoCaptureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the only capture by itself'**
+  String get autoCaptureTitle;
+
+  /// No description provided for @autoCaptureSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When a capture is your only legal move, the app plays it for you.'**
+  String get autoCaptureSub;
+
+  /// No description provided for @chooseWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Two ways end there: tap the square to pass through'**
+  String get chooseWay;
+
+  /// No description provided for @premoveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Premove ready. Tap the board to cancel it.'**
+  String get premoveSet;
+
+  /// No description provided for @botFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer could not move.'**
+  String get botFailed;
+
+  /// No description provided for @reasonShortEndgame.
+  ///
+  /// In en, this message translates to:
+  /// **'the endgame was not won in time'**
+  String get reasonShortEndgame;
+
+  /// No description provided for @payoutHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.'**
+  String get payoutHold;
+
+  /// No description provided for @payoutHoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For your safety: after you add or change these details, withdrawals wait 48 hours.'**
+  String get payoutHoldNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

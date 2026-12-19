@@ -293,6 +293,7 @@ String _paymentError(L l, FunctionException e) {
     'bad_number' => l.badNumber,
     'not_enough_money' => l.notEnoughMoney,
     'no_payout_details' => l.addPayoutFirst,
+    'payout_hold' => l.payoutHold,
     _ => l.errGeneric,
   };
 }
@@ -472,6 +473,8 @@ class _PayoutDetailsScreenState extends ConsumerState<PayoutDetailsScreen> {
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   Text(l.payoutWhy, style: t.textTheme.bodyMedium),
+                  const SizedBox(height: 8),
+                  Text(l.payoutHoldNote, style: t.textTheme.bodySmall),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _name,

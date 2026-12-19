@@ -129,6 +129,12 @@ class OnlineClient extends ChangeNotifier {
     } catch (_) {
       return;
     }
+    if (m['t'] == Msg.lagPing) {
+      // Answer at once: the server measures the network delay with it and
+      // gives that time back on our clock.
+      _raw({'t': Msg.lagPong, 'at': m['at']});
+      return;
+    }
     _messages.add(m);
     switch (m['t']) {
       case Msg.welcome:

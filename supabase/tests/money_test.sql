@@ -55,6 +55,21 @@ begin
   perform pg_temp.expect(failed, 'no withdrawal without payout details');
   insert into public.payout_details (user_id, legal_name, provider, msisdn)
   values ('00000000-0000-0000-0000-000000000001', 'Amina Nakato', 'airtel', '256750000001');
+  -- New details: withdrawals wait 48 hours (stops a thief who changes the number).
+  failed := false;
+  begin
+    perform public.request_withdrawal(5000, 'k0');
+  exception when others then failed := sqlerrm like '%changed recently%';
+  end;
+  perform pg_temp.expect(failed, 'withdrawal held after new payout details');
+  -- Pretend two days have passed (the trigger stops the app doing this).
+  alter table public.payout_details disable trigger payout_details_touch;
+  update public.payout_details set changed_at = now() - interval '3 days';
+  alter table public.payout_details enable trigger payout_details_touch;
+  update public.payout_details set changed_at = now() - interval '9 days'
+   where user_id = '00000000-0000-0000-0000-000000000001';
+  perform pg_temp.expect((select changed_at between now() - interval '4 days' and now() - interval '2 days'
+    from public.payout_details), 'changing only the date does not move it');
   failed := false;
   begin
     perform public.request_withdrawal(999999, 'k2');
@@ -68,6 +83,14 @@ begin
   perform public.fail_payment(pid, 'twice');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-000000000001') = 20000,
     'failed withdrawal refunded once');
+  -- Changing the number starts a new hold.
+  update public.payout_details set msisdn = '256750000099';
+  failed := false;
+  begin
+    perform public.request_withdrawal(5000, 'k9');
+  exception when others then failed := sqlerrm like '%changed recently%';
+  end;
+  perform pg_temp.expect(failed, 'new number starts a new hold');
 end $$;
 
 -- A tournament: host pays pool + creation fee; two players pay 5000 each.

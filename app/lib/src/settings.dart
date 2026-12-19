@@ -30,6 +30,13 @@ class AppSettings {
   /// The variant last played from the home screen (remembered).
   final String variant;
 
+  /// Choose your next move while the opponent thinks; it is played the
+  /// moment it is your turn (if still legal).
+  final bool premove;
+
+  /// When the only legal move is a capture, play it by itself.
+  final bool autoCapture;
+
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.boardTheme = 'walnut',
@@ -42,6 +49,8 @@ class AppSettings {
     this.locale,
     this.sound = true,
     this.variant = 'english',
+    this.premove = true,
+    this.autoCapture = false,
   });
 
   AppSettings copyWith({
@@ -56,6 +65,8 @@ class AppSettings {
     String? Function()? locale,
     bool? sound,
     String? variant,
+    bool? premove,
+    bool? autoCapture,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -69,6 +80,8 @@ class AppSettings {
         locale: locale != null ? locale() : this.locale,
         sound: sound ?? this.sound,
         variant: variant ?? this.variant,
+        premove: premove ?? this.premove,
+        autoCapture: autoCapture ?? this.autoCapture,
       );
 
   Map<String, dynamic> toJson() => {
@@ -83,6 +96,8 @@ class AppSettings {
         'locale': locale,
         'sound': sound,
         'variant': variant,
+        'premove': premove,
+        'autoCapture': autoCapture,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -101,6 +116,8 @@ class AppSettings {
       locale: j['locale'] as String?,
       sound: j['sound'] as bool? ?? d.sound,
       variant: j['variant'] as String? ?? d.variant,
+      premove: j['premove'] as bool? ?? d.premove,
+      autoCapture: j['autoCapture'] as bool? ?? d.autoCapture,
     );
   }
 }

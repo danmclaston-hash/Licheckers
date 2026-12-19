@@ -115,6 +115,7 @@ String reasonText(L l, String? reason) {
   if (reason == 'draw agreed') return l.reasonAgreed;
   if (reason == 'aborted') return l.reasonAborted;
   if (reason == 'no progress') return l.reasonNoProgress(25);
+  if (reason == 'short endgame not won in time') return l.reasonShortEndgame;
   final n = RegExp(r'^(\d+) moves each').firstMatch(reason);
   if (n != null) return l.reasonNoProgress(int.parse(n.group(1)!));
   return reason;

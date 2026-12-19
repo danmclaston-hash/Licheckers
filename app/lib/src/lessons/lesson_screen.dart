@@ -161,6 +161,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   mustMove: _t.mustMove,
                   marked: _t.state == LessonState.trying ? st.squares : const {},
                   onTap: _t.state == LessonState.trying ? _t.tap : null,
+            onGrab: _t.state == LessonState.trying ? _t.grab : null,
+            onDrop: _t.state == LessonState.trying ? _t.drop : null,
+            onDragCancel: _t.cancelDrag,
+            route: _t.route,
                 ),
                 const SizedBox(height: 12),
                 if (_t.state == LessonState.done)

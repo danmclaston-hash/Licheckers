@@ -325,3 +325,21 @@ T.update({
 "gamesCount": "{n, plural, =1{مباراة واحدة} =2{مباراتان} few{{n} مباريات} other{{n} مباراة}}",
 "gamesPlayed": "{n, plural, =1{مباراة واحدة} =2{مباراتان} few{{n} مباريات} other{{n} مباراة}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "النقلة المسبقة",
+"premoveSub": "اختر نقلتك التالية بينما يفكر الخصم. تُلعب فور حلول دورك إن بقيت مسموحة.",
+"autoCaptureTitle": "العب الأكلة الوحيدة تلقائيًا",
+"autoCaptureSub": "عندما تكون الأكلة نقلتك القانونية الوحيدة، يلعبها التطبيق عنك.",
+"chooseWay": "طريقان ينتهيان هناك: المس مربع المرور",
+"premoveSet": "النقلة المسبقة جاهزة. المس الرقعة لإلغائها.",
+"botFailed": "لم يتمكن الحاسوب من اللعب.",
+"reasonShortEndgame": "لم تُحسم النهاية في الوقت المحدد",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "تغيّرت بيانات الدفع قبل أقل من 48 ساعة. حفاظًا على أمانك، يُفتح السحب بعد ذلك.",
+"payoutHoldNote": "حفاظًا على أمانك: بعد إضافة هذه البيانات أو تغييرها ينتظر السحب 48 ساعة.",
+})

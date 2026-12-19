@@ -31,6 +31,7 @@ abstract final class Msg {
   static const unwatch = 'unwatch'; // {game}
   static const tv = 'tv'; // {variant?} -> the best game being played now
   static const sync = 'sync'; // {game} -> the game's full state again
+  static const lagPong = 'lag.pong'; // {at} answer to lag.ping, at once
   static const tourJoin = 'tour.join'; // {id}
   static const tourLeave = 'tour.leave'; // {id}
   static const tourWatch = 'tour.watch'; // {id}
@@ -38,6 +39,7 @@ abstract final class Msg {
   // ---- server -> app ----
   static const welcome = 'welcome'; // {user}
   static const pong = 'pong';
+  static const lagPing = 'lag.ping'; // {at}: answer at once with lag.pong
   static const seeking = 'seeking'; // {pool}
   static const challengeMade = 'challenge.made'; // {code}
   static const gameState = 'game'; // {game: GameSnapshot}
@@ -53,6 +55,11 @@ abstract final class Msg {
   static const lobby = 'lobby'; // {players, games}
   static const error = 'error'; // {code, detail?}
 }
+
+/// The most network delay given back on one move (milliseconds). Slow
+/// mobile networks should not cost a player their clock, but a player
+/// must not gain time by pretending to be slow.
+const maxLagCredit = 500;
 
 /// Error codes the server can send. The app translates them.
 abstract final class ErrorCode {

@@ -2007,4 +2007,40 @@ class LFr extends L {
   @override
   String get tournamentCreated =>
       'Tournoi créé. Partagez-le avec les joueurs !';
+
+  @override
+  String get premoveTitle => 'Coup anticipé';
+
+  @override
+  String get premoveSub =>
+      'Choisissez votre prochain coup pendant que l\'adversaire réfléchit. Il est joué dès que c\'est votre tour, s\'il est encore permis.';
+
+  @override
+  String get autoCaptureTitle => 'Jouer seul la prise unique';
+
+  @override
+  String get autoCaptureSub =>
+      'Quand une prise est votre seul coup légal, l\'application la joue pour vous.';
+
+  @override
+  String get chooseWay =>
+      'Deux chemins arrivent là : touchez la case de passage';
+
+  @override
+  String get premoveSet =>
+      'Coup anticipé prêt. Touchez le damier pour l\'annuler.';
+
+  @override
+  String get botFailed => 'L\'ordinateur n\'a pas pu jouer.';
+
+  @override
+  String get reasonShortEndgame => 'la finale n\'a pas été gagnée à temps';
+
+  @override
+  String get payoutHold =>
+      'Vos coordonnées de paiement ont changé il y a moins de 48 heures. Par sécurité, les retraits rouvrent ensuite.';
+
+  @override
+  String get payoutHoldNote =>
+      'Par sécurité : après un ajout ou un changement, les retraits attendent 48 heures.';
 }

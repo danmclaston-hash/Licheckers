@@ -325,3 +325,21 @@ T.update({
 "gamesCount": "{n, plural, =1{1 partie} other{{n} parties}}",
 "gamesPlayed": "{n, plural, =1{1 partie} other{{n} parties}}",
 })
+
+# Moving pieces faster: premove, auto-capture, choosing the way
+T.update({
+"premoveTitle": "Coup anticipé",
+"premoveSub": "Choisissez votre prochain coup pendant que l'adversaire réfléchit. Il est joué dès que c'est votre tour, s'il est encore permis.",
+"autoCaptureTitle": "Jouer seul la prise unique",
+"autoCaptureSub": "Quand une prise est votre seul coup légal, l'application la joue pour vous.",
+"chooseWay": "Deux chemins arrivent là : touchez la case de passage",
+"premoveSet": "Coup anticipé prêt. Touchez le damier pour l'annuler.",
+"botFailed": "L'ordinateur n'a pas pu jouer.",
+"reasonShortEndgame": "la finale n'a pas été gagnée à temps",
+})
+
+# Safety hold on payout details
+T.update({
+"payoutHold": "Vos coordonnées de paiement ont changé il y a moins de 48 heures. Par sécurité, les retraits rouvrent ensuite.",
+"payoutHoldNote": "Par sécurité : après un ajout ou un changement, les retraits attendent 48 heures.",
+})

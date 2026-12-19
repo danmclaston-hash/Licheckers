@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 
+import '../board_input.dart';
 import '../board_session.dart';
 import '../game_controller.dart' show GameSound;
 import '../i18n.dart';
@@ -13,15 +13,13 @@ import 'client.dart';
 /// One online game as the app sees it. The server is the judge: the app
 /// shows your move at once (so it feels instant), and if the server
 /// disagrees it simply loads the true state again.
-class OnlineGame extends ChangeNotifier implements BoardSession {
+class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession {
   final OnlineClient client;
   final bool spectating;
   late GameSnapshot snap;
 
   @override
   late Game game;
-  @override
-  int? selected;
   @override
   Position? prevPosition;
   @override
@@ -58,7 +56,6 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
   final chat = <Map<String, dynamic>>[];
 
   void Function(GameSound)? onSound;
-  Timer? _tick;
 
   OnlineGame(this.client, GameSnapshot s,
       {List<Map<String, dynamic>> chat = const [], this.spectating = false}) {
@@ -84,7 +81,7 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
     _running = s.clockRunning;
     result = s.result;
     resultReason = s.reason;
-    selected = null;
+    resetInput();
     prevPosition = null;
     lastMove = game.moves.lastOrNull;
     moveSerial++;
@@ -93,16 +90,7 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
         ..clear()
         ..addAll(chat);
     }
-    _armTick();
     notifyListeners();
-  }
-
-  /// Repaint the running clock every tenth of a second.
-  void _armTick() {
-    _tick?.cancel();
-    if (_running && result == GameResult.ongoing) {
-      _tick = Timer.periodic(const Duration(milliseconds: 100), (_) => notifyListeners());
-    }
   }
 
   /// Messages for this game from the server.
@@ -118,6 +106,10 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
             return;
           }
           _apply(move);
+          if (mySide == game.position.turn) {
+            // Clocks first, then a premove may answer at once.
+            _pendingYourTurn = true;
+          }
         } else if (ply != game.moves.length - 1 ||
             encodeMove(game.moves[ply]).join(',') != mv.join(',')) {
           client.send({'t': Msg.sync, 'game': id}); // out of step: reload
@@ -130,8 +122,11 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
         _running = m['running'] == true;
         drawBy = drawBy == game.position.turn ? null : drawBy;
         takebackBy = null;
-        _armTick();
-      case Msg.gameEnd:
+        if (_pendingYourTurn) {
+          _pendingYourTurn = false;
+          yourTurnNow();
+        }
+          case Msg.gameEnd:
         result = GameResult.values.byName(m['result'] as String);
         resultReason = m['reason'] as String?;
         final r = m['ratings'] as Map<String, dynamic>?;
@@ -144,7 +139,7 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
         _running = false;
         drawBy = takebackBy = null;
         claimAt = null;
-        _tick?.cancel();
+        resetInput();
         onSound?.call(GameSound.end);
       case Msg.offer:
         final by = (m['by'] as num).toInt();
@@ -174,13 +169,15 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
     notifyListeners();
   }
 
+  bool _pendingYourTurn = false;
+
   void _apply(Move m) {
     final before = game.position;
     if (!game.play(m)) return;
     prevPosition = before;
     lastMove = game.moves.last;
     moveSerial++;
-    selected = null;
+    input.clear();
     if (viewIndex != null && viewIndex! >= game.moves.length - 1) viewIndex = null;
     onSound?.call(m.isCapture
         ? GameSound.capture
@@ -201,45 +198,31 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
     return game.history[v];
   }
 
-  @override
-  Set<int> get targets {
-    final sel = selected;
-    if (sel == null) return const {};
-    return {for (final m in game.movesFrom(sel)) m.to};
-  }
+  // ---- Board input ----
 
   @override
-  Set<int> get mustMove {
-    if (!myTurn) return const {};
-    final l = game.legal;
-    if (l.isEmpty || !l.first.isCapture) return const {};
-    return {for (final m in l) m.from};
-  }
+  Game? get inputGame => game;
 
   @override
-  void tap(int sq) {
-    if (!myTurn) return;
-    final sel = selected;
-    if (sel != null) {
-      final options = [for (final m in game.movesFrom(sel)) if (m.to == sq) m];
-      if (options.isNotEmpty) {
-        options.sort((a, b) => b.captured.length - a.captured.length);
-        final m = options.first;
-        final ply = game.moves.length;
-        _apply(m);
-        client.send({'t': Msg.move, 'game': id, 'ply': ply, 'move': encodeMove(m)});
-        notifyListeners();
-        return;
-      }
-    }
-    selected = game.movesFrom(sq).isNotEmpty && sq != sel ? sq : null;
+  bool get canMove => myTurn;
+
+  @override
+  int? get premoveSide => mySide;
+
+  /// Show the move at once, and send it. If the server refuses it, the
+  /// game is loaded again from the server.
+  @override
+  void commit(Move m) {
+    final ply = game.moves.length;
+    _apply(m);
+    client.send({'t': Msg.move, 'game': id, 'ply': ply, 'move': encodeMove(m)});
     notifyListeners();
   }
 
   @override
   void viewMove(int index) {
     viewIndex = index >= game.moves.length ? null : max(0, index);
-    selected = null;
+    input.clear();
     notifyListeners();
   }
 
@@ -347,7 +330,6 @@ class OnlineGame extends ChangeNotifier implements BoardSession {
 
   @override
   void dispose() {
-    _tick?.cancel();
     super.dispose();
   }
 }

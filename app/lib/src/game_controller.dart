@@ -6,6 +6,7 @@ import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'board_input.dart';
 import 'board_session.dart';
 import 'engine_runner.dart';
 import 'game_archive.dart';
@@ -40,23 +41,31 @@ class GameSetup {
   const GameSetup(this.rules, this.bot, this.humanSide, {this.clock});
 }
 
+/// How the controller asks for the bot's move.
+typedef BotAsk = Future<Move> Function(Game game, String variantId, int level,
+    int seed, {int? capMs});
+
 /// Things worth a sound (or a buzz).
 enum GameSound { move, capture, king, lowTime, end }
 
 /// Holds one game on this device: taps, moves, the bot, clocks, undo, resign.
-class GameController extends ChangeNotifier implements BoardSession {
+class GameController extends ChangeNotifier with BoardInput implements BoardSession {
   /// Called once when a game ends, so it can be saved for review.
   final void Function(GameController)? onFinished;
-  GameController({this.onFinished});
+
+  /// Finds the bot's move (the real engine; tests pass a stand-in).
+  final BotAsk _ask;
+
+  GameController({this.onFinished, BotAsk? ask}) : _ask = ask ?? askBot;
 
   GameSetup? setup;
   @override
-  @override
   Game? game;
   @override
-  int? selected;
-  @override
   bool thinking = false;
+
+  /// The bot could not find a move twice in a row (shown with a retry).
+  bool botFailed = false;
 
   /// Used by the board to animate the last move.
   @override
@@ -142,11 +151,11 @@ class GameController extends ChangeNotifier implements BoardSession {
           ? 'time ran out'
           : game?.reason;
 
-  /// The clock runs from the second move on (the first move is free, like
-  /// on lichess), and stops when the game ends.
+  /// The clocks start once both players have made their first move (like
+  /// lichess and our game server), and stop when the game ends.
   @override
   bool get clockRunning =>
-      hasClock && !over && (game?.moves.isNotEmpty ?? false) && _turnStart != null;
+      hasClock && !over && (game?.moves.length ?? 0) >= 2 && _turnStart != null;
 
   /// Milliseconds left for [side], counting down live for the side to move.
   @override
@@ -174,23 +183,22 @@ class GameController extends ChangeNotifier implements BoardSession {
     return g.history[v];
   }
 
-  /// Squares the selected piece can go to.
-  @override
-  Set<int> get targets {
-    final g = game, sel = selected;
-    if (g == null || sel == null) return const {};
-    return {for (final m in g.movesFrom(sel)) m.to};
-  }
+  // ---- Board input (tap, drag, premove) ----
 
-  /// When a capture is forced: the pieces that are allowed to move.
   @override
-  Set<int> get mustMove {
-    final g = game;
-    if (g == null || !humanToMove) return const {};
-    final l = g.legal;
-    if (l.isEmpty || !l.first.isCapture) return const {};
-    return {for (final m in l) m.from};
-  }
+  Game? get inputGame => game;
+
+  @override
+  bool get canMove => humanToMove && !thinking;
+
+  @override
+  int? get premoveSide => setup?.bot != null ? setup!.humanSide : null;
+
+  @override
+  void commit(Move m) => _play(m);
+
+  @override
+  int get autoDelayMs => max(300, (lastMove?.path.length ?? 1) * animMs + 80);
 
   void start(GameSetup s) {
     _token++;
@@ -198,8 +206,9 @@ class GameController extends ChangeNotifier implements BoardSession {
     _flagTimer?.cancel();
     setup = s;
     game = Game(s.rules);
-    selected = null;
+    resetInput();
     thinking = false;
+    botFailed = false;
     prevPosition = null;
     lastMove = null;
     viewIndex = null;
@@ -225,24 +234,6 @@ class GameController extends ChangeNotifier implements BoardSession {
     notifyListeners();
   }
 
-  @override
-  void tap(int sq) {
-    final g = game;
-    if (g == null || !humanToMove || thinking) return;
-    final sel = selected;
-    if (sel != null) {
-      final options = [for (final m in g.movesFrom(sel)) if (m.to == sq) m];
-      if (options.isNotEmpty) {
-        // Rare: two chains end on the same square. Take the bigger one.
-        options.sort((a, b) => b.captured.length - a.captured.length);
-        _play(options.first);
-        return;
-      }
-    }
-    selected = g.movesFrom(sq).isNotEmpty && sq != sel ? sq : null;
-    notifyListeners();
-  }
-
   void _play(Move m) {
     final g = game!;
     final before = g.position;
@@ -251,20 +242,24 @@ class GameController extends ChangeNotifier implements BoardSession {
 
     // Clock: charge the mover for this move, add the increment, start the
     // other side's turn.
+    // Both first moves are free; from then on each move costs its time.
     final clock = setup?.clock;
     if (clock != null) {
-      if (_turnStart != null) {
-        _left[mover] -= DateTime.now().difference(_turnStart!).inMilliseconds;
+      final now = DateTime.now();
+      if (_turnStart != null && g.moves.length > 2) {
+        _left[mover] -= now.difference(_turnStart!).inMilliseconds;
         _left[mover] += clock.incSec * 1000;
+        // Back above 10 seconds: the low-time warning may sound again.
+        if (_left[mover] > 10000) _lowWarned = false;
       }
-      _turnStart = DateTime.now();
+      if (g.moves.length >= 2) _turnStart = now;
       _armFlag();
     }
 
     prevPosition = before;
     lastMove = g.moves.last;
     moveSerial++;
-    selected = null;
+    input.clear();
     viewIndex = null;
     if (over) {
       _flagTimer?.cancel();
@@ -334,12 +329,22 @@ class GameController extends ChangeNotifier implements BoardSession {
       final left = g.moves.isEmpty ? s.clock!.baseMs : timeLeft(g.position.turn);
       cap = (left ~/ 25 + s.clock!.incSec * 800).clamp(100, s.bot!.timeMs);
     }
-    final Move move;
-    try {
-      move = await askBot(g, s.rules.id, s.bot!.level, _rng.nextInt(1 << 30),
-          capMs: cap);
-    } catch (_) {
-      return; // cancelled or failed: the game was restarted meanwhile
+    Move? move;
+    for (var attempt = 0; attempt < 2 && move == null; attempt++) {
+      try {
+        move = await _ask(g, s.rules.id, s.bot!.level, _rng.nextInt(1 << 30),
+            capMs: cap);
+      } catch (_) {
+        if (token != _token) return; // cancelled: the game moved on
+      }
+    }
+    if (token != _token) return;
+    if (move == null) {
+      // The engine failed twice: never leave the player waiting for ever.
+      thinking = false;
+      botFailed = true;
+      notifyListeners();
+      return;
     }
     final spent = DateTime.now().difference(started).inMilliseconds;
     if (spent < wait) {
@@ -348,15 +353,30 @@ class GameController extends ChangeNotifier implements BoardSession {
     if (token != _token || over) return; // restarted or ended meanwhile
     thinking = false;
     _play(move);
+    if (!over) yourTurnNow();
   }
 
-  /// Undo only in casual games: with a clock it would be unfair.
-  bool get canUndo =>
-      game != null &&
-      game!.moves.isNotEmpty &&
-      !thinking &&
-      !over &&
-      !hasClock;
+  /// Ask the bot again after it failed.
+  void retryBot() {
+    botFailed = false;
+    _maybeBot();
+  }
+
+  /// Has the human made at least one move in this game?
+  bool get _humanMoved {
+    final g = game, s = setup;
+    if (g == null || s == null) return false;
+    if (s.bot == null) return g.moves.isNotEmpty;
+    final first = s.rules.firstMover;
+    for (var i = 0; i < g.moves.length; i++) {
+      if ((i.isEven ? first : 1 - first) == s.humanSide) return true;
+    }
+    return false;
+  }
+
+  /// Undo only in casual games (with a clock it would be unfair), and only
+  /// once you have moved. Works while the bot thinks: it stops it.
+  bool get canUndo => game != null && _humanMoved && !over && !hasClock;
 
   /// Take back the last move (against a bot: your move and its answer).
   void undo() {
@@ -379,7 +399,9 @@ class GameController extends ChangeNotifier implements BoardSession {
       fresh.play(m);
     }
     game = fresh;
-    selected = null;
+    resetInput();
+    thinking = false;
+    botFailed = false;
     prevPosition = null;
     viewIndex = null;
     lastMove = replay.isEmpty ? null : replay.last;
@@ -420,7 +442,7 @@ class GameController extends ChangeNotifier implements BoardSession {
     final g = game;
     if (g == null) return;
     viewIndex = index >= g.moves.length ? null : max(0, index);
-    selected = null;
+    input.clear();
     notifyListeners();
   }
 

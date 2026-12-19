@@ -2003,4 +2003,40 @@ class LEs extends L {
   @override
   String get tournamentCreated =>
       'Torneo creado. ¡Compártelo con los jugadores!';
+
+  @override
+  String get premoveTitle => 'Premovimiento';
+
+  @override
+  String get premoveSub =>
+      'Elige tu próxima jugada mientras el rival piensa. Se juega en cuanto sea tu turno, si sigue permitida.';
+
+  @override
+  String get autoCaptureTitle => 'Jugar sola la única captura';
+
+  @override
+  String get autoCaptureSub =>
+      'Cuando una captura es tu única jugada legal, la app la juega por ti.';
+
+  @override
+  String get chooseWay =>
+      'Dos caminos acaban ahí: toca la casilla por donde pasar';
+
+  @override
+  String get premoveSet =>
+      'Premovimiento listo. Toca el tablero para cancelarlo.';
+
+  @override
+  String get botFailed => 'El ordenador no pudo jugar.';
+
+  @override
+  String get reasonShortEndgame => 'el final no se ganó a tiempo';
+
+  @override
+  String get payoutHold =>
+      'Tus datos de cobro cambiaron hace menos de 48 horas. Por tu seguridad, los retiros se abren de nuevo después.';
+
+  @override
+  String get payoutHoldNote =>
+      'Por tu seguridad: tras añadir o cambiar estos datos, los retiros esperan 48 horas.';
 }

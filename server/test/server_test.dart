@@ -7,7 +7,9 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:licheckers_server/licheckers_server.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 import 'package:test/test.dart';
+import 'package:stream_channel/stream_channel.dart';
 import 'package:web_socket_channel/io.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// A pretend app: connects, says hello, and reads messages in order.
 class Client {
@@ -243,6 +245,40 @@ void main() {
     await b.close();
   });
 
+  test('network delay is given back on the clock, but at most 500 ms', () {
+    Room room0(int base) => Room(
+          id: 'r', rules: Variants.english,
+          whiteId: const Identity('w', 'W'), blackId: const Identity('b', 'B'),
+          white: const PlayerInfo('w', 'W'), black: const PlayerInfo('b', 'B'),
+          baseMin: base, incSec: 0, rated: false,
+          onEnd: (_) {}, toUser: (_, _) {}, isOnline: (_) => true,
+        );
+    final r = room0(1);
+    void play(int lag) {
+      final side = r.game.position.turn;
+      final m = r.game.legal.first;
+      r.move(side == 0 ? 'w' : 'b', r.game.moves.length, m.from, m.path, lagMs: lag);
+    }
+    play(0);
+    play(0); // both first moves are free; the clock now runs
+    final mover = r.game.position.turn;
+    play(5000); // claims a huge delay right away
+    // It spent ~0 ms: the credit can never exceed half the time spent.
+    expect(r.left[mover], lessThanOrEqualTo(60000));
+    r.dispose();
+  });
+
+  test('conn smooths round-trip times and halves them for the delay', () {
+    final c = Conn(_FakeChannel());
+    final t0 = DateTime(2026);
+    c.measured(t0.millisecondsSinceEpoch, t0.add(const Duration(milliseconds: 200)));
+    expect(c.lagMs, 100);
+    c.measured(t0.millisecondsSinceEpoch, t0.add(const Duration(milliseconds: 400)));
+    expect(c.lagMs, 130); // 200*.7 + 400*.3 = 260 -> 130
+    c.measured(t0.millisecondsSinceEpoch, t0.subtract(const Duration(seconds: 1)));
+    expect(c.lagMs, 130, reason: 'nonsense answers are ignored');
+  });
+
   test('TV shows the strongest game', () async {
     final (a, b, id) = await pairUp(rated: false);
     final tv = await Client.connect(port, guestId: 'g_cccccccccccccccccccc');
@@ -308,4 +344,9 @@ void main() {
     await a.close();
     await g.close();
   });
+}
+
+class _FakeChannel extends StreamChannelMixin<dynamic> implements WebSocketChannel {
+  @override
+  noSuchMethod(Invocation i) => null;
 }

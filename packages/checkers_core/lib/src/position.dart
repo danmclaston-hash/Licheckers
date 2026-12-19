@@ -110,6 +110,11 @@ class Position {
     return Position._build(rules, b, turn);
   }
 
+  /// The same board with [side] to move (for premoves: what could I play
+  /// once it is my turn?).
+  Position withTurn(int side) =>
+      side == turn ? this : Position._build(rules, Uint8List.fromList(board), side);
+
   int count(int piece) {
     var k = 0;
     for (final p in board) {

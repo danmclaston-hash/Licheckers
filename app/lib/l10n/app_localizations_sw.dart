@@ -1999,4 +1999,38 @@ class LSw extends L {
   @override
   String get tournamentCreated =>
       'Mashindano yameundwa. Washirikishe wachezaji!';
+
+  @override
+  String get premoveTitle => 'Hatua ya mapema';
+
+  @override
+  String get premoveSub =>
+      'Chagua hatua yako ijayo wakati mpinzani anafikiri. Itachezwa mara zamu yako ikifika, ikiwa bado inaruhusiwa.';
+
+  @override
+  String get autoCaptureTitle => 'Cheza kula pekee kwa yenyewe';
+
+  @override
+  String get autoCaptureSub =>
+      'Kula kukiwa ndiyo hatua yako pekee halali, programu inakuchezea.';
+
+  @override
+  String get chooseWay => 'Njia mbili zinafika hapo: gusa mraba wa kupitia';
+
+  @override
+  String get premoveSet => 'Hatua ya mapema iko tayari. Gusa ubao kuighairi.';
+
+  @override
+  String get botFailed => 'Kompyuta imeshindwa kucheza.';
+
+  @override
+  String get reasonShortEndgame => 'mwisho wa mchezo haukushindwa kwa wakati';
+
+  @override
+  String get payoutHold =>
+      'Taarifa zako za malipo zimebadilishwa chini ya saa 48 zilizopita. Kwa usalama wako, utoaji utafunguliwa baada ya hapo.';
+
+  @override
+  String get payoutHoldNote =>
+      'Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.';
 }

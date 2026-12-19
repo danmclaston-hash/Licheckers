@@ -1999,4 +1999,40 @@ class LPt extends L {
   @override
   String get tournamentCreated =>
       'Torneio criado. Partilhe-o com os jogadores!';
+
+  @override
+  String get premoveTitle => 'Pré-lance';
+
+  @override
+  String get premoveSub =>
+      'Escolha o próximo lance enquanto o adversário pensa. É jogado assim que for a sua vez, se ainda for permitido.';
+
+  @override
+  String get autoCaptureTitle => 'Jogar sozinho a única captura';
+
+  @override
+  String get autoCaptureSub =>
+      'Quando uma captura é o seu único lance legal, a app joga-a por si.';
+
+  @override
+  String get chooseWay =>
+      'Dois caminhos acabam aí: toque na casa por onde passar';
+
+  @override
+  String get premoveSet =>
+      'Pré-lance pronto. Toque no tabuleiro para o cancelar.';
+
+  @override
+  String get botFailed => 'O computador não conseguiu jogar.';
+
+  @override
+  String get reasonShortEndgame => 'o final não foi ganho a tempo';
+
+  @override
+  String get payoutHold =>
+      'Os seus dados de pagamento mudaram há menos de 48 horas. Por segurança, os levantamentos reabrem depois disso.';
+
+  @override
+  String get payoutHoldNote =>
+      'Por segurança: depois de adicionar ou mudar estes dados, os levantamentos esperam 48 horas.';
 }

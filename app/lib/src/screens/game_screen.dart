@@ -50,6 +50,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       local.animMs = s.animMs;
       local.onSound = s.sound ? Sounds.instance.play : null;
     }
+    c.premoveEnabled = s.premove;
+    c.autoCapture = s.autoCapture;
     return ListenableBuilder(
         listenable: c, builder: (context, _) => _build(context, c, s));
   }
@@ -95,9 +97,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             animMs: s.animMs,
             showCoords: s.showCoords,
             selected: c.selected,
-            targets: s.showLegalMoves ? c.targets : const {},
+            // While choosing the way of a capture the choices always show.
+            targets: s.showLegalMoves || c.choosingWay ? c.targets : const {},
             mustMove: s.showLegalMoves ? c.mustMove : const {},
-            onTap: over || viewing ? null : c.tap,
+            route: c.route,
+            premove: c.premoveSquares,
+            // Looking at an old move: a tap on the board goes back to now.
+            onTap: viewing ? (_) => c.backToLive() : over ? null : c.tap,
+            onGrab: viewing || over ? null : c.grab,
+            onDrop: viewing || over ? null : c.drop,
+            onDragCancel: c.cancelDrag,
           ),
         );
 
@@ -106,7 +115,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     return LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= kWideBreakpoint;
-      return Scaffold(
+      // Keyboard (computers): arrows walk through the moves.
+      return CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): c.stepBack,
+          const SingleActivator(LogicalKeyboardKey.arrowRight): c.stepForward,
+          const SingleActivator(LogicalKeyboardKey.arrowUp): () => c.viewMove(0),
+          const SingleActivator(LogicalKeyboardKey.arrowDown): c.backToLive,
+          const SingleActivator(LogicalKeyboardKey.keyF): () => setState(() => _flip = !_flip),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
         appBar: AppBar(
           title: Text(variantName(l, game.rules.id)),
           actions: [
@@ -234,6 +254,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             );
           }),
         ),
+          ),
+        ),
       );
     });
   }
@@ -344,14 +366,29 @@ class _StatusLine extends StatelessWidget {
     final t = Theme.of(context);
     final l = context.l;
     final reason = reasonText(l, c.resultReason);
+    final bot = c is GameController ? c : null;
+    if (bot != null && bot.botFailed) {
+      // The engine could not answer: say so and offer to try again.
+      return SizedBox(
+        height: 40,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Flexible(child: Text(l.botFailed, overflow: TextOverflow.ellipsis)),
+          TextButton(onPressed: bot.retryBot, child: Text(l.tryAgain)),
+        ]),
+      );
+    }
     final String text;
     switch (c.result) {
       case GameResult.ongoing:
-        text = c.mustMove.isNotEmpty
-            ? l.mustCapture
-            : (c.thinking
-                ? l.isThinking(name(g.position.turn))
-                : l.toMove(name(g.position.turn)));
+        text = c.choosingWay
+            ? l.chooseWay
+            : c.premoveSquares.isNotEmpty
+                ? l.premoveSet
+                : c.mustMove.isNotEmpty
+                    ? l.mustCapture
+                    : (c.thinking
+                        ? l.isThinking(name(g.position.turn))
+                        : l.toMove(name(g.position.turn)));
       case GameResult.draw:
         text = l.drawBecause(reason);
       case GameResult.whiteWins:

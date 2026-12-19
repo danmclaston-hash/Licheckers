@@ -2005,4 +2005,41 @@ class LLg extends L {
 
   @override
   String get tournamentCreated => 'Empaka zikoleddwa. Zigabane n\'abazannyi!';
+
+  @override
+  String get premoveTitle => 'Omutendera ogw\'omu maaso';
+
+  @override
+  String get premoveSub =>
+      'Londa omutendera gwo oguddako ng\'omulabe akyalowooza. Gujja kuzannyibwa amangu ddala ng\'omukisa gwo gutuuse, bwe guba nga gukyakkirizibwa.';
+
+  @override
+  String get autoCaptureTitle => 'Zannya okulya okumu kwokka ku bwakyo';
+
+  @override
+  String get autoCaptureSub =>
+      'Okulya bwe kuba nga gwe mutendera gwo gwokka ogukkirizibwa, app egukuzannyira.';
+
+  @override
+  String get chooseWay =>
+      'Amakubo abiri gatuuka awo: kwata akasenge k\'oyitamu';
+
+  @override
+  String get premoveSet =>
+      'Omutendera ogw\'omu maaso gwetegefu. Kwata olubaawo okugusazaamu.';
+
+  @override
+  String get botFailed => 'Kompyuta eremeddwa okuzannya.';
+
+  @override
+  String get reasonShortEndgame =>
+      'enkomerero y\'omuzannyo teyawangulwa mu budde';
+
+  @override
+  String get payoutHold =>
+      'Ebikwata ku kusasulwa kwo bikyusiddwa mu ssaawa 48 eziyise. Olw\'obukuumi bwo, okuggyayo ssente kujja kuddamu oluvannyuma lwa kino.';
+
+  @override
+  String get payoutHoldNote =>
+      'Olw\'obukuumi bwo: bw\'oteekamu oba bw\'okyusa bino, okuggyayo ssente kulinda essaawa 48.';
 }
