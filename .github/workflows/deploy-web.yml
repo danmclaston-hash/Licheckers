@@ -12,6 +12,8 @@ permissions:
 env:
   SUPABASE_URL: https://pwasdcosnotwpaecyihl.supabase.co
   SUPABASE_ANON_KEY: sb_publishable_f9gLvrDQskON9c-Fmyk0cA_87kvUFIb
+  # The game server on Cloudflare (see wrangler.toml).
+  GAME_SERVER: wss://licheckers.danmclaston.workers.dev/ws
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -31,15 +33,15 @@ jobs:
       - working-directory: app
         run: |
           flutter pub get
-          # Online settings: the project's Supabase address and publishable
-          # key are public by nature (the browser sees them), so they live
+          # Online settings: the game server and the project's Supabase
+          # address and publishable key are public by nature (the browser sees them), so they live
           # here; an Actions variable of the same name overrides them.
           # No secret key ever goes in a web build.
           flutter build web --release --no-web-resources-cdn \
             --base-href "/${{ github.event.repository.name }}/" \
             --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || env.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY }} \
-            --dart-define=GAME_SERVER=${{ vars.GAME_SERVER }}
+            --dart-define=GAME_SERVER=${{ vars.GAME_SERVER || env.GAME_SERVER }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/build/web
