@@ -82,6 +82,7 @@ class OnlineClient extends ChangeNotifier {
     try {
       final ch = _open(server);
       _ch = ch;
+      ch.ready.ignore(); // a failed start also ends the stream, handled below
       _sub = ch.stream.listen(_onData,
           onDone: _onClosed, onError: (_) => _onClosed(), cancelOnError: true);
       final t = token();
