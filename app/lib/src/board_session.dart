@@ -30,9 +30,15 @@ abstract interface class BoardSession implements Listenable {
   void drop(int square);
   void cancelDrag();
 
+  /// A move waiting for a yes ("confirm each move"), or null.
+  Move? get waiting;
+  void confirmMove();
+  void cancelMove();
+
   /// Settings the screen copies in.
   set premoveEnabled(bool on);
   set autoCapture(bool on);
+  set confirmMoves(bool on);
 
   /// null = live. 0 = start, n = after the n-th move.
   int? get viewIndex;

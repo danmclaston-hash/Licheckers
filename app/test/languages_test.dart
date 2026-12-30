@@ -79,6 +79,24 @@ void main() {
         // Back to the top, so the next step finds its buttons.
         await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
         await tester.pumpAndSettle();
+        if (tab != 3) continue;
+        // Every page behind the settings menu.
+        for (final title in [
+          l.appearance, l.boardAndPieces, l.language, l.playing, l.sounds,
+          l.rulesOfVariants, l.accessibility, l.privacy, l.about,
+        ]) {
+          await tester.scrollUntilVisible(find.text(title), 200,
+              scrollable: find.byType(Scrollable).first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(title));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'settings: $title');
+          await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'settings: $title, scrolled');
+          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await tester.pumpAndSettle();
+        }
       }
 
       // Tournaments, then the create form, scrolled all the way down.

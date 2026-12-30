@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../i18n.dart';
 import '../install/install_banner.dart';
 import '../layout.dart';
+import '../online/account_screen.dart';
 import '../top_bar.dart';
 import '../tournament/tournaments_screen.dart';
 import 'learn_screen.dart';
@@ -42,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return Scaffold(
         body: Column(children: [
           const InstallBanner(),
+          const _DeletionBanner(),
           Expanded(child: Row(children: [
           NavigationRail(
             backgroundColor: scheme.surfaceContainer,
@@ -71,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(children: [
           const InstallBanner(),
+          const _DeletionBanner(),
           Expanded(child: page),
         ]),
       ),
@@ -85,6 +88,17 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// Seen on every main page while an account waits to be deleted.
+class _DeletionBanner extends StatelessWidget {
+  const _DeletionBanner();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: KeepAccountNote(),
+      );
 }
 
 /// The top bar (title, wallet, account) and centred, width-limited content.

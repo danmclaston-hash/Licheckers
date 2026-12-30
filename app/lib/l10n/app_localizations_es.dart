@@ -2070,4 +2070,223 @@ class LEs extends L {
 
   @override
   String get solvePuzzle => 'Resolver';
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get groupLook => 'Aspecto';
+
+  @override
+  String get groupPlay => 'Juego';
+
+  @override
+  String get groupYou => 'Tú';
+
+  @override
+  String get lightOrDark => 'Claro u oscuro';
+
+  @override
+  String get playing => 'Al jugar';
+
+  @override
+  String get playingSub => 'Jugadas, ayudas, velocidad de las piezas';
+
+  @override
+  String get rulesMenuSub => 'Cómo funciona cada uno de los 9 juegos';
+
+  @override
+  String get soundsOnly => 'Sonidos';
+
+  @override
+  String get vibration => 'Vibración';
+
+  @override
+  String get vibrationSub =>
+      'Una vibración corta con jugadas y capturas, en el móvil';
+
+  @override
+  String get on => 'sí';
+
+  @override
+  String get off => 'no';
+
+  @override
+  String get accessibility => 'Accesibilidad';
+
+  @override
+  String get accessibilitySub => 'Tamaño del texto, contraste, movimiento';
+
+  @override
+  String get highContrast => 'Alto contraste';
+
+  @override
+  String get highContrastSub =>
+      'Pantallas en blanco y negro y un tablero más claro';
+
+  @override
+  String get contrastWins =>
+      'El alto contraste está activado, así que el tablero y las piezas usan el aspecto más claro. Desactívalo en Accesibilidad para usar tu elección.';
+
+  @override
+  String get reduceMotion => 'Menos movimiento';
+
+  @override
+  String get reduceMotionSub =>
+      'Las piezas y páginas cambian al instante, sin deslizarse';
+
+  @override
+  String get confirmMoveTitle => 'Confirmar cada jugada';
+
+  @override
+  String get confirmMoveSub =>
+      'Pregunta antes de jugar, para que un error no cueste nada';
+
+  @override
+  String get playThisMove => 'Jugar esta jugada';
+
+  @override
+  String get privacy => 'Privacidad y datos';
+
+  @override
+  String get privacySub => 'Chat, tus datos, borrar cuenta';
+
+  @override
+  String get privacyWho =>
+      'Todos pueden ver tu nombre de usuario, tus puntuaciones y tus partidas en línea. Solo tú ves tu correo, tu cartera y tu número de cobro.';
+
+  @override
+  String get privacySignIn =>
+      'Inicia sesión para descargar tus datos o borrar tu cuenta';
+
+  @override
+  String get yourData => 'Tus datos';
+
+  @override
+  String get chatOn => 'Chat en partidas en línea';
+
+  @override
+  String get chatOnSub => 'Desactívalo para ocultar todos los mensajes';
+
+  @override
+  String get downloadData => 'Descargar mis datos';
+
+  @override
+  String get downloadDataSub =>
+      'Un archivo con tu perfil, partidas e historial de la cartera';
+
+  @override
+  String get deleteAccount => 'Borrar mi cuenta';
+
+  @override
+  String get deleteAccountSub => 'Tienes 30 días para cambiar de idea';
+
+  @override
+  String deleteOn(String date) {
+    return 'Tu cuenta se borrará el $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'Primero, 30 días de espera';
+
+  @override
+  String get deleteStep1Sub =>
+      'Se cierra tu sesión ahora. Entra antes de 30 días para conservar la cuenta.';
+
+  @override
+  String get deleteStep2 => 'Después, se te borra';
+
+  @override
+  String get deleteStep2Sub =>
+      'Se borran tu nombre, correo, puntuaciones y número de cobro. Tu nombre desaparece de las partidas antiguas.';
+
+  @override
+  String get deleteStep3 => 'Los registros de dinero quedan';
+
+  @override
+  String get deleteStep3Sub =>
+      'Guardamos los pagos para nuestra contabilidad. Ya no muestran quién eres.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'Para confirmar, escribe tu nombre de usuario: $name';
+  }
+
+  @override
+  String get deleteConfirm => 'Borrar mi cuenta';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'Hecho. Tu cuenta se borrará el $date. Entra antes para conservarla.';
+  }
+
+  @override
+  String get keepAccount => 'Conservar mi cuenta';
+
+  @override
+  String get accountKept => 'Tu cuenta está a salvo. No se borró nada.';
+
+  @override
+  String get deleteHasMoney =>
+      'Todavía hay dinero en tu cartera. Retíralo primero.';
+
+  @override
+  String get deletePending => 'Hay un pago en curso. Inténtalo cuando termine.';
+
+  @override
+  String get deleteHosting =>
+      'Organizas un torneo que no ha terminado. Termínalo o cancélalo primero.';
+
+  @override
+  String get deleteEntered =>
+      'Estás inscrito en un torneo. Sal primero o espera a que termine.';
+
+  @override
+  String get deleteNotReady =>
+      'Borrar cuentas aún no está activado. Inténtalo pronto.';
+
+  @override
+  String signOutAsk(String name) {
+    return '¿Cerrar la sesión de $name?';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'Tus ajustes y partidas sin conexión se quedan en este dispositivo';
+
+  @override
+  String get welcomeBack => 'Hola de nuevo';
+
+  @override
+  String get continueGoogle => 'Continuar con Google';
+
+  @override
+  String get orWithEmail => 'o con correo';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get typeEmailFirst => 'Escribe primero tu correo';
+
+  @override
+  String get about => 'Acerca de';
+
+  @override
+  String versionIs(String v) {
+    return 'Versión $v';
+  }
+
+  @override
+  String get aboutBook => 'Libro de aperturas';
+
+  @override
+  String get aboutBookSub =>
+      'Los robots fuertes aprendieron sus primeras jugadas de 22 621 partidas reales del Open Checkers Archive';
+
+  @override
+  String get licences => 'Licencias';
+
+  @override
+  String get licencesSub => 'Software libre usado en esta app';
 }

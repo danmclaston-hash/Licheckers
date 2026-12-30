@@ -2073,4 +2073,224 @@ class LLg extends L {
 
   @override
   String get solvePuzzle => 'Gonjoola';
+
+  @override
+  String get appearance => 'Langi n\'endabika';
+
+  @override
+  String get groupLook => 'Endabika';
+
+  @override
+  String get groupPlay => 'Omuzannyo';
+
+  @override
+  String get groupYou => 'Ggwe';
+
+  @override
+  String get lightOrDark => 'Ekitangaala oba ekizikiza';
+
+  @override
+  String get playing => 'Okuzannya';
+
+  @override
+  String get playingSub => 'Entambula, obuyambi, sipiidi y\'empiki';
+
+  @override
+  String get rulesMenuSub => 'Engeri buli muzannyo ku 9 gye guzannyibwamu';
+
+  @override
+  String get soundsOnly => 'Amaloboozi';
+
+  @override
+  String get vibration => 'Okukankana';
+
+  @override
+  String get vibrationSub =>
+      'Okukankana okutono ng\'otambuza oba ng\'olya, ku ssimu';
+
+  @override
+  String get on => 'ku';
+
+  @override
+  String get off => 'ggyako';
+
+  @override
+  String get accessibility => 'Okuyambibwako';
+
+  @override
+  String get accessibilitySub => 'Obunene bw\'ebigambo, enjawulo, entambula';
+
+  @override
+  String get highContrast => 'Enjawulo ey\'amaanyi';
+
+  @override
+  String get highContrastSub =>
+      'Ebifaananyi ebiddugavu n\'ebyeru n\'olubaawo olulabika obulungi';
+
+  @override
+  String get contrastWins =>
+      'Enjawulo ey\'amaanyi eri ku, olubaawo n\'empiki bikozesa endabika esinga okutegeerekeka. Gigyeko mu Kuyambibwako okozese gye walonda.';
+
+  @override
+  String get reduceMotion => 'Entambula ntono';
+
+  @override
+  String get reduceMotionSub =>
+      'Empiki n\'empapula bikyuka mangu awatali kuseeseetuka';
+
+  @override
+  String get confirmMoveTitle => 'Kakasa buli ntambula';
+
+  @override
+  String get confirmMoveSub =>
+      'Ebuuza nga tennazannyibwa, ensobi ereme kukufiiriza';
+
+  @override
+  String get playThisMove => 'Zannya entambula eno';
+
+  @override
+  String get privacy => 'Ebyama n\'ebikukwatako';
+
+  @override
+  String get privacySub => 'Emboozi, ebikukwatako, okusazaamu akawunti';
+
+  @override
+  String get privacyWho =>
+      'Buli muntu alaba erinnya lyo, obubonero bwo n\'emizannyo gyo egy\'oku mutimbagano. Ggwe wekka alaba email yo, ensawo yo n\'ennamba yo ey\'okusasulirwako.';
+
+  @override
+  String get privacySignIn =>
+      'Yingira okuwanula ebikukwatako oba okusazaamu akawunti';
+
+  @override
+  String get yourData => 'Ebikukwatako';
+
+  @override
+  String get chatOn => 'Emboozi mu mizannyo gy\'oku mutimbagano';
+
+  @override
+  String get chatOnSub => 'Gigyeko okukweka obubaka bwonna';
+
+  @override
+  String get downloadData => 'Wanula ebinkwatako';
+
+  @override
+  String get downloadDataSub =>
+      'Fayiro erimu ebikukwatako, emizannyo n\'ebyafaayo by\'ensawo';
+
+  @override
+  String get deleteAccount => 'Sazaamu akawunti yange';
+
+  @override
+  String get deleteAccountSub => 'Olina ennaku 30 okukyusa endowooza';
+
+  @override
+  String deleteOn(String date) {
+    return 'Akawunti yo ejja kusazibwamu nga $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'Okusooka, ennaku 30 ez\'okulinda';
+
+  @override
+  String get deleteStep1Sub =>
+      'Oggyibwamu kati. Yingira mu nnaku 30 okusigaza akawunti.';
+
+  @override
+  String get deleteStep2 => 'Oluvannyuma, osangulwa';
+
+  @override
+  String get deleteStep2Sub =>
+      'Erinnya, email, obubonero n\'ennamba y\'okusasulirwako bisangulwa. Erinnya lyo liva ku mizannyo emikadde.';
+
+  @override
+  String get deleteStep3 => 'Ebiwandiiko bya ssente bisigala';
+
+  @override
+  String get deleteStep3Sub =>
+      'Tukuuma ebiwandiiko by\'okusasula olw\'ebitabo byaffe. Tebikyalaga gw\'oli.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'Okukakasa, wandiika erinnya lyo: $name';
+  }
+
+  @override
+  String get deleteConfirm => 'Sazaamu akawunti yange';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'Kiwedde. Akawunti yo ejja kusazibwamu nga $date. Yingira ng\'olunaku terunnatuuka okugisigaza.';
+  }
+
+  @override
+  String get keepAccount => 'Sigaza akawunti yange';
+
+  @override
+  String get accountKept => 'Akawunti yo eri bulungi. Tewali kisangudwa.';
+
+  @override
+  String get deleteHasMoney => 'Wakyaliwo ssente mu nsawo yo. Sooka ozigyeyo.';
+
+  @override
+  String get deletePending =>
+      'Okusasula kukyagenda mu maaso. Gezaako nate nga kuwedde.';
+
+  @override
+  String get deleteHosting =>
+      'Olina empaka z\'otegese ezitannaggwa. Sooka ozimalirize oba ozisazeemu.';
+
+  @override
+  String get deleteEntered =>
+      'Wayingira empaka. Sooka ozivveemu, oba linda ziggwe.';
+
+  @override
+  String get deleteNotReady =>
+      'Okusazaamu akawunti tekunnatandika. Gezaako nate mu bbanga ttono.';
+
+  @override
+  String signOutAsk(String name) {
+    return 'Okufuluma mu $name?';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'Enteekateeka n\'emizannyo egitali gya mutimbagano bisigala ku kyuma kino';
+
+  @override
+  String get welcomeBack => 'Tukusanyukidde nate';
+
+  @override
+  String get continueGoogle => 'Genda mu maaso ne Google';
+
+  @override
+  String get orWithEmail => 'oba ne email';
+
+  @override
+  String get showPassword => 'Laga ekigambo ky\'okuyingira';
+
+  @override
+  String get typeEmailFirst => 'Sooka owandiike email yo';
+
+  @override
+  String get about => 'Ebikwata ku app';
+
+  @override
+  String versionIs(String v) {
+    return 'Olufulumya $v';
+  }
+
+  @override
+  String get aboutBook => 'Ekitabo ky\'entandikwa';
+
+  @override
+  String get aboutBookSub =>
+      'Bbotti ez\'amaanyi zaayiga entambula ezisooka mu mizannyo gyennyini 22,621 egya Open Checkers Archive';
+
+  @override
+  String get licences => 'Layisinsi';
+
+  @override
+  String get licencesSub =>
+      'Pulogulaamu ez\'obwereere ezikozeseddwa mu app eno';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n.dart';
+import '../settings_pages/parts.dart';
 import '../tournament/tournament_rules.dart' show ugx;
 import 'account.dart';
 import 'config.dart';
@@ -31,23 +32,45 @@ class AccountCard extends ConsumerWidget {
     final l = context.l;
     if (!OnlineConfig.accounts) {
       return Card(
-        child: ListTile(
-          leading: const Icon(Icons.cloud_off_outlined),
-          title: Text(l.account),
-          subtitle: Text(l.accountsOff),
-        ),
+        clipBehavior: Clip.antiAlias,
+        child: SettingsRow(
+            icon: Icons.cloud_off_outlined, title: l.account, sub: l.accountsOff),
       );
     }
     final a = ref.watch(accountProvider);
+    void open() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => a == null ? const SignInScreen() : const ProfileScreen()));
     return Card(
-      child: ListTile(
-        leading: CircleAvatar(child: Text(a == null ? '?' : a.username[0].toUpperCase())),
-        title: Text(a?.username ?? l.signIn),
-        subtitle: Text(a == null ? l.signInWhy : a.email),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => a == null ? const SignInScreen() : const ProfileScreen())),
-      ),
+      clipBehavior: Clip.antiAlias,
+      child: a == null
+          ? SettingsRow(icon: Icons.person_outline, title: l.signIn, sub: l.signInWhy, onTap: open)
+          : ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              leading: _Initial(a.username),
+              title: Text(a.username, style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(a.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: open,
+            ),
+    );
+  }
+}
+
+/// The player's first letter in a circle.
+class _Initial extends StatelessWidget {
+  final String name;
+  final double radius;
+  const _Initial(this.name, {this.radius = 21});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: s.primary,
+      foregroundColor: s.onPrimary,
+      child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: radius * .9)),
     );
   }
 }
@@ -64,7 +87,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   final _username = TextEditingController();
   bool _newAccount = false;
-  bool _busy = false;
+  bool _busy = false, _show = false;
   String? _error, _info;
 
   @override
@@ -116,82 +139,141 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final l = context.l;
     final t = Theme.of(context);
+    // Google sign-in finishes outside this page: close it when it is done.
+    ref.listen(accountProvider, (before, now) {
+      if (before == null && now != null && !_busy) Navigator.maybePop(context);
+    });
+    final google = ref.watch(googleReadyProvider).value ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(_newAccount ? l.createAccount : l.signIn)),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: AutofillGroup(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(l.signInWhy, style: t.textTheme.bodyMedium),
-              const SizedBox(height: 16),
-              if (_newAccount) ...[
+      appBar: AppBar(),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: AutofillGroup(
+              child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+                const Center(
+                  child: Image(
+                      image: AssetImage('assets/logo/logo.webp'), width: 132, height: 132),
+                ),
+                Text(_newAccount ? l.createAccount : l.welcomeBack,
+                    textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
+                const SizedBox(height: 6),
+                Text(l.signInWhy,
+                    textAlign: TextAlign.center,
+                    style: t.textTheme.bodyMedium
+                        ?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 20),
+                if (google) ...[
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _google,
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: Text(l.continueGoogle),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(l.orWithEmail, style: t.textTheme.bodySmall),
+                    ),
+                    const Expanded(child: Divider()),
+                  ]),
+                  const SizedBox(height: 16),
+                ],
+                if (_newAccount) ...[
+                  TextField(
+                    controller: _username,
+                    autofillHints: const [AutofillHints.newUsername],
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                        labelText: l.username,
+                        helperText: l.usernameRule,
+                        helperMaxLines: 2,
+                        prefixIcon: const Icon(Icons.person_outline)),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 TextField(
-                  controller: _username,
-                  autofillHints: const [AutofillHints.newUsername],
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                      labelText: l.username, helperText: l.usernameRule,
-                      border: const OutlineInputBorder()),
+                      labelText: l.email, prefixIcon: const Icon(Icons.mail_outline)),
                 ),
                 const SizedBox(height: 12),
-              ],
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(labelText: l.email, border: const OutlineInputBorder()),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _password,
-                obscureText: true,
-                autofillHints: [_newAccount ? AutofillHints.newPassword : AutofillHints.password],
-                decoration: InputDecoration(labelText: l.password, border: const OutlineInputBorder()),
-                onSubmitted: (_) => _go(),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(_error!, style: TextStyle(color: t.colorScheme.error)),
+                TextField(
+                  controller: _password,
+                  obscureText: !_show,
+                  autofillHints: [
+                    _newAccount ? AutofillHints.newPassword : AutofillHints.password
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l.password,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      tooltip: l.showPassword,
+                      icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      onPressed: () => setState(() => _show = !_show),
+                    ),
+                  ),
+                  onSubmitted: (_) => _go(),
                 ),
-              if (_info != null)
-                Padding(padding: const EdgeInsets.only(top: 8), child: Text(_info!)),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy ? null : _go,
-                child: Text(_newAccount ? l.createAccount : l.signIn),
-              ),
-              if (OnlineConfig.googleSignIn) ...[
+                if (!_newAccount)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(onPressed: _busy ? null : _forgot, child: Text(l.forgotPassword)),
+                  )
+                else
+                  const SizedBox(height: 16),
+                if (_error != null)
+                  SettingsNote(icon: Icons.error_outline, text: _error!, danger: true),
+                if (_info != null) SettingsNote(icon: Icons.mark_email_read_outlined, text: _info!),
+                (google ? OutlinedButton.new : FilledButton.new)(
+                  onPressed: _busy ? null : _go,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(_newAccount ? l.createAccount : l.signIn),
+                ),
                 const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => ref.read(accountProvider.notifier).signInWithGoogle(),
-                  icon: const Icon(Icons.g_mobiledata),
-                  label: Text(l.signInGoogle),
-                ),
-              ],
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => setState(() => _newAccount = !_newAccount),
-                child: Text(_newAccount ? l.haveAccount : l.noAccount),
-              ),
-              if (!_newAccount)
                 TextButton(
-                  onPressed: () async {
-                    if (!_email.text.contains('@')) {
-                      setState(() => _error = l.email);
-                      return;
-                    }
-                    await ref.read(accountProvider.notifier).resetPassword(_email.text);
-                    if (mounted) setState(() => _info = l.resetSent);
-                  },
-                  child: Text(l.forgotPassword),
+                  onPressed: () => setState(() {
+                    _newAccount = !_newAccount;
+                    _error = _info = null;
+                  }),
+                  child: Text(_newAccount ? l.haveAccount : l.noAccount),
                 ),
-            ]),
+              ]),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _google() async {
+    try {
+      await ref.read(accountProvider.notifier).signInWithGoogle();
+    } catch (_) {
+      if (mounted) setState(() => _error = context.l.errGeneric);
+    }
+  }
+
+  Future<void> _forgot() async {
+    final l = context.l;
+    if (!_email.text.contains('@')) {
+      setState(() => _error = l.typeEmailFirst);
+      return;
+    }
+    try {
+      await ref.read(accountProvider.notifier).resetPassword(_email.text);
+      if (mounted) setState(() => _info = l.resetSent);
+    } catch (_) {
+      if (mounted) setState(() => _error = l.errGeneric);
+    }
   }
 }
 
@@ -208,30 +290,40 @@ class ProfileScreen extends ConsumerWidget {
     final ratings = ref.watch(myRatingsProvider);
     final bal = ref.watch(balanceProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(a.username)),
+      appBar: AppBar(title: Text(l.account)),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: Text(l.wallet),
-                subtitle: Text(bal.maybeWhen(data: ugx, orElse: () => '…')),
-                trailing: const Icon(Icons.chevron_right),
+            if (a.deleteAfter != null) const KeepAccountNote(),
+            Center(child: _Initial(a.username, radius: 38)),
+            const SizedBox(height: 10),
+            Text(a.username, textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
+            Text(a.email,
+                textAlign: TextAlign.center,
+                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 20),
+            SettingsGroup(children: [
+              SettingsRow(
+                icon: Icons.account_balance_wallet_outlined,
+                title: l.wallet,
+                sub: bal.maybeWhen(data: ugx, orElse: () => '…'),
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => const WalletScreen())),
               ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(l.changeUsername),
+              SettingsRow(
+                icon: Icons.edit_outlined,
+                title: l.changeUsername,
                 onTap: () => _rename(context, ref, a.username),
               ),
-            ),
-            const SizedBox(height: 12),
+              SettingsRow(
+                icon: Icons.logout,
+                title: l.signOut,
+                sub: l.signOutKeeps,
+                onTap: () => _signOut(context, ref, a.username),
+              ),
+            ]),
             Text(l.ratings, style: t.textTheme.titleMedium),
             const SizedBox(height: 6),
             ratings.when(
@@ -249,19 +341,44 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                     ]),
             ),
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: () async {
-                await ref.read(accountProvider.notifier).signOut();
-                if (context.mounted) Navigator.pop(context);
-              },
-              icon: const Icon(Icons.logout),
-              label: Text(l.signOut),
-            ),
           ]),
         ),
       ),
     );
+  }
+
+  /// Ask first, in the app's own style, then go back to the main page.
+  Future<void> _signOut(BuildContext context, WidgetRef ref, String name) async {
+    final l = context.l;
+    final yes = await showModalBottomSheet<bool>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 480),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.signOutAsk(name),
+                    textAlign: TextAlign.center, style: Theme.of(c).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(l.signOutKeeps, textAlign: TextAlign.center),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(c, true),
+                  icon: const Icon(Icons.logout),
+                  label: Text(l.signOut),
+                ),
+                const SizedBox(height: 8),
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+              ]),
+        ),
+      ),
+    );
+    if (yes != true) return;
+    await ref.read(accountProvider.notifier).signOut();
+    if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   static String _perfName(L l, String perf) {
@@ -307,3 +424,141 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 }
+
+/// "Your account will be deleted on ...": with a button to keep it.
+class KeepAccountNote extends ConsumerWidget {
+  const KeepAccountNote({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final at = ref.watch(accountProvider)?.deleteAfter;
+    if (at == null) return const SizedBox.shrink();
+    final l = context.l;
+    return SettingsNote(
+      icon: Icons.schedule,
+      danger: true,
+      text: l.deleteOn(MaterialLocalizations.of(context).formatMediumDate(at)),
+      action: FilledButton(
+        onPressed: () async {
+          final say = ScaffoldMessenger.of(context);
+          try {
+            await ref.read(accountProvider.notifier).keepAccount();
+            say.showSnackBar(SnackBar(content: Text(l.accountKept)));
+          } catch (_) {
+            say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+          }
+        },
+        child: Text(l.keepAccount),
+      ),
+    );
+  }
+}
+
+/// Delete my account: what goes, what stays, and typing your own name so it
+/// never happens by accident.
+class DeleteAccountScreen extends ConsumerStatefulWidget {
+  const DeleteAccountScreen({super.key});
+
+  @override
+  ConsumerState<DeleteAccountScreen> createState() => _DeleteAccountScreenState();
+}
+
+class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
+  final _name = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    final l = context.l;
+    final say = ScaffoldMessenger.of(context);
+    final nav = Navigator.of(context);
+    final dates = MaterialLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final at = await ref.read(accountProvider.notifier).requestDeletion();
+      nav.popUntil((r) => r.isFirst);
+      say.showSnackBar(SnackBar(
+          duration: const Duration(seconds: 8),
+          content: Text(l.deleteScheduled(dates.formatMediumDate(at)))));
+    } on PostgrestException catch (e) {
+      _error = deletionProblem(l, e);
+    } catch (_) {
+      _error = l.errGeneric;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final a = ref.watch(accountProvider);
+    if (a == null) return const Scaffold();
+    final s = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.deleteAccount)),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+              if (a.deleteAfter != null)
+                const KeepAccountNote()
+              else ...[
+                SettingsGroup(children: [
+                  SettingsRow(
+                      icon: Icons.schedule, title: l.deleteStep1, sub: l.deleteStep1Sub),
+                  SettingsRow(
+                      icon: Icons.person_off_outlined, title: l.deleteStep2, sub: l.deleteStep2Sub),
+                  SettingsRow(
+                      icon: Icons.receipt_long_outlined,
+                      title: l.deleteStep3,
+                      sub: l.deleteStep3Sub),
+                ]),
+                Text(l.deleteTypeName(a.username)),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _name,
+                  autocorrect: false,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(labelText: l.username),
+                ),
+                const SizedBox(height: 16),
+                if (_error != null)
+                  SettingsNote(icon: Icons.error_outline, text: _error!, danger: true),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: s.error, foregroundColor: s.onError),
+                  onPressed: _busy || _name.text.trim().toLowerCase() != a.username.toLowerCase()
+                      ? null
+                      : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l.deleteConfirm),
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the database said no, in the player's language.
+String deletionProblem(L l, PostgrestException e) => switch (e.message) {
+      final m when m.contains('withdraw your money') => l.deleteHasMoney,
+      final m when m.contains('payment is still') => l.deletePending,
+      final m when m.contains('cancel your tournaments') => l.deleteHosting,
+      final m when m.contains('leave your tournaments') => l.deleteEntered,
+      _ => e.code == 'PGRST202' ? l.deleteNotReady : l.errGeneric,
+    };

@@ -2064,4 +2064,222 @@ class LSw extends L {
 
   @override
   String get solvePuzzle => 'Tatua';
+
+  @override
+  String get appearance => 'Mwonekano';
+
+  @override
+  String get groupLook => 'Sura';
+
+  @override
+  String get groupPlay => 'Mchezo';
+
+  @override
+  String get groupYou => 'Wewe';
+
+  @override
+  String get lightOrDark => 'Mwanga au giza';
+
+  @override
+  String get playing => 'Kucheza';
+
+  @override
+  String get playingSub => 'Hatua, vidokezo, kasi ya kete';
+
+  @override
+  String get rulesMenuSub => 'Jinsi kila mchezo kati ya 9 unavyochezwa';
+
+  @override
+  String get soundsOnly => 'Sauti';
+
+  @override
+  String get vibration => 'Mtetemo';
+
+  @override
+  String get vibrationSub => 'Mtetemo mfupi kwa hatua na kula, kwenye simu';
+
+  @override
+  String get on => 'washa';
+
+  @override
+  String get off => 'zima';
+
+  @override
+  String get accessibility => 'Ufikivu';
+
+  @override
+  String get accessibilitySub => 'Ukubwa wa maandishi, utofauti, mwendo';
+
+  @override
+  String get highContrast => 'Utofauti mkubwa';
+
+  @override
+  String get highContrastSub =>
+      'Skrini nyeusi na nyeupe na ubao ulio wazi zaidi';
+
+  @override
+  String get contrastWins =>
+      'Utofauti mkubwa umewashwa, hivyo ubao na kete vinatumia sura iliyo wazi zaidi. Uzime kwenye Ufikivu ili kutumia chaguo lako.';
+
+  @override
+  String get reduceMotion => 'Mwendo mdogo';
+
+  @override
+  String get reduceMotionSub =>
+      'Kete na kurasa hubadilika mara moja, bila kuteleza';
+
+  @override
+  String get confirmMoveTitle => 'Thibitisha kila hatua';
+
+  @override
+  String get confirmMoveSub =>
+      'Huuliza kabla ya kucheza hatua, ili kosa lisikugharimu';
+
+  @override
+  String get playThisMove => 'Cheza hatua hii';
+
+  @override
+  String get privacy => 'Faragha na data';
+
+  @override
+  String get privacySub => 'Gumzo, data yako, futa akaunti';
+
+  @override
+  String get privacyWho =>
+      'Kila mtu anaona jina lako la mtumiaji, viwango vyako na michezo yako ya mtandaoni. Ni wewe tu unayeona barua pepe, pochi na nambari yako ya malipo.';
+
+  @override
+  String get privacySignIn => 'Ingia ili kupakua data yako au kufuta akaunti';
+
+  @override
+  String get yourData => 'Data yako';
+
+  @override
+  String get chatOn => 'Gumzo katika michezo ya mtandaoni';
+
+  @override
+  String get chatOnSub => 'Zima ili kuficha ujumbe wote';
+
+  @override
+  String get downloadData => 'Pakua data yangu';
+
+  @override
+  String get downloadDataSub =>
+      'Faili yenye wasifu, michezo na historia ya pochi';
+
+  @override
+  String get deleteAccount => 'Futa akaunti yangu';
+
+  @override
+  String get deleteAccountSub => 'Una siku 30 za kubadili nia';
+
+  @override
+  String deleteOn(String date) {
+    return 'Akaunti yako itafutwa tarehe $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'Kwanza, siku 30 za kusubiri';
+
+  @override
+  String get deleteStep1Sub =>
+      'Unatolewa sasa. Ingia ndani ya siku 30 ili kubaki na akaunti.';
+
+  @override
+  String get deleteStep2 => 'Kisha, unafutwa';
+
+  @override
+  String get deleteStep2Sub =>
+      'Jina, barua pepe, viwango na nambari ya malipo vinafutwa. Jina lako linaondoka kwenye michezo ya zamani.';
+
+  @override
+  String get deleteStep3 => 'Kumbukumbu za pesa zinabaki';
+
+  @override
+  String get deleteStep3Sub =>
+      'Tunatunza kumbukumbu za malipo kwa hesabu zetu. Hazionyeshi tena wewe ni nani.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'Ili kuthibitisha, andika jina lako la mtumiaji: $name';
+  }
+
+  @override
+  String get deleteConfirm => 'Futa akaunti yangu';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'Tayari. Akaunti yako itafutwa tarehe $date. Ingia kabla ya hapo ili kubaki nayo.';
+  }
+
+  @override
+  String get keepAccount => 'Baki na akaunti yangu';
+
+  @override
+  String get accountKept => 'Akaunti yako iko salama. Hakuna kilichofutwa.';
+
+  @override
+  String get deleteHasMoney =>
+      'Bado kuna pesa kwenye pochi yako. Zitoe kwanza.';
+
+  @override
+  String get deletePending =>
+      'Malipo bado yanaendelea. Jaribu tena yakimalizika.';
+
+  @override
+  String get deleteHosting =>
+      'Unaandaa mashindano ambayo hayajaisha. Yamalize au yaghairi kwanza.';
+
+  @override
+  String get deleteEntered =>
+      'Umejiunga na mashindano. Yaondoke kwanza, au subiri yaishe.';
+
+  @override
+  String get deleteNotReady =>
+      'Kufuta akaunti bado hakujawashwa. Tafadhali jaribu tena hivi karibuni.';
+
+  @override
+  String signOutAsk(String name) {
+    return 'Kutoka kwenye $name?';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'Mipangilio na michezo ya nje ya mtandao inabaki kwenye kifaa hiki';
+
+  @override
+  String get welcomeBack => 'Karibu tena';
+
+  @override
+  String get continueGoogle => 'Endelea na Google';
+
+  @override
+  String get orWithEmail => 'au kwa barua pepe';
+
+  @override
+  String get showPassword => 'Onyesha nenosiri';
+
+  @override
+  String get typeEmailFirst => 'Andika barua pepe yako kwanza';
+
+  @override
+  String get about => 'Kuhusu';
+
+  @override
+  String versionIs(String v) {
+    return 'Toleo $v';
+  }
+
+  @override
+  String get aboutBook => 'Kitabu cha ufunguzi';
+
+  @override
+  String get aboutBookSub =>
+      'Roboti hodari walijifunza hatua za kwanza kutoka michezo halisi 22,621 ya Open Checkers Archive';
+
+  @override
+  String get licences => 'Leseni';
+
+  @override
+  String get licencesSub => 'Programu huria zilizotumika katika programu hii';
 }

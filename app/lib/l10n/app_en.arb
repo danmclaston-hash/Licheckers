@@ -1232,5 +1232,104 @@
   "namesOff": "Off",
   "namesEdges": "Edges",
   "namesAll": "All",
-  "solvePuzzle": "Solve it"
+  "solvePuzzle": "Solve it",
+  "appearance": "Appearance",
+  "groupLook": "Look",
+  "groupPlay": "Play",
+  "groupYou": "You",
+  "lightOrDark": "Light or dark",
+  "playing": "Playing",
+  "playingSub": "Moves, hints, piece speed",
+  "rulesMenuSub": "How each of the 9 games works",
+  "soundsOnly": "Sounds",
+  "vibration": "Vibration",
+  "vibrationSub": "A short buzz with moves and captures, on phones",
+  "on": "on",
+  "off": "off",
+  "accessibility": "Accessibility",
+  "accessibilitySub": "Text size, contrast, motion",
+  "highContrast": "High contrast",
+  "highContrastSub": "Black and white screens and a clearer board",
+  "contrastWins": "High contrast is on, so the board and pieces use the clearest look. Turn it off in Accessibility to use your own choice.",
+  "reduceMotion": "Less motion",
+  "reduceMotionSub": "Pieces and pages change at once, without sliding",
+  "confirmMoveTitle": "Confirm each move",
+  "confirmMoveSub": "Asks before a move is played, so a slip costs nothing",
+  "playThisMove": "Play this move",
+  "privacy": "Privacy and data",
+  "privacySub": "Chat, your data, delete account",
+  "privacyWho": "Everyone can see your username, your ratings and your online games. Only you can see your email, your wallet and your payout number.",
+  "privacySignIn": "Sign in to download your data or delete your account",
+  "yourData": "Your data",
+  "chatOn": "Chat in online games",
+  "chatOnSub": "Turn off to hide all messages",
+  "downloadData": "Download my data",
+  "downloadDataSub": "A file with your profile, games and wallet history",
+  "deleteAccount": "Delete my account",
+  "deleteAccountSub": "You have 30 days to change your mind",
+  "deleteOn": "Your account will be deleted on {date}.",
+  "@deleteOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteStep1": "First, 30 days of waiting",
+  "deleteStep1Sub": "You are signed out now. Sign in within 30 days to keep the account.",
+  "deleteStep2": "Then, you are erased",
+  "deleteStep2Sub": "Your name, email, ratings and payout number are deleted. Your name disappears from old games.",
+  "deleteStep3": "Money records stay",
+  "deleteStep3Sub": "We keep payment records for our accounts. They no longer show who you are.",
+  "deleteTypeName": "To confirm, type your username: {name}",
+  "@deleteTypeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteConfirm": "Delete my account",
+  "deleteScheduled": "Done. Your account will be deleted on {date}. Sign in before then to keep it.",
+  "@deleteScheduled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAccount": "Keep my account",
+  "accountKept": "Your account is safe. Nothing was deleted.",
+  "deleteHasMoney": "There is still money in your wallet. Withdraw it first.",
+  "deletePending": "A payment is still in progress. Try again when it is finished.",
+  "deleteHosting": "You host a tournament that is not finished. Finish or cancel it first.",
+  "deleteEntered": "You have entered a tournament. Leave it first, or wait until it ends.",
+  "deleteNotReady": "Deleting accounts is not switched on yet. Please try again soon.",
+  "signOutAsk": "Sign out of {name}?",
+  "@signOutAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutKeeps": "Your settings and offline games stay on this device",
+  "welcomeBack": "Welcome back",
+  "continueGoogle": "Continue with Google",
+  "orWithEmail": "or with email",
+  "showPassword": "Show password",
+  "typeEmailFirst": "Type your email first",
+  "about": "About",
+  "versionIs": "Version {v}",
+  "@versionIs": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBook": "Opening book",
+  "aboutBookSub": "The strong bots learned their first moves from 22,621 real games in the Open Checkers Archive",
+  "licences": "Licences",
+  "licencesSub": "Free software used in this app"
 }

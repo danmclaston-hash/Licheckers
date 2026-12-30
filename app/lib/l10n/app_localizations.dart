@@ -3661,6 +3661,390 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Solve it'**
   String get solvePuzzle;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @groupLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get groupLook;
+
+  /// No description provided for @groupPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get groupPlay;
+
+  /// No description provided for @groupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get groupYou;
+
+  /// No description provided for @lightOrDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get lightOrDark;
+
+  /// No description provided for @playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get playing;
+
+  /// No description provided for @playingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves, hints, piece speed'**
+  String get playingSub;
+
+  /// No description provided for @rulesMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'How each of the 9 games works'**
+  String get rulesMenuSub;
+
+  /// No description provided for @soundsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundsOnly;
+
+  /// No description provided for @vibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get vibration;
+
+  /// No description provided for @vibrationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short buzz with moves and captures, on phones'**
+  String get vibrationSub;
+
+  /// No description provided for @on.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get off;
+
+  /// No description provided for @accessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get accessibility;
+
+  /// No description provided for @accessibilitySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size, contrast, motion'**
+  String get accessibilitySub;
+
+  /// No description provided for @highContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get highContrast;
+
+  /// No description provided for @highContrastSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white screens and a clearer board'**
+  String get highContrastSub;
+
+  /// No description provided for @contrastWins.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast is on, so the board and pieces use the clearest look. Turn it off in Accessibility to use your own choice.'**
+  String get contrastWins;
+
+  /// No description provided for @reduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Less motion'**
+  String get reduceMotion;
+
+  /// No description provided for @reduceMotionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces and pages change at once, without sliding'**
+  String get reduceMotionSub;
+
+  /// No description provided for @confirmMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm each move'**
+  String get confirmMoveTitle;
+
+  /// No description provided for @confirmMoveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks before a move is played, so a slip costs nothing'**
+  String get confirmMoveSub;
+
+  /// No description provided for @playThisMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this move'**
+  String get playThisMove;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get privacy;
+
+  /// No description provided for @privacySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat, your data, delete account'**
+  String get privacySub;
+
+  /// No description provided for @privacyWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see your username, your ratings and your online games. Only you can see your email, your wallet and your payout number.'**
+  String get privacyWho;
+
+  /// No description provided for @privacySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to download your data or delete your account'**
+  String get privacySignIn;
+
+  /// No description provided for @yourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get yourData;
+
+  /// No description provided for @chatOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat in online games'**
+  String get chatOn;
+
+  /// No description provided for @chatOnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to hide all messages'**
+  String get chatOnSub;
+
+  /// No description provided for @downloadData.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get downloadData;
+
+  /// No description provided for @downloadDataSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with your profile, games and wallet history'**
+  String get downloadDataSub;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 30 days to change your mind'**
+  String get deleteAccountSub;
+
+  /// No description provided for @deleteOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be deleted on {date}.'**
+  String deleteOn(String date);
+
+  /// No description provided for @deleteStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'First, 30 days of waiting'**
+  String get deleteStep1;
+
+  /// No description provided for @deleteStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out now. Sign in within 30 days to keep the account.'**
+  String get deleteStep1Sub;
+
+  /// No description provided for @deleteStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Then, you are erased'**
+  String get deleteStep2;
+
+  /// No description provided for @deleteStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, email, ratings and payout number are deleted. Your name disappears from old games.'**
+  String get deleteStep2Sub;
+
+  /// No description provided for @deleteStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Money records stay'**
+  String get deleteStep3;
+
+  /// No description provided for @deleteStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep payment records for our accounts. They no longer show who you are.'**
+  String get deleteStep3Sub;
+
+  /// No description provided for @deleteTypeName.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type your username: {name}'**
+  String deleteTypeName(String name);
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteConfirm;
+
+  /// No description provided for @deleteScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Your account will be deleted on {date}. Sign in before then to keep it.'**
+  String deleteScheduled(String date);
+
+  /// No description provided for @keepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get keepAccount;
+
+  /// No description provided for @accountKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is safe. Nothing was deleted.'**
+  String get accountKept;
+
+  /// No description provided for @deleteHasMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'There is still money in your wallet. Withdraw it first.'**
+  String get deleteHasMoney;
+
+  /// No description provided for @deletePending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment is still in progress. Try again when it is finished.'**
+  String get deletePending;
+
+  /// No description provided for @deleteHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'You host a tournament that is not finished. Finish or cancel it first.'**
+  String get deleteHosting;
+
+  /// No description provided for @deleteEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'You have entered a tournament. Leave it first, or wait until it ends.'**
+  String get deleteEntered;
+
+  /// No description provided for @deleteNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting accounts is not switched on yet. Please try again soon.'**
+  String get deleteNotReady;
+
+  /// No description provided for @signOutAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of {name}?'**
+  String signOutAsk(String name);
+
+  /// No description provided for @signOutKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings and offline games stay on this device'**
+  String get signOutKeeps;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @continueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueGoogle;
+
+  /// No description provided for @orWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'or with email'**
+  String get orWithEmail;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @typeEmailFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email first'**
+  String get typeEmailFirst;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @versionIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v}'**
+  String versionIs(String v);
+
+  /// No description provided for @aboutBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening book'**
+  String get aboutBook;
+
+  /// No description provided for @aboutBookSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The strong bots learned their first moves from 22,621 real games in the Open Checkers Archive'**
+  String get aboutBookSub;
+
+  /// No description provided for @licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get licences;
+
+  /// No description provided for @licencesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Free software used in this app'**
+  String get licencesSub;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

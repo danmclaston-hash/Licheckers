@@ -2074,4 +2074,223 @@ class LFr extends L {
 
   @override
   String get solvePuzzle => 'Résoudre';
+
+  @override
+  String get appearance => 'Apparence';
+
+  @override
+  String get groupLook => 'Style';
+
+  @override
+  String get groupPlay => 'Jeu';
+
+  @override
+  String get groupYou => 'Vous';
+
+  @override
+  String get lightOrDark => 'Clair ou sombre';
+
+  @override
+  String get playing => 'Partie';
+
+  @override
+  String get playingSub => 'Coups, aides, vitesse des pions';
+
+  @override
+  String get rulesMenuSub => 'Les règles des 9 jeux';
+
+  @override
+  String get soundsOnly => 'Sons';
+
+  @override
+  String get vibration => 'Vibration';
+
+  @override
+  String get vibrationSub =>
+      'Une courte vibration aux coups et prises, sur téléphone';
+
+  @override
+  String get on => 'oui';
+
+  @override
+  String get off => 'non';
+
+  @override
+  String get accessibility => 'Accessibilité';
+
+  @override
+  String get accessibilitySub => 'Taille du texte, contraste, animations';
+
+  @override
+  String get highContrast => 'Contraste élevé';
+
+  @override
+  String get highContrastSub => 'Écrans noir et blanc et damier plus net';
+
+  @override
+  String get contrastWins =>
+      'Le contraste élevé est activé : le damier et les pions sont les plus nets. Désactivez-le dans Accessibilité pour retrouver votre choix.';
+
+  @override
+  String get reduceMotion => 'Moins d\'animations';
+
+  @override
+  String get reduceMotionSub =>
+      'Les pions et les pages changent tout de suite, sans glisser';
+
+  @override
+  String get confirmMoveTitle => 'Confirmer chaque coup';
+
+  @override
+  String get confirmMoveSub =>
+      'Demande avant de jouer, pour éviter les erreurs';
+
+  @override
+  String get playThisMove => 'Jouer ce coup';
+
+  @override
+  String get privacy => 'Confidentialité et données';
+
+  @override
+  String get privacySub => 'Chat, vos données, supprimer le compte';
+
+  @override
+  String get privacyWho =>
+      'Tout le monde voit votre pseudo, vos classements et vos parties en ligne. Vous seul voyez votre e-mail, votre portefeuille et votre numéro de paiement.';
+
+  @override
+  String get privacySignIn =>
+      'Connectez-vous pour télécharger vos données ou supprimer votre compte';
+
+  @override
+  String get yourData => 'Vos données';
+
+  @override
+  String get chatOn => 'Chat des parties en ligne';
+
+  @override
+  String get chatOnSub => 'Désactivez pour cacher tous les messages';
+
+  @override
+  String get downloadData => 'Télécharger mes données';
+
+  @override
+  String get downloadDataSub =>
+      'Un fichier avec votre profil, vos parties et votre portefeuille';
+
+  @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountSub => 'Vous avez 30 jours pour changer d\'avis';
+
+  @override
+  String deleteOn(String date) {
+    return 'Votre compte sera supprimé le $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'D\'abord, 30 jours d\'attente';
+
+  @override
+  String get deleteStep1Sub =>
+      'Vous êtes déconnecté maintenant. Reconnectez-vous sous 30 jours pour garder le compte.';
+
+  @override
+  String get deleteStep2 => 'Ensuite, vous êtes effacé';
+
+  @override
+  String get deleteStep2Sub =>
+      'Votre nom, e-mail, classements et numéro de paiement sont supprimés. Votre nom disparaît des anciennes parties.';
+
+  @override
+  String get deleteStep3 => 'Les traces d\'argent restent';
+
+  @override
+  String get deleteStep3Sub =>
+      'Nous gardons les paiements pour notre comptabilité. Ils ne montrent plus qui vous êtes.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'Pour confirmer, tapez votre pseudo : $name';
+  }
+
+  @override
+  String get deleteConfirm => 'Supprimer mon compte';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'C\'est fait. Votre compte sera supprimé le $date. Connectez-vous avant pour le garder.';
+  }
+
+  @override
+  String get keepAccount => 'Garder mon compte';
+
+  @override
+  String get accountKept => 'Votre compte est sauvé. Rien n\'a été supprimé.';
+
+  @override
+  String get deleteHasMoney =>
+      'Il reste de l\'argent dans votre portefeuille. Retirez-le d\'abord.';
+
+  @override
+  String get deletePending =>
+      'Un paiement est en cours. Réessayez quand il sera terminé.';
+
+  @override
+  String get deleteHosting =>
+      'Vous organisez un tournoi non terminé. Terminez-le ou annulez-le d\'abord.';
+
+  @override
+  String get deleteEntered =>
+      'Vous êtes inscrit à un tournoi. Quittez-le d\'abord ou attendez la fin.';
+
+  @override
+  String get deleteNotReady =>
+      'La suppression de compte n\'est pas encore activée. Réessayez bientôt.';
+
+  @override
+  String signOutAsk(String name) {
+    return 'Déconnecter $name ?';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'Vos réglages et parties hors ligne restent sur cet appareil';
+
+  @override
+  String get welcomeBack => 'Bon retour';
+
+  @override
+  String get continueGoogle => 'Continuer avec Google';
+
+  @override
+  String get orWithEmail => 'ou par e-mail';
+
+  @override
+  String get showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get typeEmailFirst => 'Tapez d\'abord votre e-mail';
+
+  @override
+  String get about => 'À propos';
+
+  @override
+  String versionIs(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get aboutBook => 'Livre d\'ouvertures';
+
+  @override
+  String get aboutBookSub =>
+      'Les robots forts ont appris leurs premiers coups dans 22 621 vraies parties de l\'Open Checkers Archive';
+
+  @override
+  String get licences => 'Licences';
+
+  @override
+  String get licencesSub => 'Logiciels libres utilisés dans l\'application';
 }

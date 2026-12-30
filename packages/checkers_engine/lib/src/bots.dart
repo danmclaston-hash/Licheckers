@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:checkers_core/checkers_core.dart';
 
+import 'book.dart';
 import 'search.dart';
 
 /// One AI opponent. Strength comes from three dials:
@@ -20,6 +21,9 @@ class BotProfile {
   const BotProfile(this.level, this.name, this.description, this.depth,
       this.timeMs, this.mistakeRate, this.mistakeSize);
 }
+
+/// Bots from this level up know the opening book.
+const bookLevel = 9;
 
 const List<BotProfile> bots = [
   BotProfile(1, 'Toddler Tom', 'Moves mostly at random and loves giving pieces away.', 1, 500, 0.60, 100000),
@@ -51,8 +55,13 @@ Move pickBotMove(
   Iterable<int> history = const [],
   int? seed,
   Searcher? searcher,
+  bool useBook = true,
 }) {
   final rng = Random(seed);
+  if (useBook && bot.level >= bookLevel && rng.nextDouble() >= bot.mistakeRate) {
+    final known = bookMove(position, rng);
+    if (known != null) return known;
+  }
   final wantsMistakes = bot.mistakeRate > 0;
   final res = (searcher ?? Searcher()).search(
     position,

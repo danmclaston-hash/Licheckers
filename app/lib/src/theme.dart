@@ -29,6 +29,24 @@ class StyleColors {
     required this.onPrimary,
     this.gold = const Color(0xFFD9A441),
   });
+
+  /// For the high contrast setting: pure black or white behind the text,
+  /// and lines and small texts as strong as the main text.
+  StyleColors stronger(bool dark) {
+    final ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+    final paper = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+    return StyleColors(
+      bg: paper,
+      card: paper,
+      high: dark ? const Color(0xFF1C1C1C) : const Color(0xFFEDEDED),
+      line: ink,
+      text: ink,
+      muted: ink,
+      primary: primary,
+      onPrimary: onPrimary,
+      gold: gold,
+    );
+  }
 }
 
 const appStyles = [
@@ -144,10 +162,12 @@ AppStyle appStyleById(String id) =>
 /// Corner radius of cards and tiles everywhere.
 const kRadius = 16.0;
 
-ThemeData appTheme(Brightness b, [String styleId = 'green']) {
+ThemeData appTheme(Brightness b, [String styleId = 'green', bool highContrast = false]) {
   final dark = b == Brightness.dark;
   final style = appStyleById(styleId);
-  final c = dark ? style.dark : style.light;
+  final c = highContrast
+      ? (dark ? style.dark : style.light).stronger(dark)
+      : (dark ? style.dark : style.light);
   final scheme = ColorScheme.fromSeed(seedColor: c.primary, brightness: b).copyWith(
     primary: c.primary,
     onPrimary: c.onPrimary,

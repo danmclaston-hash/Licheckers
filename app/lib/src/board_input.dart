@@ -19,6 +19,10 @@ mixin BoardInput on ChangeNotifier {
   /// Settings, copied in by the screen.
   bool premoveEnabled = true;
   bool autoCapture = false;
+  bool confirmMoves = false;
+
+  /// With "confirm each move": the chosen move, waiting for a yes.
+  Move? waiting;
 
   // ---- what the game behind the board must say ----
 
@@ -69,13 +73,36 @@ mixin BoardInput on ChangeNotifier {
     return {for (final m in l) m.from};
   }
 
-  /// The two squares of a waiting premove (to tint them).
+  /// The two squares of a premove, or of a move waiting for a yes (tinted).
   Set<int> get premoveSquares {
-    final p = premove;
+    final p = premove ?? waiting;
     return p == null ? const {} : {p.from, p.to};
   }
 
+  /// Yes, play the waiting move.
+  void confirmMove() {
+    final m = waiting;
+    waiting = null;
+    if (m != null && canMove) {
+      commit(m);
+    } else {
+      notifyListeners();
+    }
+  }
+
+  /// No, choose again.
+  void cancelMove() {
+    waiting = null;
+    notifyListeners();
+  }
+
   void tap(int square) {
+    final w = waiting;
+    if (w != null && input.from == null) {
+      // The target square again means yes; anywhere else starts over.
+      if (square == w.to) return confirmMove();
+      waiting = null;
+    }
     if (premove != null && input.from == null) {
       // Any tap while a premove waits cancels it (like lichess).
       premove = null;
@@ -89,7 +116,7 @@ mixin BoardInput on ChangeNotifier {
   bool grab(int square) {
     final ok = input.grab(_choices, square);
     if (ok) {
-      premove = null;
+      premove = waiting = null;
       notifyListeners();
     }
     return ok;
@@ -107,6 +134,8 @@ mixin BoardInput on ChangeNotifier {
     if (m != null) {
       if (_premoving) {
         premove = m;
+      } else if (confirmMoves) {
+        waiting = m;
       } else {
         commit(m);
         return; // commit notifies
@@ -118,7 +147,7 @@ mixin BoardInput on ChangeNotifier {
   /// Forget the half-chosen move (new game, takeback, position loaded).
   void resetInput() {
     input.clear();
-    premove = null;
+    premove = waiting = null;
   }
 
   /// Call when it has just become your turn: plays the premove if it is
@@ -129,7 +158,7 @@ mixin BoardInput on ChangeNotifier {
     if (g == null || !canMove) return false;
     input.clear();
     final p = premove;
-    premove = null;
+    premove = waiting = null;
     if (p != null) {
       for (final m in g.legal) {
         if (m.from == p.from && listEquals(m.path, p.path)) {

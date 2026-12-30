@@ -230,8 +230,8 @@ class DailyPuzzleCard extends ConsumerWidget {
         builder: (_) => PuzzleScreen(variant: s.variant, daily: true)));
     final board = BoardView(
       position: z.position,
-      theme: boardThemeById(s.boardTheme),
-      style: pieceStyleById(s.pieceStyle),
+      theme: s.shownBoard,
+      style: s.shownPieces,
       squareNames: SquareNames.off,
       // Seen from the side that must find the moves.
       flipped: z.turn == black,

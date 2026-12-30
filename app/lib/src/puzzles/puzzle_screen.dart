@@ -10,7 +10,6 @@ import '../i18n.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../game_controller.dart' show GameSound;
-import '../theme.dart';
 import '../trainer.dart';
 import 'puzzle_store.dart';
 
@@ -132,10 +131,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
     _t = z == null
         ? null
         : PuzzleTrainer(z, onDecided: (ok) {
-            final s = ref.read(settingsProvider);
-            if (s.sound) {
-              Sounds.instance.play(ok ? GameSound.king : GameSound.end);
-            }
+            Sounds.instance.play(ok ? GameSound.king : GameSound.end);
             final d = ref
                 .read(puzzleProgressProvider.notifier)
                 .record(z, solved: ok, daily: _daily);
@@ -206,9 +202,9 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
             lastMove: t.lastMove,
             moveSerial: t.moveSerial,
             flipped: z.turn == black,
-            theme: boardThemeById(s.boardTheme),
-            style: pieceStyleById(s.pieceStyle),
-            animMs: s.animMs,
+            theme: s.shownBoard,
+            style: s.shownPieces,
+            animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: t.selected,
             targets: s.showLegalMoves || t.choosingWay ? t.targets : const {},

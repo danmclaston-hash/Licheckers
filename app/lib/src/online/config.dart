@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Where the online services live. Set at build time, never in the code:
 ///
 ///   flutter build web --dart-define=SUPABASE_URL=https://xyz.supabase.co \
@@ -14,8 +16,11 @@ abstract final class OnlineConfig {
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const gameServer = String.fromEnvironment('GAME_SERVER');
 
-  /// Google sign-in needs setting up in Supabase first.
-  static const googleSignIn = bool.fromEnvironment('GOOGLE_SIGN_IN');
+  /// Where Google sign-in and email links come back to: this page on the
+  /// web, the app itself on Android (see AndroidManifest.xml). Both must be
+  /// in Supabase > Authentication > URL Configuration.
+  static String get authRedirect =>
+      kIsWeb ? Uri.base.replace(query: '', fragment: '').toString().replaceAll(RegExp(r'[?#]+$'), '') : 'licheckers://login';
 
   /// Where invite links point (the web app).
   static const siteUrl = String.fromEnvironment('SITE_URL',

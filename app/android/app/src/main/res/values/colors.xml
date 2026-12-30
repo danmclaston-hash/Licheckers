@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The opening screen, the same in light and dark mode. -->
+    <color name="splash">#0E1311</color>
+</resources>

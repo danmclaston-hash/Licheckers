@@ -2055,4 +2055,222 @@ class LEn extends L {
 
   @override
   String get solvePuzzle => 'Solve it';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get groupLook => 'Look';
+
+  @override
+  String get groupPlay => 'Play';
+
+  @override
+  String get groupYou => 'You';
+
+  @override
+  String get lightOrDark => 'Light or dark';
+
+  @override
+  String get playing => 'Playing';
+
+  @override
+  String get playingSub => 'Moves, hints, piece speed';
+
+  @override
+  String get rulesMenuSub => 'How each of the 9 games works';
+
+  @override
+  String get soundsOnly => 'Sounds';
+
+  @override
+  String get vibration => 'Vibration';
+
+  @override
+  String get vibrationSub => 'A short buzz with moves and captures, on phones';
+
+  @override
+  String get on => 'on';
+
+  @override
+  String get off => 'off';
+
+  @override
+  String get accessibility => 'Accessibility';
+
+  @override
+  String get accessibilitySub => 'Text size, contrast, motion';
+
+  @override
+  String get highContrast => 'High contrast';
+
+  @override
+  String get highContrastSub => 'Black and white screens and a clearer board';
+
+  @override
+  String get contrastWins =>
+      'High contrast is on, so the board and pieces use the clearest look. Turn it off in Accessibility to use your own choice.';
+
+  @override
+  String get reduceMotion => 'Less motion';
+
+  @override
+  String get reduceMotionSub =>
+      'Pieces and pages change at once, without sliding';
+
+  @override
+  String get confirmMoveTitle => 'Confirm each move';
+
+  @override
+  String get confirmMoveSub =>
+      'Asks before a move is played, so a slip costs nothing';
+
+  @override
+  String get playThisMove => 'Play this move';
+
+  @override
+  String get privacy => 'Privacy and data';
+
+  @override
+  String get privacySub => 'Chat, your data, delete account';
+
+  @override
+  String get privacyWho =>
+      'Everyone can see your username, your ratings and your online games. Only you can see your email, your wallet and your payout number.';
+
+  @override
+  String get privacySignIn =>
+      'Sign in to download your data or delete your account';
+
+  @override
+  String get yourData => 'Your data';
+
+  @override
+  String get chatOn => 'Chat in online games';
+
+  @override
+  String get chatOnSub => 'Turn off to hide all messages';
+
+  @override
+  String get downloadData => 'Download my data';
+
+  @override
+  String get downloadDataSub =>
+      'A file with your profile, games and wallet history';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountSub => 'You have 30 days to change your mind';
+
+  @override
+  String deleteOn(String date) {
+    return 'Your account will be deleted on $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'First, 30 days of waiting';
+
+  @override
+  String get deleteStep1Sub =>
+      'You are signed out now. Sign in within 30 days to keep the account.';
+
+  @override
+  String get deleteStep2 => 'Then, you are erased';
+
+  @override
+  String get deleteStep2Sub =>
+      'Your name, email, ratings and payout number are deleted. Your name disappears from old games.';
+
+  @override
+  String get deleteStep3 => 'Money records stay';
+
+  @override
+  String get deleteStep3Sub =>
+      'We keep payment records for our accounts. They no longer show who you are.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'To confirm, type your username: $name';
+  }
+
+  @override
+  String get deleteConfirm => 'Delete my account';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'Done. Your account will be deleted on $date. Sign in before then to keep it.';
+  }
+
+  @override
+  String get keepAccount => 'Keep my account';
+
+  @override
+  String get accountKept => 'Your account is safe. Nothing was deleted.';
+
+  @override
+  String get deleteHasMoney =>
+      'There is still money in your wallet. Withdraw it first.';
+
+  @override
+  String get deletePending =>
+      'A payment is still in progress. Try again when it is finished.';
+
+  @override
+  String get deleteHosting =>
+      'You host a tournament that is not finished. Finish or cancel it first.';
+
+  @override
+  String get deleteEntered =>
+      'You have entered a tournament. Leave it first, or wait until it ends.';
+
+  @override
+  String get deleteNotReady =>
+      'Deleting accounts is not switched on yet. Please try again soon.';
+
+  @override
+  String signOutAsk(String name) {
+    return 'Sign out of $name?';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'Your settings and offline games stay on this device';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get continueGoogle => 'Continue with Google';
+
+  @override
+  String get orWithEmail => 'or with email';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get typeEmailFirst => 'Type your email first';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String versionIs(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get aboutBook => 'Opening book';
+
+  @override
+  String get aboutBookSub =>
+      'The strong bots learned their first moves from 22,621 real games in the Open Checkers Archive';
+
+  @override
+  String get licences => 'Licences';
+
+  @override
+  String get licencesSub => 'Free software used in this app';
 }

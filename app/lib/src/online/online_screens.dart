@@ -408,12 +408,12 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(settingsProvider);
-    widget.game.onSound = s.sound ? Sounds.instance.play : null;
+    final chat = ref.watch(settingsProvider.select((s) => s.chat));
+    widget.game.onSound = Sounds.instance.play;
     return GameScreen(
       session: widget.game,
       actions: (context, session) => OnlineActions(game: widget.game),
-      panel: ChatPanel(game: widget.game),
+      panel: chat ? ChatPanel(game: widget.game) : null,
     );
   }
 }

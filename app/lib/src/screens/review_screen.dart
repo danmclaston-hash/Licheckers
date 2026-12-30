@@ -11,7 +11,6 @@ import '../engine_runner.dart';
 import '../i18n.dart';
 import '../layout.dart';
 import '../settings.dart';
-import '../theme.dart';
 
 /// Open the review of a finished game.
 void openReview(BuildContext context, Game game,
@@ -174,8 +173,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     if (g.moves.isEmpty) {
       return BoardView(
           position: Position.initial(g.rules),
-          theme: boardThemeById(s.boardTheme),
-          style: pieceStyleById(s.pieceStyle));
+          theme: s.shownBoard,
+          style: s.shownPieces);
     }
     final i = c.selected;
     final r = c.reviews[i];
@@ -186,8 +185,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       position: best ? before : after,
       lastMove: best ? null : g.moves[i],
       arrow: best ? r.best : null,
-      theme: boardThemeById(s.boardTheme),
-      style: pieceStyleById(s.pieceStyle),
+      theme: s.shownBoard,
+      style: s.shownPieces,
       squareNames: s.squareNames,
       animMs: 0,
     );

@@ -6,7 +6,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Checkers in 9 variants: strong bots, lessons and tournaments. Works offline.">
-  <meta name="theme-color" content="#1F2430">
+  <meta name="theme-color" content="#0E1311">
 
   <!-- iPhone / iPad: install to Home Screen -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -21,14 +21,14 @@
 
   <style>
     /* Shown while the app loads, so a slow phone never sees a blank page. */
-    html, body { margin: 0; height: 100%; background: #1F2430; }
+    html, body { margin: 0; height: 100%; background: #0E1311; }
     #splash { position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 18px;
-      font: 600 16px system-ui, sans-serif; color: #F4F2EE; transition: opacity .25s; }
-    #splash img { width: 96px; height: 96px; }
-    #splash .bar { width: 120px; height: 4px; border-radius: 2px; background: #2A2F35; overflow: hidden; }
+      align-items: center; justify-content: center; gap: 10px;
+      font: 800 26px system-ui, sans-serif; color: #F4F2EE; transition: opacity .25s; }
+    #splash img { width: 220px; height: 220px; }
+    #splash .bar { width: 120px; height: 4px; border-radius: 2px; background: #1F2823; overflow: hidden; }
     #splash .bar::after { content: ""; display: block; width: 40%; height: 100%;
-      background: #8FBF5A; animation: slide 1s ease-in-out infinite; }
+      background: #7CC25A; animation: slide 1s ease-in-out infinite; }
     @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
     @media (prefers-reduced-motion: reduce) { #splash .bar::after { animation: none; width: 100%; } }
   </style>
@@ -71,7 +71,7 @@
 </head>
 <body>
   <div id="splash" aria-label="Loading Licheckers">
-    <img src="icons/Icon-192.png" alt="">
+    <img src="assets/assets/logo/logo.webp" alt="" fetchpriority="high">
     <div>Licheckers</div>
     <div class="bar"></div>
   </div>
