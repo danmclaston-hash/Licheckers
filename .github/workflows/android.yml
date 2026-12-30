@@ -1,0 +1,68 @@
+name: android
+# Builds the real Android app (APK) for every change to main and for pull
+# requests that touch the app. Download it from the run's "Artifacts".
+#
+# To sign it as the owner (needed for updates and for app stores) add these
+# repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them it is a test build.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["app/**", "packages/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SUPABASE_URL: https://pwasdcosnotwpaecyihl.supabase.co
+  SUPABASE_ANON_KEY: sb_publishable_f9gLvrDQskON9c-Fmyk0cA_87kvUFIb
+  GAME_SERVER: wss://licheckers.danmclaston.workers.dev/ws
+  SITE_URL: https://licheckers.danmclaston.workers.dev/
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Use the owner's signing key, if it is set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::notice::No signing key set: this is a test build."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/owner.jks"
+          {
+            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/owner.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --split-per-abi \
+            --build-number=${{ github.run_number }} \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
+            --dart-define=GAME_SERVER=$GAME_SERVER \
+            --dart-define=SITE_URL=$SITE_URL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licheckers-android
+          path: app/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 30

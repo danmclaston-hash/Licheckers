@@ -222,7 +222,7 @@ class DailyPuzzleCard extends ConsumerWidget {
     final l = context.l;
     final t = Theme.of(context);
     final s = ref.watch(settingsProvider);
-    final all = ref.watch(puzzlesProvider(s.variant)).value ?? const [];
+    final all = ref.watch(puzzlesProvider(s.variant)).valueOrNull ?? const [];
     final z = dailyPuzzle(all, DateTime.now());
     if (z == null) return const SizedBox.shrink();
     final done = ref.watch(puzzleProgressProvider).dailyDone == dayKey(DateTime.now());
@@ -230,8 +230,8 @@ class DailyPuzzleCard extends ConsumerWidget {
         builder: (_) => PuzzleScreen(variant: s.variant, daily: true)));
     final board = BoardView(
       position: z.position,
-      theme: boardThemeById(s.boardTheme),
-      style: pieceStyleById(s.pieceStyle),
+      theme: s.shownBoard,
+      style: s.shownPieces,
       squareNames: SquareNames.off,
       // Seen from the side that must find the moves.
       flipped: z.turn == black,

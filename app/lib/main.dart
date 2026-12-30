@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/fonts.dart';
 import 'src/i18n.dart';
+import 'src/opening.dart';
 import 'src/sounds.dart';
 import 'src/online/config.dart';
 import 'src/online/online_screens.dart';
@@ -24,7 +25,7 @@ Future<void> main() async {
   Sounds.instance.warmUp();
   runApp(ProviderScope(
     overrides: [prefsProvider.overrideWithValue(prefs)],
-    child: const LicheckersApp(),
+    child: const LicheckersApp(opening: true),
   ));
 }
 
@@ -32,11 +33,16 @@ Future<void> main() async {
 final rootNavigator = GlobalKey<NavigatorState>();
 
 class LicheckersApp extends ConsumerWidget {
-  const LicheckersApp({super.key});
+  /// Play the logo animation first (a real start of the app).
+  final bool opening;
+  const LicheckersApp({super.key, this.opening = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
+    Sounds.instance
+      ..sound = s.sound
+      ..vibration = s.vibration;
     return MaterialApp(
       onGenerateTitle: (c) => c.l.appTitle,
       debugShowCheckedModeBanner: false,
@@ -46,15 +52,23 @@ class LicheckersApp extends ConsumerWidget {
       supportedLocales: L.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       themeMode: s.themeMode,
-      theme: appTheme(Brightness.light, s.appStyle),
-      darkTheme: appTheme(Brightness.dark, s.appStyle),
+      theme: appTheme(Brightness.light, s.appStyle, s.highContrast),
+      darkTheme: appTheme(Brightness.dark, s.appStyle, s.highContrast),
       // Font size setting: scales every text in the app.
       builder: (context, child) => _FontGate(
         code: Localizations.localeOf(context).languageCode,
         child: MediaQuery(
           data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(s.textScale)),
-          child: OnlineGameOpener(navigator: rootNavigator, child: child!),
+              .copyWith(
+                  textScaler: TextScaler.linear(s.textScale),
+                  disableAnimations:
+                      s.reduceMotion || MediaQuery.disableAnimationsOf(context)),
+          child: Builder(builder: (context) {
+            final app = OnlineGameOpener(navigator: rootNavigator, child: child!);
+            return opening
+                ? Opening(still: MediaQuery.disableAnimationsOf(context), child: app)
+                : app;
+          }),
         ),
       ),
       home: const HomeScreen(),

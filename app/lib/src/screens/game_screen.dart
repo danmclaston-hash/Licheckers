@@ -47,11 +47,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final c = widget.session ?? local!;
     final s = ref.watch(settingsProvider);
     if (local != null) {
-      local.animMs = s.animMs;
-      local.onSound = s.sound ? Sounds.instance.play : null;
+      local.animMs = s.shownAnimMs;
+      local.onSound = Sounds.instance.play;
     }
     c.premoveEnabled = s.premove;
     c.autoCapture = s.autoCapture;
+    c.confirmMoves = s.confirmMoves;
     return ListenableBuilder(
         listenable: c, builder: (context, _) => _build(context, c, s));
   }
@@ -66,7 +67,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final bottom = _flip ? 1 - c.bottomSide : c.bottomSide;
     final over = c.result != GameResult.ongoing;
     String name(int side) => c.playerName(l, side);
-    final style = pieceStyleById(s.pieceStyle);
+    final style = s.shownPieces;
 
     Widget bar(int side) => _PlayerBar(
           name: name(side),
@@ -92,9 +93,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 : c.lastMove,
             moveSerial: c.moveSerial,
             flipped: bottom == black,
-            theme: boardThemeById(s.boardTheme),
+            theme: s.shownBoard,
             style: style,
-            animMs: s.animMs,
+            animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: c.selected,
             // While choosing the way of a capture the choices always show.
@@ -400,6 +401,22 @@ class _StatusLine extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Flexible(child: Text(l.botFailed, overflow: TextOverflow.ellipsis)),
           TextButton(onPressed: bot.retryBot, child: Text(l.tryAgain)),
+        ]),
+      );
+    }
+    if (c.waiting != null && c.result == GameResult.ongoing) {
+      return SizedBox(
+        height: 48,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          TextButton(onPressed: c.cancelMove, child: Text(l.cancel)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: FilledButton.icon(
+              onPressed: c.confirmMove,
+              icon: const Icon(Icons.check),
+              label: Text(l.playThisMove, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ),
         ]),
       );
     }

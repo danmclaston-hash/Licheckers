@@ -11,7 +11,6 @@ import '../game_controller.dart' show GameSound;
 import '../i18n.dart';
 import '../settings.dart';
 import '../sounds.dart';
-import '../theme.dart';
 import '../trainer.dart';
 import 'lessons.dart';
 
@@ -98,9 +97,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   late LessonTrainer _t = _make();
 
   LessonTrainer _make() => LessonTrainer(widget.lesson.steps[_i], onResult: (ok) {
-        if (ref.read(settingsProvider).sound) {
-          Sounds.instance.play(ok ? GameSound.king : GameSound.capture);
-        }
+        Sounds.instance.play(ok ? GameSound.king : GameSound.capture);
       });
 
   @override
@@ -151,9 +148,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   previous: _t.prevPosition,
                   lastMove: _t.lastMove,
                   moveSerial: _t.moveSerial,
-                  theme: boardThemeById(s.boardTheme),
-                  style: pieceStyleById(s.pieceStyle),
-                  animMs: s.animMs,
+                  theme: s.shownBoard,
+                  style: s.shownPieces,
+                  animMs: s.shownAnimMs,
                   squareNames: s.squareNames,
                   selected: _t.selected,
                   // Lessons always show where pieces can go: that is the point.

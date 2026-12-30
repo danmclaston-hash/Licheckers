@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:checkers_core/checkers_core.dart';
 
+import 'book.dart';
 import 'search.dart';
 
 /// One AI opponent. Strength comes from three dials:
@@ -20,6 +21,12 @@ class BotProfile {
   const BotProfile(this.level, this.name, this.description, this.depth,
       this.timeMs, this.mistakeRate, this.mistakeSize);
 }
+
+/// These bots open from the book, so they play real openings and a
+/// different one each time. It is for variety, not strength: the same bot
+/// with the book scored 47% against itself without it (300 fast games, see
+/// bin/book_match.dart). So the four strongest bots think for themselves.
+const bookFrom = 9, bookTo = 14;
 
 const List<BotProfile> bots = [
   BotProfile(1, 'Toddler Tom', 'Moves mostly at random and loves giving pieces away.', 1, 500, 0.60, 100000),
@@ -51,8 +58,14 @@ Move pickBotMove(
   Iterable<int> history = const [],
   int? seed,
   Searcher? searcher,
+  bool? useBook,
 }) {
   final rng = Random(seed);
+  final book = useBook ?? (bot.level >= bookFrom && bot.level <= bookTo);
+  if (book && rng.nextDouble() >= bot.mistakeRate) {
+    final known = bookMove(position, rng);
+    if (known != null) return known;
+  }
   final wantsMistakes = bot.mistakeRate > 0;
   final res = (searcher ?? Searcher()).search(
     position,

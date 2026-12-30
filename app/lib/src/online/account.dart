@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
@@ -10,7 +12,11 @@ class Account {
   final String id;
   final String email;
   final String username;
-  const Account(this.id, this.email, this.username);
+
+  /// The player asked to delete the account: it is erased on this day,
+  /// unless they choose to keep it before then.
+  final DateTime? deleteAfter;
+  const Account(this.id, this.email, this.username, {this.deleteAfter});
 }
 
 /// Sign up, sign in and out with Supabase. When accounts are not switched
@@ -42,13 +48,21 @@ class AccountNotifier extends Notifier<Account?> {
       return;
     }
     var name = _nameFrom(u);
+    DateTime? deleteAfter;
     try {
       final row = await sb.from('profiles').select('username').eq('id', u.id).maybeSingle();
       name = (row?['username'] as String?) ?? name;
     } catch (_) {
       // Offline: keep the name from the sign-in.
     }
-    state = Account(u.id, u.email ?? '', name);
+    try {
+      final row = await sb.from('account_deletions').select('delete_after').maybeSingle();
+      final at = row?['delete_after'] as String?;
+      deleteAfter = at == null ? null : DateTime.parse(at).toLocal();
+    } catch (_) {
+      // Offline, or the database does not have this part yet.
+    }
+    state = Account(u.id, u.email ?? '', name, deleteAfter: deleteAfter);
   }
 
   /// The token the game server and payment functions check.
@@ -56,7 +70,10 @@ class AccountNotifier extends Notifier<Account?> {
 
   Future<void> signUp(String email, String password, String username) async {
     await _sb!.auth.signUp(
-        email: email.trim(), password: password, data: {'username': username.trim()});
+        email: email.trim(),
+        password: password,
+        emailRedirectTo: OnlineConfig.authRedirect,
+        data: {'username': username.trim()});
     await _refresh();
   }
 
@@ -66,14 +83,56 @@ class AccountNotifier extends Notifier<Account?> {
   }
 
   Future<void> signInWithGoogle() =>
-      _sb!.auth.signInWithOAuth(OAuthProvider.google, redirectTo: OnlineConfig.siteUrl);
+      _sb!.auth.signInWithOAuth(OAuthProvider.google, redirectTo: OnlineConfig.authRedirect);
 
   Future<void> resetPassword(String email) =>
-      _sb!.auth.resetPasswordForEmail(email.trim(), redirectTo: OnlineConfig.siteUrl);
+      _sb!.auth.resetPasswordForEmail(email.trim(), redirectTo: OnlineConfig.authRedirect);
 
   Future<void> signOut() async {
     await _sb?.auth.signOut();
     state = null;
+  }
+
+  /// Ask for the account to be deleted in 30 days, and sign out on every
+  /// device. The database refuses while there is money or a tournament.
+  Future<DateTime> requestDeletion() async {
+    final at = await _sb!.rpc('request_account_deletion') as String;
+    try {
+      await _sb!.auth.signOut(scope: SignOutScope.global);
+    } finally {
+      state = null;
+    }
+    return DateTime.parse(at).toLocal();
+  }
+
+  Future<void> keepAccount() async {
+    await _sb!.rpc('cancel_account_deletion');
+    await _refresh();
+  }
+
+  /// Everything the database holds about this player (the database itself
+  /// only returns the player's own private rows).
+  Future<Map<String, dynamic>> myData() async {
+    final sb = _sb!, a = state!;
+    final parts = await Future.wait<Object?>([
+      sb.from('profiles').select().eq('id', a.id).maybeSingle(),
+      sb.from('ratings').select().eq('user_id', a.id),
+      sb.from('payout_details').select().maybeSingle(),
+      sb.from('wallet_ledger').select().order('created_at').limit(5000),
+      sb.from('payments').select().order('created_at').limit(5000),
+      sb
+          .from('games')
+          .select()
+          .or('white_id.eq.${a.id},black_id.eq.${a.id}')
+          .order('ended_at', ascending: false)
+          .limit(1000),
+    ]);
+    return {
+      'email': a.email,
+      'made_at': DateTime.now().toUtc().toIso8601String(),
+      for (final (i, k) in const ['profile', 'ratings', 'payout_details', 'wallet', 'payments', 'games'].indexed)
+        k: parts[i],
+    };
   }
 
   /// Change the public name. Throws if the name is taken.
@@ -84,6 +143,16 @@ class AccountNotifier extends Notifier<Account?> {
     await _refresh();
   }
 }
+
+/// Is "Continue with Google" switched on in Supabase? Asked from the server,
+/// so the button appears by itself the day Google is set up there.
+final googleReadyProvider = FutureProvider<bool>((ref) async {
+  if (!OnlineConfig.accounts) return false;
+  final res = await http.get(Uri.parse('${OnlineConfig.supabaseUrl}/auth/v1/settings'),
+      headers: {'apikey': OnlineConfig.supabaseAnonKey});
+  if (res.statusCode != 200) return false;
+  return ((jsonDecode(res.body) as Map)['external'] as Map?)?['google'] == true;
+});
 
 final accountProvider = NotifierProvider<AccountNotifier, Account?>(AccountNotifier.new);
 

@@ -8,7 +8,6 @@ import '../lessons/lesson_screen.dart';
 import '../puzzles/puzzle_screen.dart';
 import '../puzzles/puzzle_store.dart';
 import '../settings.dart';
-import '../theme.dart';
 import 'home.dart';
 
 /// Learn: the daily puzzle, puzzle practice, step-by-step lessons and the
@@ -101,8 +100,8 @@ class VariantRulesScreen extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 340),
             child: BoardView(
               position: Position.initial(rules),
-              theme: boardThemeById(s.boardTheme),
-              style: pieceStyleById(s.pieceStyle),
+              theme: s.shownBoard,
+              style: s.shownPieces,
               squareNames: s.squareNames,
             ),
           ),

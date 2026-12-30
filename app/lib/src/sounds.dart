@@ -10,6 +10,9 @@ class Sounds {
   Sounds._();
   static final instance = Sounds._();
 
+  /// The two switches in Settings (copied in by the app).
+  bool sound = true, vibration = true;
+
   final Map<GameSound, Future<AudioPlayer>> _players = {};
 
   static const _files = {
@@ -42,7 +45,8 @@ class Sounds {
   }
 
   Future<void> play(GameSound s) async {
-    _buzz(s);
+    if (vibration) _buzz(s);
+    if (!sound) return;
     try {
       final p = await _player(s);
       await p.stop();

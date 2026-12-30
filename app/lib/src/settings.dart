@@ -29,7 +29,7 @@ class AppSettings {
   /// null = follow the phone's language.
   final String? locale;
 
-  /// Sounds and vibration for moves, captures, kings, low time, game end.
+  /// Sounds for moves, captures, kings, low time, game end.
   final bool sound;
 
   /// The variant last played from the home screen (remembered).
@@ -41,6 +41,22 @@ class AppSettings {
 
   /// When the only legal move is a capture, play it by itself.
   final bool autoCapture;
+
+  /// Accessibility: stronger lines and text, a black-and-white board and
+  /// flat pieces (over the look chosen in Board and pieces).
+  final bool highContrast;
+
+  /// Accessibility: pieces jump instead of sliding, pages change at once.
+  final bool reduceMotion;
+
+  /// Ask "play this move?" before each move, so a slip costs nothing.
+  final bool confirmMoves;
+
+  /// A short vibration with moves and captures (phones).
+  final bool vibration;
+
+  /// Show the chat in online games.
+  final bool chat;
 
   const AppSettings({
     this.themeMode = ThemeMode.system,
@@ -57,7 +73,17 @@ class AppSettings {
     this.variant = 'english',
     this.premove = true,
     this.autoCapture = false,
+    this.highContrast = false,
+    this.reduceMotion = false,
+    this.confirmMoves = false,
+    this.vibration = true,
+    this.chat = true,
   });
+
+  // What the boards really use, after the accessibility choices.
+  BoardTheme get shownBoard => boardThemeById(highContrast ? 'contrast' : boardTheme);
+  PieceStyle get shownPieces => pieceStyleById(highContrast ? 'flat' : pieceStyle);
+  int get shownAnimMs => reduceMotion ? 0 : animMs;
 
   AppSettings copyWith({
     ThemeMode? themeMode,
@@ -74,6 +100,11 @@ class AppSettings {
     String? variant,
     bool? premove,
     bool? autoCapture,
+    bool? highContrast,
+    bool? reduceMotion,
+    bool? confirmMoves,
+    bool? vibration,
+    bool? chat,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -90,6 +121,11 @@ class AppSettings {
         variant: variant ?? this.variant,
         premove: premove ?? this.premove,
         autoCapture: autoCapture ?? this.autoCapture,
+        highContrast: highContrast ?? this.highContrast,
+        reduceMotion: reduceMotion ?? this.reduceMotion,
+        confirmMoves: confirmMoves ?? this.confirmMoves,
+        vibration: vibration ?? this.vibration,
+        chat: chat ?? this.chat,
       );
 
   Map<String, dynamic> toJson() => {
@@ -107,6 +143,11 @@ class AppSettings {
         'variant': variant,
         'premove': premove,
         'autoCapture': autoCapture,
+        'highContrast': highContrast,
+        'reduceMotion': reduceMotion,
+        'confirmMoves': confirmMoves,
+        'vibration': vibration,
+        'chat': chat,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -132,6 +173,11 @@ class AppSettings {
       variant: j['variant'] as String? ?? d.variant,
       premove: j['premove'] as bool? ?? d.premove,
       autoCapture: j['autoCapture'] as bool? ?? d.autoCapture,
+      highContrast: j['highContrast'] as bool? ?? d.highContrast,
+      reduceMotion: j['reduceMotion'] as bool? ?? d.reduceMotion,
+      confirmMoves: j['confirmMoves'] as bool? ?? d.confirmMoves,
+      vibration: j['vibration'] as bool? ?? d.vibration,
+      chat: j['chat'] as bool? ?? d.chat,
     );
   }
 }

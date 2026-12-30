@@ -15,7 +15,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.licheckers.licheckers"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +28,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // The owner's signing key, given by the build machine (see
+    // .github/workflows/android.yml). Never in the repository.
+    val keyFile = System.getenv("ANDROID_KEYSTORE")
+    if (keyFile != null) {
+        signingConfigs.create("owner") {
+            storeFile = file(keyFile)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the owner's key: a test build, signed with the debug
+            // key. It installs on a phone, but no store accepts it.
+            signingConfig = signingConfigs.getByName(if (keyFile != null) "owner" else "debug")
         }
     }
 }

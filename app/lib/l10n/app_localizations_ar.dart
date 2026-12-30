@@ -2050,4 +2050,215 @@ class LAr extends L {
 
   @override
   String get solvePuzzle => 'حُلّها';
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get groupLook => 'الشكل';
+
+  @override
+  String get groupPlay => 'اللعب';
+
+  @override
+  String get groupYou => 'أنت';
+
+  @override
+  String get lightOrDark => 'فاتح أو داكن';
+
+  @override
+  String get playing => 'أثناء اللعب';
+
+  @override
+  String get playingSub => 'النقلات والتلميحات وسرعة القطع';
+
+  @override
+  String get rulesMenuSub => 'طريقة لعب كل من الألعاب التسع';
+
+  @override
+  String get soundsOnly => 'الأصوات';
+
+  @override
+  String get vibration => 'الاهتزاز';
+
+  @override
+  String get vibrationSub => 'اهتزاز قصير مع النقلات والأسر على الهاتف';
+
+  @override
+  String get on => 'مفعّل';
+
+  @override
+  String get off => 'متوقف';
+
+  @override
+  String get accessibility => 'سهولة الاستخدام';
+
+  @override
+  String get accessibilitySub => 'حجم النص والتباين والحركة';
+
+  @override
+  String get highContrast => 'تباين عالٍ';
+
+  @override
+  String get highContrastSub => 'شاشات بالأبيض والأسود ورقعة أوضح';
+
+  @override
+  String get contrastWins =>
+      'التباين العالي مفعّل، لذلك تظهر الرقعة والقطع بأوضح شكل. أوقفه من سهولة الاستخدام لتعود إلى اختيارك.';
+
+  @override
+  String get reduceMotion => 'حركة أقل';
+
+  @override
+  String get reduceMotionSub => 'تتغير القطع والصفحات فورًا دون انزلاق';
+
+  @override
+  String get confirmMoveTitle => 'تأكيد كل نقلة';
+
+  @override
+  String get confirmMoveSub => 'يسأل قبل تنفيذ النقلة حتى لا يكلفك الخطأ شيئًا';
+
+  @override
+  String get playThisMove => 'العب هذه النقلة';
+
+  @override
+  String get privacy => 'الخصوصية والبيانات';
+
+  @override
+  String get privacySub => 'الدردشة وبياناتك وحذف الحساب';
+
+  @override
+  String get privacyWho =>
+      'يرى الجميع اسم المستخدم وتصنيفاتك ومبارياتك على الإنترنت. أنت وحدك ترى بريدك ومحفظتك ورقم استلام المال.';
+
+  @override
+  String get privacySignIn => 'سجّل الدخول لتنزيل بياناتك أو حذف حسابك';
+
+  @override
+  String get yourData => 'بياناتك';
+
+  @override
+  String get chatOn => 'الدردشة في المباريات';
+
+  @override
+  String get chatOnSub => 'أوقفها لإخفاء كل الرسائل';
+
+  @override
+  String get downloadData => 'تنزيل بياناتي';
+
+  @override
+  String get downloadDataSub => 'ملف فيه ملفك الشخصي ومبارياتك وسجل المحفظة';
+
+  @override
+  String get deleteAccount => 'حذف حسابي';
+
+  @override
+  String get deleteAccountSub => 'لديك 30 يومًا لتغيير رأيك';
+
+  @override
+  String deleteOn(String date) {
+    return 'سيُحذف حسابك في $date.';
+  }
+
+  @override
+  String get deleteStep1 => 'أولًا، انتظار 30 يومًا';
+
+  @override
+  String get deleteStep1Sub =>
+      'يتم تسجيل خروجك الآن. سجّل الدخول خلال 30 يومًا للاحتفاظ بالحساب.';
+
+  @override
+  String get deleteStep2 => 'ثم تُمحى بياناتك';
+
+  @override
+  String get deleteStep2Sub =>
+      'يُحذف اسمك وبريدك وتصنيفاتك ورقم استلام المال، ويختفي اسمك من المباريات القديمة.';
+
+  @override
+  String get deleteStep3 => 'تبقى سجلات المال';
+
+  @override
+  String get deleteStep3Sub =>
+      'نحتفظ بسجلات الدفع لحساباتنا، لكنها لا تُظهر من أنت.';
+
+  @override
+  String deleteTypeName(String name) {
+    return 'للتأكيد، اكتب اسم المستخدم: $name';
+  }
+
+  @override
+  String get deleteConfirm => 'حذف حسابي';
+
+  @override
+  String deleteScheduled(String date) {
+    return 'تم. سيُحذف حسابك في $date. سجّل الدخول قبل ذلك للاحتفاظ به.';
+  }
+
+  @override
+  String get keepAccount => 'الاحتفاظ بحسابي';
+
+  @override
+  String get accountKept => 'حسابك بأمان. لم يُحذف شيء.';
+
+  @override
+  String get deleteHasMoney => 'ما زال في محفظتك مال. اسحبه أولًا.';
+
+  @override
+  String get deletePending => 'هناك عملية دفع جارية. حاول مجددًا بعد انتهائها.';
+
+  @override
+  String get deleteHosting =>
+      'أنت تستضيف بطولة لم تنتهِ. أنهِها أو ألغِها أولًا.';
+
+  @override
+  String get deleteEntered =>
+      'أنت مشترك في بطولة. غادرها أولًا أو انتظر نهايتها.';
+
+  @override
+  String get deleteNotReady => 'حذف الحسابات غير مفعّل بعد. حاول قريبًا.';
+
+  @override
+  String signOutAsk(String name) {
+    return 'تسجيل الخروج من $name؟';
+  }
+
+  @override
+  String get signOutKeeps =>
+      'تبقى إعداداتك ومبارياتك دون إنترنت على هذا الجهاز';
+
+  @override
+  String get welcomeBack => 'أهلًا بعودتك';
+
+  @override
+  String get continueGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get orWithEmail => 'أو بالبريد الإلكتروني';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get typeEmailFirst => 'اكتب بريدك أولًا';
+
+  @override
+  String get about => 'حول التطبيق';
+
+  @override
+  String versionIs(String v) {
+    return 'الإصدار $v';
+  }
+
+  @override
+  String get aboutBook => 'كتاب الافتتاحيات';
+
+  @override
+  String get aboutBookSub =>
+      'تفتتح روبوتات النادي والأساتذة مثل اللاعبين الحقيقيين: نقلاتها الأولى من 22,621 مباراة في Open Checkers Archive';
+
+  @override
+  String get licences => 'التراخيص';
+
+  @override
+  String get licencesSub => 'البرامج الحرة المستخدمة في التطبيق';
 }

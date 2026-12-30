@@ -3,6 +3,7 @@ library;
 
 export 'src/eval.dart';
 export 'src/search.dart';
+export 'src/book.dart' show bookKey, bookMove;
 export 'src/bots.dart';
 export 'src/job.dart';
 export 'src/puzzles.dart';
