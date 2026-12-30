@@ -67,6 +67,10 @@ class OnlineClient extends ChangeNotifier {
   int _failures = 0;
   bool _wanted = false;
 
+  /// The connection opens on the first online action, not with the app. So
+  /// "not connected" is only a problem once somebody asked to connect.
+  bool get offline => link == Link.off && _wanted;
+
   /// Things to send again after a reconnect (seeks, watched tournaments).
   final _resend = <String, Map<String, Object?>>{};
 

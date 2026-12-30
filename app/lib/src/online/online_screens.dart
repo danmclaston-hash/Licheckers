@@ -130,10 +130,15 @@ class OnlineSection extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(l.playOnline, style: t.textTheme.titleLarge)),
-              Icon(Icons.circle, size: 10, color: dot),
-              const SizedBox(width: 6),
-              Text(c.link == Link.online ? l.playersOnline(c.players) : l.offline,
-                  style: t.textTheme.labelMedium),
+              if (c.link != Link.off || c.offline) ...[
+                Icon(Icons.circle, size: 10, color: dot),
+                const SizedBox(width: 6),
+                Text(switch (c.link) {
+                  Link.online => l.playersOnline(c.players),
+                  Link.connecting => l.connecting,
+                  Link.off => l.offline,
+                }, style: t.textTheme.labelMedium),
+              ],
             ]),
             if (!signedIn)
               Padding(
