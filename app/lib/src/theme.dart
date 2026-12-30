@@ -340,7 +340,7 @@ const boardThemes = [
   BoardTheme('clear-red', 'Clear Red', Color(0xFFFBE8DD), Color(0xFFF3D3C2),
       Color(0xFFBF6B53), Color(0xFFB96751), Color(0xFF4B2338)),
   BoardTheme('contrast', 'High contrast', Color(0xFFFFFFFF), Color(0xFFFFFFFF),
-      Color(0xFF3A3A3A), Color(0xFF3A3A3A), Color(0xFF000000)),
+      Color(0xFF777777), Color(0xFF777777), Color(0xFF000000)),
 ];
 
 BoardTheme boardThemeById(String id) =>

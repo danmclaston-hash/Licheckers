@@ -4031,7 +4031,7 @@ abstract class L {
   /// No description provided for @aboutBookSub.
   ///
   /// In en, this message translates to:
-  /// **'The strong bots learned their first moves from 22,621 real games in the Open Checkers Archive'**
+  /// **'The club and master bots open like real players: their first moves come from 22,621 games in the Open Checkers Archive'**
   String get aboutBookSub;
 
   /// No description provided for @licences.

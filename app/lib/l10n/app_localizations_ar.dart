@@ -2254,7 +2254,7 @@ class LAr extends L {
 
   @override
   String get aboutBookSub =>
-      'تعلمت الروبوتات القوية نقلاتها الأولى من 22,621 مباراة حقيقية في Open Checkers Archive';
+      'تفتتح روبوتات النادي والأساتذة مثل اللاعبين الحقيقيين: نقلاتها الأولى من 22,621 مباراة في Open Checkers Archive';
 
   @override
   String get licences => 'التراخيص';

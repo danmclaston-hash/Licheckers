@@ -10,7 +10,7 @@ import 'package:checkers_engine/checkers_engine.dart';
 /// Only the numbers are kept (which move was played, how often, how it
 /// scored), never the games. Every move is then checked by our own engine,
 /// so a popular but losing move does not get in.
-const plies = 16, minGames = 5, checkMs = 250, maxLoss = 30;
+const plies = 10, minGames = 12, checkMs = 600, maxLoss = 6;
 
 class _Stat {
   int games = 0;

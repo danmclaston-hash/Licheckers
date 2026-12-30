@@ -143,7 +143,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     ref.listen(accountProvider, (before, now) {
       if (before == null && now != null && !_busy) Navigator.maybePop(context);
     });
-    final google = ref.watch(googleReadyProvider).value ?? false;
+    final google = ref.watch(googleReadyProvider).valueOrNull ?? false;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(

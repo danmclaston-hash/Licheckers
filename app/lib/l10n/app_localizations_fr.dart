@@ -2286,7 +2286,7 @@ class LFr extends L {
 
   @override
   String get aboutBookSub =>
-      'Les robots forts ont appris leurs premiers coups dans 22 621 vraies parties de l\'Open Checkers Archive';
+      'Les robots de club et maîtres ouvrent comme de vrais joueurs : leurs premiers coups viennent de 22 621 parties de l\'Open Checkers Archive';
 
   @override
   String get licences => 'Licences';

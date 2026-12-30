@@ -222,7 +222,7 @@ class DailyPuzzleCard extends ConsumerWidget {
     final l = context.l;
     final t = Theme.of(context);
     final s = ref.watch(settingsProvider);
-    final all = ref.watch(puzzlesProvider(s.variant)).value ?? const [];
+    final all = ref.watch(puzzlesProvider(s.variant)).valueOrNull ?? const [];
     final z = dailyPuzzle(all, DateTime.now());
     if (z == null) return const SizedBox.shrink();
     final done = ref.watch(puzzleProgressProvider).dailyDone == dayKey(DateTime.now());

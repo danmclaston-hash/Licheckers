@@ -5,8 +5,8 @@ import 'package:checkers_core/checkers_core.dart';
 import 'book_english.dart';
 
 /// The opening book: moves that strong players chose in real games, already
-/// checked by the engine. It makes the strong bots open well at once, and
-/// play a different opening each time.
+/// checked by the engine. It gives the club and master bots real openings,
+/// a different one each time (see bookFrom in bots.dart).
 
 /// A short, stable name for a position with men only (openings have no
 /// kings), or null when it cannot be in the book. Three dark squares per

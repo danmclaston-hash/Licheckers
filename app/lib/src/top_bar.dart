@@ -59,7 +59,7 @@ class WalletChip extends ConsumerWidget {
     }
     final t = Theme.of(context);
     final gold = t.colorScheme.secondary;
-    final balance = ref.watch(balanceProvider).value;
+    final balance = ref.watch(balanceProvider).valueOrNull;
     return Tooltip(
       message: context.l.wallet,
       child: Material(

@@ -424,7 +424,7 @@ T.update({
 "about": "Ebikwata ku app",
 "versionIs": "Olufulumya {v}",
 "aboutBook": "Ekitabo ky'entandikwa",
-"aboutBookSub": "Bbotti ez'amaanyi zaayiga entambula ezisooka mu mizannyo gyennyini 22,621 egya Open Checkers Archive",
+"aboutBookSub": "Bbotti za kiraabu n'eza bamasita zitandika ng'abazannyi bennyini: entambula zaazo ezisooka ziva mu mizannyo 22,621 egya Open Checkers Archive",
 "licences": "Layisinsi",
 "licencesSub": "Pulogulaamu ez'obwereere ezikozeseddwa mu app eno"
 })

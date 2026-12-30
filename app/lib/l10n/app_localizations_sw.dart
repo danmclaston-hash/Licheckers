@@ -2275,7 +2275,7 @@ class LSw extends L {
 
   @override
   String get aboutBookSub =>
-      'Roboti hodari walijifunza hatua za kwanza kutoka michezo halisi 22,621 ya Open Checkers Archive';
+      'Roboti wa klabu na mabingwa hufungua kama wachezaji halisi: hatua zao za kwanza zinatoka michezo 22,621 ya Open Checkers Archive';
 
   @override
   String get licences => 'Leseni';

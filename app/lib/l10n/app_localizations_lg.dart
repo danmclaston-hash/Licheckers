@@ -2285,7 +2285,7 @@ class LLg extends L {
 
   @override
   String get aboutBookSub =>
-      'Bbotti ez\'amaanyi zaayiga entambula ezisooka mu mizannyo gyennyini 22,621 egya Open Checkers Archive';
+      'Bbotti za kiraabu n\'eza bamasita zitandika ng\'abazannyi bennyini: entambula zaazo ezisooka ziva mu mizannyo 22,621 egya Open Checkers Archive';
 
   @override
   String get licences => 'Layisinsi';

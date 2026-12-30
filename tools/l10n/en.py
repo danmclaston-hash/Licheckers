@@ -454,7 +454,7 @@ T.update({
 "about": "About",
 "versionIs": "Version {v}",
 "aboutBook": "Opening book",
-"aboutBookSub": "The strong bots learned their first moves from 22,621 real games in the Open Checkers Archive",
+"aboutBookSub": "The club and master bots open like real players: their first moves come from 22,621 games in the Open Checkers Archive",
 "licences": "Licences",
 "licencesSub": "Free software used in this app"
 })

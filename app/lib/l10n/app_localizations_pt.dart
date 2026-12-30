@@ -2278,7 +2278,7 @@ class LPt extends L {
 
   @override
   String get aboutBookSub =>
-      'Os robôs fortes aprenderam os primeiros lances em 22 621 jogos reais do Open Checkers Archive';
+      'Os robôs de clube e mestres abrem como jogadores reais: os primeiros lances vêm de 22 621 jogos do Open Checkers Archive';
 
   @override
   String get licences => 'Licenças';

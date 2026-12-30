@@ -422,7 +422,7 @@ T.update({
 "about": "À propos",
 "versionIs": "Version {v}",
 "aboutBook": "Livre d'ouvertures",
-"aboutBookSub": "Les robots forts ont appris leurs premiers coups dans 22 621 vraies parties de l'Open Checkers Archive",
+"aboutBookSub": "Les robots de club et maîtres ouvrent comme de vrais joueurs : leurs premiers coups viennent de 22 621 parties de l'Open Checkers Archive",
 "licences": "Licences",
 "licencesSub": "Logiciels libres utilisés dans l'application"
 })

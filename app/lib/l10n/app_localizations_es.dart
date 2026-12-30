@@ -2282,7 +2282,7 @@ class LEs extends L {
 
   @override
   String get aboutBookSub =>
-      'Los robots fuertes aprendieron sus primeras jugadas de 22 621 partidas reales del Open Checkers Archive';
+      'Los robots de club y maestros abren como jugadores reales: sus primeras jugadas vienen de 22 621 partidas del Open Checkers Archive';
 
   @override
   String get licences => 'Licencias';
