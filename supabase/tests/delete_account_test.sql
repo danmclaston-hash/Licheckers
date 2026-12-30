@@ -94,7 +94,7 @@ select pg_temp.expect(not exists (select 1 from auth.users where email = 'free@x
 -- Moved money: books kept, person erased.
 select pg_temp.expect((select username::text like 'deleted_%' from public.profiles
   where id = '00000000-0000-0000-0000-0000000000d2'), 'name erased');
-select pg_temp.expect((select email like 'deleted_%' and encrypted_password = '' and banned_until = 'infinity'
+select pg_temp.expect((select email like 'deleted_%' and encrypted_password = '' and banned_until > now() + interval '50 years'
   from auth.users where id = '00000000-0000-0000-0000-0000000000d2'), 'sign-in erased and locked');
 select pg_temp.expect(not exists (select 1 from public.payout_details
   where user_id = '00000000-0000-0000-0000-0000000000d2'), 'payout details erased');

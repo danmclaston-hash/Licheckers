@@ -98,10 +98,11 @@ begin
     update public.profiles set username = gone, country = null where id = p_user;
     delete from auth.sessions where user_id = p_user;
     delete from auth.identities where user_id = p_user;
+    -- A real date, because the sign-in service cannot read 'infinity'.
     update auth.users
        set email = gone || '@deleted.invalid', phone = null,
            encrypted_password = '', raw_user_meta_data = '{}',
-           banned_until = 'infinity'
+           banned_until = now() + interval '100 years'
      where id = p_user;
     delete from public.account_deletions where user_id = p_user;
   else
