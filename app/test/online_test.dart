@@ -120,6 +120,16 @@ void main() {
       expect(g.mySide, black);
     });
 
+    test('"offline" means a lost connection, not one nobody asked for', () async {
+      final c = OnlineClient(
+          server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: 'g_z');
+      expect(c.offline, isFalse); // the app just opened
+      expect(a.offline, isFalse); // connected
+      c.connect();
+      await until(() => c.offline); // tried, and there is no server
+      c.dispose();
+    });
+
     test('after a drop the client reconnects and gets its game back', () async {
       final (ga, _) = await startGame();
       // Drop the connection: the app must find its game again.
