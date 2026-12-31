@@ -128,7 +128,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final theme = Theme.of(context);
     final steps = widget.lesson.steps;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.lesson.title(l))),
+      appBar: AppBar(
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.lesson.title(l), overflow: TextOverflow.ellipsis),
+          Text(variantName(l, widget.lesson.rules.id), style: theme.textTheme.bodySmall),
+        ]),
+      ),
       body: ListenableBuilder(
         listenable: _t,
         builder: (context, _) {
@@ -202,16 +207,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 }
 
-/// The list of lessons, with a tick on the finished ones.
+/// The lessons of one game, with a tick on the finished ones.
 class LessonList extends ConsumerWidget {
-  const LessonList({super.key});
+  final VariantRules rules;
+  const LessonList({super.key, required this.rules});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final done = ref.watch(lessonProgressProvider);
     return Column(children: [
-      for (final (i, lesson) in lessons.indexed)
+      for (final (i, lesson) in lessonsFor(rules).indexed)
         Card(
           margin: const EdgeInsets.only(bottom: 8),
           child: ListTile(

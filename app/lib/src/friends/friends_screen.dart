@@ -84,6 +84,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     final game = await showPlanGame(context, f.name,
         now: now, variant: ref.read(settingsProvider).variant);
     if (game == null || !mounted) return;
+    ref.read(settingsProvider.notifier).change((x) => x.copyWith(variant: game.variant));
     final l = context.l;
     await _do(() => _api.askGame(f.id, game.variant, game.pool, game.rated, game.at),
         l.requestSent);

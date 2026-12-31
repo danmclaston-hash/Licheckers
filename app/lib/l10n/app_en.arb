@@ -984,8 +984,6 @@
   "lsKing1": "Reach the far row and your man becomes a king.",
   "lsKing2": "Kings move and capture backwards too. Capture with your king.",
   "lsFlyTitle": "Flying kings",
-  "lsFly1": "In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!",
-  "lsMost1": "In International draughts you must take the most pieces. Find the capture that takes two.",
   "lsShotTitle": "Your first tactic: two for one",
   "lsShot1": "Give one man away so your opponent must take it. Then you take two! Find the move.",
   "lsWinTitle": "Winning the game",
@@ -1508,5 +1506,21 @@
       }
     }
   },
-  "lsCapture3": "A man moves only forward, but it may capture backward too. Take the piece behind your man."
+  "lsCapture3": "A man moves only forward, but it may capture backward too. Take the piece behind your man.",
+  "lsMoveStraight": "Men move one square straight forward or sideways. Tap your man, then tap a dot.",
+  "lsCaptureForward": "In this game a man captures forward only. It cannot take the piece behind it. Take the piece in front.",
+  "lsCaptureSide": "A man can also capture sideways, but never backward. Take the piece beside your man.",
+  "lsCapture8": "In this game men also capture in straight lines: ahead, back and sideways. Jump straight over the piece.",
+  "lsCaptureNoKing": "In this game a man may not capture a king. Leave the king and take the man.",
+  "lsChoiceTitle": "Which capture?",
+  "lsChoiceFree": "In this game you may choose any capture, even a smaller one. Here the bigger one is better: take two.",
+  "lsMostRule": "In this game you must take the most pieces you can. Find the capture that takes two.",
+  "lsMostKings": "If two captures take the same number, you must take the one with more kings. Take the king.",
+  "lsKingFirst": "If two captures take the same number, you must capture with your king, not with a man. Use your king.",
+  "lsHighestValue": "You must take the highest value. A king counts a little less than two men. So leave the king and take the two men.",
+  "lsKingShort": "In this game a king moves one square at a time, forward or backward. Move your king back to the marked square.",
+  "lsFlyRule": "In this game kings fly: they move many squares and capture from far away. Capture!",
+  "lsPromoStop": "When a man reaches the last row it becomes a king, and the move ends there. Capture and get your king.",
+  "lsPromoAsMan": "A man that only passes the last row during a capture stays a man. Take both pieces and see.",
+  "lsPromoAsKing": "A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces."
 }

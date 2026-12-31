@@ -173,7 +173,7 @@ class AppSettings {
 
   /// Choices that belong to this phone or computer, not to the player: a
   /// muted laptop must not mute the phone, and screens differ in size.
-  static const deviceOnly = {'version', 'sound', 'vibration', 'textScale', 'variant'};
+  static const deviceOnly = {'version', 'sound', 'vibration', 'textScale'};
 
   /// The part that follows the player to other devices.
   Map<String, dynamic> toAccount() =>

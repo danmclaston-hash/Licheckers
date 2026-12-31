@@ -1498,14 +1498,6 @@ class LFr extends L {
   String get lsFlyTitle => 'Dames volantes';
 
   @override
-  String get lsFly1 =>
-      'Aux dames internationales, russes et brésiliennes, les dames volent : elles parcourent plusieurs cases et prennent de loin. Prenez !';
-
-  @override
-  String get lsMost1 =>
-      'Aux dames internationales, il faut prendre le plus de pièces. Trouvez la prise de deux pièces.';
-
-  @override
   String get lsShotTitle => 'Votre premier coup tactique : deux pour un';
 
   @override
@@ -2607,4 +2599,67 @@ class LFr extends L {
   @override
   String get lsCapture3 =>
       'Un pion n\'avance que vers l\'avant, mais il peut aussi prendre en arrière. Prenez la pièce derrière votre pion.';
+
+  @override
+  String get lsMoveStraight =>
+      'Les pions avancent d\'une case tout droit ou sur le côté. Touchez votre pion, puis un point.';
+
+  @override
+  String get lsCaptureForward =>
+      'Dans ce jeu, un pion prend seulement vers l\'avant. Il ne peut pas prendre la pièce derrière lui. Prenez la pièce devant.';
+
+  @override
+  String get lsCaptureSide =>
+      'Un pion peut aussi prendre sur le côté, mais jamais en arrière. Prenez la pièce à côté de votre pion.';
+
+  @override
+  String get lsCapture8 =>
+      'Dans ce jeu, les pions prennent aussi en ligne droite : devant, derrière et sur le côté. Sautez tout droit par-dessus la pièce.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'Dans ce jeu, un pion ne peut pas prendre une dame. Laissez la dame et prenez le pion.';
+
+  @override
+  String get lsChoiceTitle => 'Quelle prise ?';
+
+  @override
+  String get lsChoiceFree =>
+      'Dans ce jeu, vous choisissez librement votre prise, même une plus petite. Ici la plus grande est meilleure : prenez-en deux.';
+
+  @override
+  String get lsMostRule =>
+      'Dans ce jeu, il faut prendre le plus de pièces possible. Trouvez la prise de deux pièces.';
+
+  @override
+  String get lsMostKings =>
+      'Si deux prises sont égales, il faut choisir celle qui prend le plus de dames. Prenez la dame.';
+
+  @override
+  String get lsKingFirst =>
+      'Si deux prises sont égales, il faut prendre avec la dame, pas avec un pion. Jouez votre dame.';
+
+  @override
+  String get lsHighestValue =>
+      'Il faut prendre la plus grande valeur. Une dame vaut un peu moins que deux pions. Laissez donc la dame et prenez les deux pions.';
+
+  @override
+  String get lsKingShort =>
+      'Dans ce jeu, une dame avance d\'une seule case, en avant ou en arrière. Reculez votre dame sur la case marquée.';
+
+  @override
+  String get lsFlyRule =>
+      'Dans ce jeu, les dames volent : elles parcourent plusieurs cases et prennent de loin. Prenez !';
+
+  @override
+  String get lsPromoStop =>
+      'Quand un pion atteint la dernière rangée, il devient une dame et le coup s\'arrête. Prenez et obtenez votre dame.';
+
+  @override
+  String get lsPromoAsMan =>
+      'Un pion qui ne fait que passer par la dernière rangée pendant une prise reste un pion. Prenez les deux pièces.';
+
+  @override
+  String get lsPromoAsKing =>
+      'Un pion qui atteint la dernière rangée pendant une prise devient dame aussitôt et continue comme dame. Prenez les deux pièces.';
 }

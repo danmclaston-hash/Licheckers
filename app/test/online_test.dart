@@ -77,6 +77,22 @@ void main() {
       return (await ga, await gb);
     }
 
+    test('online you play the game you chose, and only against the same choice', () async {
+      a.seek('english', const Pool(3, 2));
+      b.seek('russian', const Pool(3, 2));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect((a.games.length, b.games.length), (0, 0)); // two games: no pair
+      for (final v in Variants.all) {
+        final ga = a.started.first, gb = b.started.first;
+        a.seek(v.id, const Pool(3, 2));
+        b.seek(v.id, const Pool(3, 2));
+        final (x, y) = (await ga, await gb);
+        expect((x.game.rules, y.game.rules), (v, v));
+        x.abort();
+        await until(() => x.result != GameResult.ongoing && y.result != GameResult.ongoing);
+      }
+    });
+
     test('quick pairing opens the game for both; moves arrive', () async {
       final (ga, gb) = await startGame();
       expect(ga.id, gb.id);

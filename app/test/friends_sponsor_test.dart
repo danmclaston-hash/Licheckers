@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/l10n/app_localizations.dart' show lookupL;
+import 'package:licheckers/src/friends/plan_game_sheet.dart';
 import 'package:licheckers/src/friends/friends_api.dart';
 import 'package:licheckers/src/friends/friends_screen.dart';
 import 'package:licheckers/src/friends/leaderboard_screen.dart';
@@ -150,6 +151,15 @@ void main() {
     await tester.tap(find.text('Tell me about requests and games'));
     await tester.pumpAndSettle();
     expect(find.text('Notifications are on for this device'), findsOneWidget);
+  });
+
+  test('the proposed time of a planned game is never too soon', () {
+    for (var minute = 0; minute < 24 * 60; minute++) {
+      final now = DateTime(2026, 12, 31, 0, minute, 59);
+      final wait = proposedTime(now).difference(now);
+      expect(wait, greaterThanOrEqualTo(const Duration(minutes: 10)));
+      expect(wait, lessThanOrEqualTo(const Duration(minutes: 70)));
+    }
   });
 
   testWidgets('play a friend now, or plan it; a refusal is explained', (tester) async {

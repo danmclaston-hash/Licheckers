@@ -15,6 +15,7 @@ import 'package:licheckers/src/lessons/lesson_screen.dart';
 import 'package:licheckers/src/lessons/lessons.dart';
 import 'package:licheckers/src/puzzles/puzzle_screen.dart';
 import 'package:licheckers/src/puzzles/puzzle_store.dart';
+import 'package:licheckers/src/screens/learn_screen.dart';
 import 'package:licheckers/src/screens/games_screen.dart';
 import 'package:licheckers/src/screens/review_screen.dart';
 import 'package:licheckers/src/settings.dart';
@@ -52,27 +53,74 @@ Widget wrap(Widget child, SharedPreferences prefs, {String code = 'en'}) =>
 
 void main() {
   group('lessons', () {
-    for (final lesson in lessons) {
-      for (final (i, step) in lesson.steps.indexed) {
-        test('${lesson.id} step ${i + 1} can be done', () {
-          final p = step.position;
-          final moves = legalMoves(p);
-          expect(moves, isNotEmpty);
-          if (step.goal == Goal.line) {
-            var pos = p;
-            for (final s in step.line) {
-              final m = legalMoves(pos).firstWhere((m) => moveMatches(m, s));
-              pos = pos.apply(m);
+    for (final v in Variants.all) {
+      test('${v.id}: every step can be done, by the rules of this game', () {
+        for (final lesson in lessonsFor(v)) {
+          for (final (i, step) in lesson.steps.indexed) {
+            final why = '${lesson.id} step ${i + 1}';
+            expect(step.rules, same(v), reason: why);
+            final moves = legalMoves(step.position);
+            expect(moves, isNotEmpty, reason: why);
+            if (step.goal != Goal.line) {
+              expect(moves.any(step.done), isTrue, reason: why);
+              continue;
             }
-          } else {
-            expect(moves.any(step.done), isTrue);
+            // The tactic is the best move by far, and every answer is forced.
+            final best = Searcher().search(step.position, maxDepth: 9, timeMs: 20000, scoreAllMoves: true);
+            expect(moveMatches(best.best, step.line.first), isTrue, reason: why);
+            expect(best.score - best.root[1].score, greaterThan(100), reason: why);
+            var pos = step.position;
+            for (final (n, s) in step.line.indexed) {
+              final legal = legalMoves(pos);
+              if (n > 0) expect(legal, hasLength(1), reason: why);
+              pos = pos.apply(legal.firstWhere((m) => moveMatches(m, s)));
+            }
           }
-        });
-      }
+        }
+      });
     }
 
+    test('lessons teach what is special in each game', () {
+      final l = lookupL(const Locale('en'));
+      Set<String> texts(VariantRules v) =>
+          {for (final x in lessonsFor(v)) for (final s in x.steps) s.text(l)};
+      final teaches = {
+        l.lsCapture3: {'russian', 'brazilian', 'international', 'canadian', 'frisian'},
+        l.lsCaptureForward: {'english', 'italian', 'spanish'},
+        l.lsCaptureSide: {'turkish'},
+        l.lsCapture8: {'frisian'},
+        l.lsCaptureNoKing: {'italian'},
+        l.lsChoiceFree: {'russian', 'english'},
+        l.lsMostRule: {'brazilian', 'international', 'canadian', 'turkish', 'italian', 'spanish'},
+        l.lsMostKings: {'spanish'},
+        l.lsKingFirst: {'italian'},
+        l.lsHighestValue: {'frisian'},
+        l.lsKingShort: {'english', 'italian'},
+        l.lsFlyRule: {'russian', 'brazilian', 'international', 'canadian', 'frisian', 'spanish', 'turkish'},
+        l.lsPromoStop: {'english', 'italian', 'spanish'},
+        l.lsPromoAsMan: {'brazilian', 'international', 'canadian', 'frisian'},
+        l.lsPromoAsKing: {'russian', 'turkish'},
+      };
+      for (final MapEntry(key: text, value: games) in teaches.entries) {
+        expect({for (final v in Variants.all) if (texts(v).contains(text)) v.id}, games,
+            reason: text);
+      }
+    });
+
+    test('what the promotion lesson says is what happens', () {
+      for (final v in Variants.all) {
+        final step = lessonsFor(v).firstWhere((x) => x.id.endsWith('king')).steps.last;
+        final m = legalMoves(step.position).firstWhere(step.done);
+        expect((m.promote, m.captured.length), switch (v.midPromo) {
+          MidPromo.stop => (true, 1),
+          MidPromo.asMan => (false, 2),
+          MidPromo.asKing => (true, 2),
+        }, reason: v.id);
+      }
+    });
+
     test('a wrong move is caught, retry starts over', () {
-      final t = LessonTrainer(lessons.first.steps[1]); // reach the marked square
+      final t = LessonTrainer(lessonsFor(Variants.standard).first.steps[1]); // reach the marked square
       final wrong = t.game.legal.firstWhere((m) => !t.step.squares.contains(m.to));
       t.tap(wrong.from);
       t.tap(wrong.to);
@@ -201,11 +249,16 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final l = lookupL(Locale(code));
 
-      for (final lesson in lessons) {
+      for (final lesson in [for (final v in Variants.all) ...lessonsFor(v)]) {
         await tester.pumpWidget(wrap(LessonScreen(lesson: lesson), prefs, code: code));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: lesson.id);
       }
+
+      await tester.pumpWidget(wrap(const Scaffold(body: LearnScreen()), prefs, code: code));
+      await tester.pumpAndSettle();
+      expect(find.text(variantName(l, 'russian')), findsWidgets);
+      expect(tester.takeException(), isNull, reason: 'learn');
 
       await tester.pumpWidget(wrap(const PuzzleScreen(variant: 'english'), prefs, code: code));
       await tester.pumpAndSettle();

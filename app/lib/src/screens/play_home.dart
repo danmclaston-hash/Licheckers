@@ -23,6 +23,7 @@ import 'game_screen.dart';
 import 'games_screen.dart';
 import 'home.dart';
 import 'play_setup.dart';
+import 'variant_pill.dart';
 
 /// The Play page. The ways to play are grouped by kind, biggest first:
 /// online (when the game server is on), against the computer, and on one
@@ -44,7 +45,7 @@ class PlayHome extends ConsumerWidget {
     final rules = variantOf(ref.watch(settingsProvider).variant);
 
     final play = <Widget>[
-      _VariantPill(rules),
+      VariantPill(rules),
       const SizedBox(height: 12),
       OnlineSection(variant: rules.id),
       _ComputerCard(rules: rules),
@@ -265,80 +266,6 @@ class DailyPuzzleCard extends ConsumerWidget {
               icon: Icon(done ? Icons.replay : Icons.play_arrow_rounded),
               label: Text(done ? l.nextPuzzle : l.solvePuzzle),
             ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-/// Shows the chosen variant; tap to pick another (remembered next time).
-class _VariantPill extends ConsumerWidget {
-  final VariantRules rules;
-  const _VariantPill(this.rules);
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final t = Theme.of(context);
-    return Material(
-      color: t.colorScheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: t.colorScheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          isScrollControlled: true,
-          builder: (sheet) => SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * .8),
-              child: ListView(shrinkWrap: true, children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Text(l.chooseVariant, style: t.textTheme.titleMedium),
-                ),
-                for (final v in Variants.all)
-                  ListTile(
-                    title: Text(variantName(l, v.id),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(tagline(l, v)),
-                    trailing: v.id == rules.id
-                        ? Icon(Icons.check, color: t.colorScheme.primary)
-                        : null,
-                    onTap: () {
-                      ref
-                          .read(settingsProvider.notifier)
-                          .change((x) => x.copyWith(variant: v.id));
-                      Navigator.pop(sheet);
-                    },
-                  ),
-              ]),
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(children: [
-            Icon(Icons.grid_on, color: t.colorScheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(variantName(l, rules.id),
-                    style: t.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text(tagline(l, rules),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.bodySmall
-                        ?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              ]),
-            ),
-            const Icon(Icons.expand_more),
           ]),
         ),
       ),

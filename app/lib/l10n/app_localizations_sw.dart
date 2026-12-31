@@ -1495,14 +1495,6 @@ class LSw extends L {
   String get lsFlyTitle => 'Wafalme wanaoruka';
 
   @override
-  String get lsFly1 =>
-      'Katika dama za Kimataifa, Kirusi na Kibrazili wafalme huruka: husogea miraba mingi na kula kutoka mbali. Kula!';
-
-  @override
-  String get lsMost1 =>
-      'Katika dama za Kimataifa lazima ule vipande vingi zaidi. Tafuta kula kunakochukua viwili.';
-
-  @override
   String get lsShotTitle => 'Mbinu yako ya kwanza: mbili kwa moja';
 
   @override
@@ -2592,4 +2584,67 @@ class LSw extends L {
   @override
   String get lsCapture3 =>
       'Kipande husogea mbele tu, lakini kinaweza kula hata nyuma. Kula kipande kilicho nyuma ya kipande chako.';
+
+  @override
+  String get lsMoveStraight =>
+      'Vipande husogea mraba mmoja moja kwa moja mbele au pembeni. Gusa kipande chako, kisha gusa nukta.';
+
+  @override
+  String get lsCaptureForward =>
+      'Katika mchezo huu kipande hula mbele tu. Hakiwezi kula kipande kilicho nyuma yake. Kula kipande kilicho mbele.';
+
+  @override
+  String get lsCaptureSide =>
+      'Kipande kinaweza kula pembeni pia, lakini kamwe si nyuma. Kula kipande kilicho kando ya kipande chako.';
+
+  @override
+  String get lsCapture8 =>
+      'Katika mchezo huu vipande hula pia kwa mstari ulionyooka: mbele, nyuma na pembeni. Ruka moja kwa moja juu ya kipande.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'Katika mchezo huu kipande cha kawaida hakiruhusiwi kula mfalme. Acha mfalme, kula kipande cha kawaida.';
+
+  @override
+  String get lsChoiceTitle => 'Kula kupi?';
+
+  @override
+  String get lsChoiceFree =>
+      'Katika mchezo huu unachagua kula kokote, hata kudogo. Hapa kukubwa ni bora: kula viwili.';
+
+  @override
+  String get lsMostRule =>
+      'Katika mchezo huu lazima ule vipande vingi kadiri uwezavyo. Tafuta kula kunakochukua viwili.';
+
+  @override
+  String get lsMostKings =>
+      'Ikiwa kula kuwili ni sawa kwa idadi, lazima uchague kunakochukua wafalme wengi zaidi. Kula mfalme.';
+
+  @override
+  String get lsKingFirst =>
+      'Ikiwa kula kuwili ni sawa kwa idadi, lazima ule kwa mfalme, si kwa kipande cha kawaida. Tumia mfalme wako.';
+
+  @override
+  String get lsHighestValue =>
+      'Lazima uchukue thamani kubwa zaidi. Mfalme ana thamani kidogo chini ya vipande viwili. Acha mfalme, kula vipande viwili.';
+
+  @override
+  String get lsKingShort =>
+      'Katika mchezo huu mfalme husogea mraba mmoja tu kwa wakati, mbele au nyuma. Rudisha mfalme wako kwenye mraba ulioonyeshwa.';
+
+  @override
+  String get lsFlyRule =>
+      'Katika mchezo huu wafalme huruka: husogea miraba mingi na kula kutoka mbali. Kula!';
+
+  @override
+  String get lsPromoStop =>
+      'Kipande kikifika safu ya mwisho kinakuwa mfalme, na hatua inaishia hapo. Kula upate mfalme wako.';
+
+  @override
+  String get lsPromoAsMan =>
+      'Kipande kinachopita tu safu ya mwisho wakati wa kula hubaki kipande cha kawaida. Kula vyote viwili uone.';
+
+  @override
+  String get lsPromoAsKing =>
+      'Kipande kikifika safu ya mwisho wakati wa kula kinakuwa mfalme papo hapo, na kinaendelea kama mfalme. Kula vyote viwili.';
 }

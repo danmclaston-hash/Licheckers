@@ -1490,14 +1490,6 @@ class LEn extends L {
   String get lsFlyTitle => 'Flying kings';
 
   @override
-  String get lsFly1 =>
-      'In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!';
-
-  @override
-  String get lsMost1 =>
-      'In International draughts you must take the most pieces. Find the capture that takes two.';
-
-  @override
   String get lsShotTitle => 'Your first tactic: two for one';
 
   @override
@@ -2585,4 +2577,67 @@ class LEn extends L {
   @override
   String get lsCapture3 =>
       'A man moves only forward, but it may capture backward too. Take the piece behind your man.';
+
+  @override
+  String get lsMoveStraight =>
+      'Men move one square straight forward or sideways. Tap your man, then tap a dot.';
+
+  @override
+  String get lsCaptureForward =>
+      'In this game a man captures forward only. It cannot take the piece behind it. Take the piece in front.';
+
+  @override
+  String get lsCaptureSide =>
+      'A man can also capture sideways, but never backward. Take the piece beside your man.';
+
+  @override
+  String get lsCapture8 =>
+      'In this game men also capture in straight lines: ahead, back and sideways. Jump straight over the piece.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'In this game a man may not capture a king. Leave the king and take the man.';
+
+  @override
+  String get lsChoiceTitle => 'Which capture?';
+
+  @override
+  String get lsChoiceFree =>
+      'In this game you may choose any capture, even a smaller one. Here the bigger one is better: take two.';
+
+  @override
+  String get lsMostRule =>
+      'In this game you must take the most pieces you can. Find the capture that takes two.';
+
+  @override
+  String get lsMostKings =>
+      'If two captures take the same number, you must take the one with more kings. Take the king.';
+
+  @override
+  String get lsKingFirst =>
+      'If two captures take the same number, you must capture with your king, not with a man. Use your king.';
+
+  @override
+  String get lsHighestValue =>
+      'You must take the highest value. A king counts a little less than two men. So leave the king and take the two men.';
+
+  @override
+  String get lsKingShort =>
+      'In this game a king moves one square at a time, forward or backward. Move your king back to the marked square.';
+
+  @override
+  String get lsFlyRule =>
+      'In this game kings fly: they move many squares and capture from far away. Capture!';
+
+  @override
+  String get lsPromoStop =>
+      'When a man reaches the last row it becomes a king, and the move ends there. Capture and get your king.';
+
+  @override
+  String get lsPromoAsMan =>
+      'A man that only passes the last row during a capture stays a man. Take both pieces and see.';
+
+  @override
+  String get lsPromoAsKing =>
+      'A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces.';
 }

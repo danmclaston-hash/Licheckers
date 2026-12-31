@@ -95,8 +95,14 @@ class CloudSync {
 
     _applying = true;
     try {
-      if (saved['settings'] case final Map<String, dynamic> s when !keepMine) {
-        _ref.read(settingsProvider.notifier).change((mine) => mine.withAccount(s));
+      if (!keepMine) {
+        final s = saved['settings'];
+        _ref.read(settingsProvider.notifier).change((mine) => mine.withAccount({
+              // Another player used this device: start fresh, not with their
+              // game and look. Only the language stays.
+              if (other) ...const AppSettings().toAccount()..remove('locale'),
+              if (s is Map<String, dynamic>) ...s,
+            }));
       }
       final lessons = {
         if (saved['lessons'] case final List<dynamic> l) ...l.whereType<String>(),
