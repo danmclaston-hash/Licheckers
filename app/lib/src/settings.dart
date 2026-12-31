@@ -17,6 +17,9 @@ class AppSettings {
   final String boardTheme;
   final String pieceStyle;
 
+  /// Look at the board from your seat (3D) and not from above.
+  final bool view3d;
+
   /// Milliseconds a piece takes to slide one step. 0 = no animation.
   final int animMs;
   final SquareNames squareNames;
@@ -65,8 +68,9 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.appStyle = 'green',
-    this.boardTheme = 'walnut',
+    this.boardTheme = 'timber',
     this.pieceStyle = 'classic',
+    this.view3d = false,
     this.animMs = 220,
     this.squareNames = SquareNames.edges,
     this.showLegalMoves = true,
@@ -88,6 +92,7 @@ class AppSettings {
   // What the boards really use, after the accessibility choices.
   BoardTheme get shownBoard => boardThemeById(highContrast ? 'contrast' : boardTheme);
   PieceStyle get shownPieces => pieceStyleById(highContrast ? 'flat' : pieceStyle);
+  bool get shown3d => view3d && !highContrast;
   int get shownAnimMs => reduceMotion ? 0 : animMs;
 
   AppSettings copyWith({
@@ -95,6 +100,7 @@ class AppSettings {
     String? appStyle,
     String? boardTheme,
     String? pieceStyle,
+    bool? view3d,
     int? animMs,
     SquareNames? squareNames,
     bool? showLegalMoves,
@@ -117,6 +123,7 @@ class AppSettings {
         appStyle: appStyle ?? this.appStyle,
         boardTheme: boardTheme ?? this.boardTheme,
         pieceStyle: pieceStyle ?? this.pieceStyle,
+        view3d: view3d ?? this.view3d,
         animMs: animMs ?? this.animMs,
         squareNames: squareNames ?? this.squareNames,
         showLegalMoves: showLegalMoves ?? this.showLegalMoves,
@@ -140,6 +147,7 @@ class AppSettings {
         'appStyle': appStyle,
         'boardTheme': boardTheme,
         'pieceStyle': pieceStyle,
+        'view3d': view3d,
         'animMs': animMs,
         'squareNames': squareNames.name,
         'showLegalMoves': showLegalMoves,
@@ -182,6 +190,7 @@ class AppSettings {
       appStyle: j['appStyle'] as String? ?? d.appStyle,
       boardTheme: j['boardTheme'] as String? ?? d.boardTheme,
       pieceStyle: j['pieceStyle'] as String? ?? d.pieceStyle,
+      view3d: j['view3d'] as bool? ?? d.view3d,
       animMs: j['animMs'] as int? ?? d.animMs,
       squareNames: SquareNames.values.firstWhere(
           (m) => m.name == j['squareNames'],

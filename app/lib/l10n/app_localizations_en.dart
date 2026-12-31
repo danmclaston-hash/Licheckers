@@ -2417,4 +2417,31 @@ class LEn extends L {
   @override
   String get voiceSettingSub =>
       'Both players must say yes in each game. Sound is never kept.';
+
+  @override
+  String get board_timber => 'Real wood';
+
+  @override
+  String get board_marble => 'Marble';
+
+  @override
+  String get board_barkcloth => 'Bark cloth';
+
+  @override
+  String get piece_marble => 'Marble';
+
+  @override
+  String get piece_beads => 'Beads';
+
+  @override
+  String get piece_caps => 'Bottle tops';
+
+  @override
+  String get boardView => 'Board view';
+
+  @override
+  String get viewFlat => 'From above';
+
+  @override
+  String get view3d => '3D';
 }

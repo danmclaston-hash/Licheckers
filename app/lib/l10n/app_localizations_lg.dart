@@ -2437,4 +2437,31 @@ class LLg extends L {
   @override
   String get voiceSettingSub =>
       'Abazannyi bombi balina okukkiriza mu buli muzannyo. Eddoboozi terikuumibwa.';
+
+  @override
+  String get board_timber => 'Omuti gwennyini';
+
+  @override
+  String get board_marble => 'Mabbo';
+
+  @override
+  String get board_barkcloth => 'Olubugo';
+
+  @override
+  String get piece_marble => 'Mabbo';
+
+  @override
+  String get piece_beads => 'Obutiiti';
+
+  @override
+  String get piece_caps => 'Ebisaanikizo by\'eccupa';
+
+  @override
+  String get boardView => 'Endabika y\'olubaawo';
+
+  @override
+  String get viewFlat => 'Okuva waggulu';
+
+  @override
+  String get view3d => '3D';
 }

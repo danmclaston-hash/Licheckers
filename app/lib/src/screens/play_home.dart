@@ -231,7 +231,7 @@ class DailyPuzzleCard extends ConsumerWidget {
     final board = BoardView(
       position: z.position,
       theme: s.shownBoard,
-      style: s.shownPieces,
+      style: s.shownPieces, view3d: s.shown3d,
       squareNames: SquareNames.off,
       // Seen from the side that must find the moves.
       flipped: z.turn == black,

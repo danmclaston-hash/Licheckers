@@ -72,7 +72,7 @@ class BoardPage extends _Page {
             child: BoardView(
               position: _sample,
               theme: s.shownBoard,
-              style: s.shownPieces,
+              style: s.shownPieces, view3d: s.shown3d,
               squareNames: s.squareNames,
             ),
           ),
@@ -80,6 +80,20 @@ class BoardPage extends _Page {
         const SizedBox(height: 16),
         if (s.highContrast) SettingsNote(icon: Icons.contrast, text: l.contrastWins),
         SettingsGroup(children: [
+          SettingsBlock(
+            label: l.boardView,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                    value: false, label: Text(l.viewFlat), icon: const Icon(Icons.grid_view)),
+                ButtonSegment(
+                    value: true, label: Text(l.view3d), icon: const Icon(Icons.view_in_ar)),
+              ],
+              selected: {s.view3d},
+              onSelectionChanged: (v) => set((x) => x.copyWith(view3d: v.first)),
+            ),
+          ),
           SettingsBlock(
             label: l.board,
             child: Wrap(spacing: 8, runSpacing: 8, children: [

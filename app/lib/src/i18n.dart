@@ -94,6 +94,9 @@ String boardName(L l, String id) => switch (id) {
       'clear-blue' => l.board_clear_blue,
       'clear-red' => l.board_clear_red,
       'contrast' => l.board_contrast,
+      'timber' => l.board_timber,
+      'marble' => l.board_marble,
+      'barkcloth' => l.board_barkcloth,
       _ => id,
     };
 
@@ -103,6 +106,9 @@ String pieceName(L l, String id) => switch (id) {
       'glass' => l.piece_glass,
       'ruby' => l.piece_ruby,
       'flat' => l.piece_flat,
+      'marble' => l.piece_marble,
+      'beads' => l.piece_beads,
+      'caps' => l.piece_caps,
       _ => id,
     };
 

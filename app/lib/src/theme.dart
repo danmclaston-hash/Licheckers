@@ -314,11 +314,21 @@ enum SquareNames {
 class BoardTheme {
   final String id, name;
   final Color lightA, lightB, darkA, darkB, frame;
+
+  /// A rendered material (see art.dart): the picture's left half is for the
+  /// light squares, the right half for the dark ones. null = plain colours.
+  final String? art;
   const BoardTheme(this.id, this.name, this.lightA, this.lightB, this.darkA,
-      this.darkB, this.frame);
+      this.darkB, this.frame, {this.art});
 }
 
 const boardThemes = [
+  BoardTheme('timber', 'Real wood', Color(0xFFE9D3A4), Color(0xFFDDC48F),
+      Color(0xFFA4683C), Color(0xFF8E562F), Color(0xFF4A2C18), art: 'board_timber'),
+  BoardTheme('marble', 'Marble', Color(0xFFE4E4E3), Color(0xFFD9D9D9),
+      Color(0xFF2A6350), Color(0xFF235443), Color(0xFF16302A), art: 'board_marble'),
+  BoardTheme('barkcloth', 'Bark cloth', Color(0xFFDCC391), Color(0xFFD3B783),
+      Color(0xFF93552D), Color(0xFF834923), Color(0xFF3F2212), art: 'board_barkcloth'),
   BoardTheme('walnut', 'Walnut', Color(0xFFF0D9B5), Color(0xFFE3C79C),
       Color(0xFFB58863), Color(0xFF8F6645), Color(0xFF4A3526)),
   BoardTheme('forest', 'Forest', Color(0xFFEEEED2), Color(0xFFDDE0BD),
@@ -344,23 +354,36 @@ const boardThemes = [
 ];
 
 BoardTheme boardThemeById(String id) =>
-    boardThemes.firstWhere((t) => t.id == id, orElse: () => boardThemes.first);
+    boardThemes.firstWhere((t) => t.id == id, orElse: () => boardThemes.firstWhere((t) => t.id == 'walnut'));
 
-/// How the pieces are drawn. All are vector drawings (sharp at any size).
+/// How the pieces are drawn: as a simple drawing in these colours, or as a
+/// rendered picture (see art.dart).
 class PieceStyle {
   final String id, name;
   final Color whiteA, whiteB, blackA, blackB, crown;
   final bool glossy, flat;
+
+  /// Also use the rendered picture when looking from above.
+  final bool rendered;
   const PieceStyle(this.id, this.name, this.whiteA, this.whiteB, this.blackA,
       this.blackB, this.crown,
-      {this.glossy = false, this.flat = false});
+      {this.glossy = false, this.flat = false, this.rendered = false});
+
+  /// The picture of this set. The 3D board always needs one.
+  String get art => 'pieces_${flat ? 'classic' : id}';
 }
 
 const pieceStyles = [
   PieceStyle('classic', 'Classic', Color(0xFFFDFBF5), Color(0xFFD8D0BC),
       Color(0xFF4A4A4A), Color(0xFF1C1C1C), Color(0xFFE2B33C)),
   PieceStyle('wood', 'Wood', Color(0xFFF3D9A6), Color(0xFFC99A55),
-      Color(0xFF7A4526), Color(0xFF41200F), Color(0xFFFFD86B)),
+      Color(0xFF5A3322), Color(0xFF2A140B), Color(0xFFFFD86B), rendered: true),
+  PieceStyle('marble', 'Marble', Color(0xFFF1F1EF), Color(0xFFD5D5D3),
+      Color(0xFF3A3C40), Color(0xFF17181A), Color(0xFFE2B33C), rendered: true),
+  PieceStyle('beads', 'Beads', Color(0xFFF1E5CB), Color(0xFFD3BF97),
+      Color(0xFF5A4639), Color(0xFF2A1E17), Color(0xFFE2B33C), rendered: true),
+  PieceStyle('caps', 'Bottle tops', Color(0xFFF0F0EE), Color(0xFFCFCFCD),
+      Color(0xFF3F78B8), Color(0xFF1C447C), Color(0xFFE2B33C), rendered: true),
   PieceStyle('glass', 'Glass', Color(0xFFEAF6FF), Color(0xFF9CC6E8),
       Color(0xFFE8656F), Color(0xFF96222F), Color(0xFFFFE08A), glossy: true),
   PieceStyle('ruby', 'Ivory & Ruby', Color(0xFFFFF8E7), Color(0xFFE5D3A8),

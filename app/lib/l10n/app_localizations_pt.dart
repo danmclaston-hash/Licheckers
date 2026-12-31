@@ -2429,4 +2429,31 @@ class LPt extends L {
   @override
   String get voiceSettingSub =>
       'Os dois jogadores precisam aceitar em cada partida. O som nunca é guardado.';
+
+  @override
+  String get board_timber => 'Madeira real';
+
+  @override
+  String get board_marble => 'Mármore';
+
+  @override
+  String get board_barkcloth => 'Tecido de casca';
+
+  @override
+  String get piece_marble => 'Mármore';
+
+  @override
+  String get piece_beads => 'Miçangas';
+
+  @override
+  String get piece_caps => 'Tampinhas';
+
+  @override
+  String get boardView => 'Visão do tabuleiro';
+
+  @override
+  String get viewFlat => 'De cima';
+
+  @override
+  String get view3d => '3D';
 }

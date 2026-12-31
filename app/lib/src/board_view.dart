@@ -5,6 +5,7 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'art.dart';
 import 'theme.dart';
 
 /// Draws the board and pieces and animates the last move.
@@ -25,6 +26,9 @@ class BoardView extends StatefulWidget {
   final bool flipped;
   final BoardTheme theme;
   final PieceStyle style;
+
+  /// Look from the player's seat (see BoardCamera) and not from above.
+  final bool view3d;
 
   /// Time for one sliding step. 0 = no animation.
   final int animMs;
@@ -61,6 +65,7 @@ class BoardView extends StatefulWidget {
     required this.position,
     required this.theme,
     required this.style,
+    this.view3d = false,
     this.previous,
     this.lastMove,
     this.moveSerial = 0,
@@ -132,10 +137,15 @@ class _BoardViewState extends State<BoardView>
     super.dispose();
   }
 
+  void _artReady() {
+    if (mounted) setState(() {});
+  }
+
   /// The square under a point of the board, or null if outside.
   int? _squareAt(Offset p, double side) {
     final n = widget.position.size;
     final cell = side / n;
+    if (widget.view3d) p = BoardCamera(side).unproject(p, lift: .12 / n);
     var col = (p.dx / cell).floor();
     var row = (p.dy / cell).floor();
     if (row < 0 || col < 0 || row >= n || col >= n) return null;
@@ -171,15 +181,20 @@ class _BoardViewState extends State<BoardView>
     return Directionality(
       textDirection: TextDirection.ltr,
       child: AspectRatio(
-        aspectRatio: 1,
+        aspectRatio: widget.view3d ? 1 / BoardCamera.height : 1,
         child: LayoutBuilder(
           builder: (context, box) {
-            final side = box.biggest.shortestSide;
+            final tall = widget.view3d ? BoardCamera.height : 1.0;
+            final side = min(box.maxWidth, box.maxHeight / tall);
             final cell = side / n;
             final r = cell * .39;
             _sprites = _Sprites.ensure(
               _sprites,
               widget.style,
+              widget.view3d || widget.style.rendered
+                  ? Art.get(widget.style.art, _artReady)
+                  : null,
+              widget.view3d,
               r,
               dpr,
               widget.whiteLabel,
@@ -193,54 +208,67 @@ class _BoardViewState extends State<BoardView>
               widget.squareNames,
               widget.theme,
             );
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: widget.onTap == null
-                  ? null
-                  : (d) {
-                      final sq = _squareAt(d.localPosition, side);
-                      if (sq != null) widget.onTap!(sq);
-                    },
-              onPanStart: !canDrag
-                  ? null
-                  : (d) {
-                      final sq = _squareAt(d.localPosition, side);
-                      if (sq == null || !widget.onGrab!(sq)) return;
-                      _dragFrom = sq;
-                      _finger.value = d.localPosition;
-                      HapticFeedback.selectionClick();
-                      setState(() {});
-                    },
-              onPanUpdate: !canDrag
-                  ? null
-                  : (d) {
-                      if (_dragFrom != null) _finger.value = d.localPosition;
-                    },
-              onPanEnd: !canDrag ? null : (_) => _endDrag(side),
-              onPanCancel: !canDrag
-                  ? null
-                  : () {
-                      if (_dragFrom == null) return;
-                      _dragFrom = null;
-                      _finger.value = null;
-                      widget.onDragCancel?.call();
-                      setState(() {});
-                    },
-              child: Semantics(
-                label: '${widget.position.rules.name} board',
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size.square(side),
-                    painter: _BoardPainter(
-                      widget,
-                      _c,
-                      _finger,
-                      _dragFrom,
-                      _sprites!,
-                      _labels!,
-                      scheme.primary,
-                      scheme.secondary,
-                      scheme.tertiary,
+            final material = widget.theme.art;
+            final board = material == null
+                ? null
+                : Art.get(material, _artReady);
+            // A parent may give more room than the 3D board needs.
+            return Center(
+              child: SizedBox(
+                width: side,
+                height: side * tall,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: widget.onTap == null
+                      ? null
+                      : (d) {
+                          final sq = _squareAt(d.localPosition, side);
+                          if (sq != null) widget.onTap!(sq);
+                        },
+                  onPanStart: !canDrag
+                      ? null
+                      : (d) {
+                          final sq = _squareAt(d.localPosition, side);
+                          if (sq == null || !widget.onGrab!(sq)) return;
+                          _dragFrom = sq;
+                          _finger.value = d.localPosition;
+                          HapticFeedback.selectionClick();
+                          setState(() {});
+                        },
+                  onPanUpdate: !canDrag
+                      ? null
+                      : (d) {
+                          if (_dragFrom != null)
+                            _finger.value = d.localPosition;
+                        },
+                  onPanEnd: !canDrag ? null : (_) => _endDrag(side),
+                  onPanCancel: !canDrag
+                      ? null
+                      : () {
+                          if (_dragFrom == null) return;
+                          _dragFrom = null;
+                          _finger.value = null;
+                          widget.onDragCancel?.call();
+                          setState(() {});
+                        },
+                  child: Semantics(
+                    label: '${widget.position.rules.name} board',
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size(side, side * tall),
+                        painter: _BoardPainter(
+                          widget,
+                          _c,
+                          _finger,
+                          _dragFrom,
+                          _sprites!,
+                          _labels!,
+                          board,
+                          scheme.primary,
+                          scheme.secondary,
+                          scheme.tertiary,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -258,11 +286,17 @@ class _BoardViewState extends State<BoardView>
 /// piece on every animation frame keeps cheap phones smooth.
 class _Sprites {
   final PieceStyle style;
+
+  /// The rendered set, when it is used and loaded (see art.dart).
+  final ui.Image? art;
+  final bool view3d;
   final double r, dpr;
   final String? whiteLabel, blackLabel;
   final Map<int, ui.Image> images;
   _Sprites(
     this.style,
+    this.art,
+    this.view3d,
     this.r,
     this.dpr,
     this.whiteLabel,
@@ -273,9 +307,15 @@ class _Sprites {
   /// Half the picture's width, in board pixels (room for the shadow).
   double get half => r * 1.5;
 
+  /// Where the middle of the square is in the picture (from its top): from
+  /// the seat a piece stands up, so it needs more room above.
+  double get foot => view3d ? .68 : .5;
+
   static _Sprites ensure(
     _Sprites? old,
     PieceStyle style,
+    ui.Image? art,
+    bool view3d,
     double r,
     double dpr,
     String? wl,
@@ -283,6 +323,8 @@ class _Sprites {
   ) {
     if (old != null &&
         identical(old.style, style) &&
+        identical(old.art, art) &&
+        old.view3d == view3d &&
         (old.r - r).abs() < .5 &&
         old.dpr == dpr &&
         old.whiteLabel == wl &&
@@ -292,20 +334,64 @@ class _Sprites {
     old?.dispose();
     final images = <int, ui.Image>{};
     final px = (r * 3 * dpr).ceil();
-    for (final piece in const [wMan, wKing, bMan, bKing]) {
+    for (final (i, piece) in const [wMan, wKing, bMan, bKing].indexed) {
       final rec = ui.PictureRecorder();
       final canvas = Canvas(rec)..scale(dpr);
+      final label = sideOf(piece) == white ? wl : bl;
+      if (art != null) {
+        _stamp(canvas, art, i, view3d, r, style, label, isKing(piece));
+        images[piece] = rec.endRecording().toImageSync(px, px);
+        continue;
+      }
       paintPiece(
         canvas,
-        Offset(r * 1.5, r * 1.5),
+        // While the 3D picture loads, the drawing stands at the same foot.
+        Offset(r * 1.5, r * 3 * (view3d ? .68 : .5)),
         r,
         piece,
         style,
-        sideOf(piece) == white ? wl : bl,
+        label,
       );
       images[piece] = rec.endRecording().toImageSync(px, px);
     }
-    return _Sprites(style, r, dpr, wl, bl, images);
+    return _Sprites(style, art, view3d, r, dpr, wl, bl, images);
+  }
+
+  /// One piece of a rendered set, with the sponsor's name on it.
+  static void _stamp(
+    Canvas canvas,
+    ui.Image art,
+    int column,
+    bool view3d,
+    double r,
+    PieceStyle s,
+    String? label,
+    bool king,
+  ) {
+    final from = art.width / 4;
+    canvas.drawImageRect(
+      art,
+      Rect.fromLTWH(column * from, view3d ? from : 0, from, from),
+      Rect.fromLTWH(0, 0, r * 3, r * 3),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    // From the seat the standing crown covers the top of a king.
+    if (label == null || label.trim().isEmpty || (view3d && king)) return;
+    canvas
+      ..save()
+      ..translate(r * 1.5, r * (view3d ? 1.83 : 1.5));
+    if (view3d) canvas.scale(1, .79);
+    final light = column < 2;
+    _label(
+      canvas,
+      Offset.zero,
+      r,
+      label.trim().toUpperCase(),
+      light ? s.whiteA : s.blackA,
+      light ? s.whiteB : s.blackB,
+      king,
+    );
+    canvas.restore();
   }
 
   void dispose() {
@@ -356,16 +442,16 @@ class _Labels {
       final ink = (base.computeLuminance() > .5 ? Colors.black : Colors.white)
           .withValues(alpha: .85);
       TextPainter paint(String text, Color colour) => TextPainter(
-            text: TextSpan(
-              text: text,
-              style: TextStyle(
-                fontSize: max(10, cell * .2),
-                fontWeight: FontWeight.w700,
-                color: colour,
-              ),
-            ),
-            textDirection: TextDirection.ltr,
-          )..layout();
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontSize: max(10, cell * .2),
+            fontWeight: FontWeight.w700,
+            color: colour,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
       final pad = Offset(cell * .06, cell * .04);
       for (var sq = 0; sq < n * n; sq++) {
         final r0 = sq ~/ n, c0 = sq % n;
@@ -379,7 +465,10 @@ class _Labels {
           if (col == 0) items.add((at + pad, paint('${n - r0}', c)));
           if (row == n - 1) {
             final tp = paint(String.fromCharCode(97 + c0), c);
-            items.add((at + Offset(cell - tp.width - pad.dx, cell - tp.height - pad.dy), tp));
+            items.add((
+              at + Offset(cell - tp.width - pad.dx, cell - tp.height - pad.dy),
+              tp,
+            ));
           }
           continue;
         }
@@ -400,6 +489,9 @@ class _BoardPainter extends CustomPainter {
   final int? dragFrom;
   final _Sprites sprites;
   final _Labels labels;
+
+  /// The rendered material of the board (see BoardTheme.art), once loaded.
+  final ui.Image? board;
   final Color accent, warn, pre;
   _BoardPainter(
     this.w,
@@ -408,6 +500,7 @@ class _BoardPainter extends CustomPainter {
     this.dragFrom,
     this.sprites,
     this.labels,
+    this.board,
     this.accent,
     this.warn,
     this.pre,
@@ -417,8 +510,9 @@ class _BoardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rules = w.position.rules, n = rules.size;
     final cell = size.width / n;
-    final full = Offset.zero & size;
+    final full = Offset.zero & Size.square(size.width);
     final t = w.theme;
+    final camera = w.view3d ? BoardCamera(size.width) : null;
 
     Offset centre(int sq) {
       var row = sq ~/ n, col = sq % n;
@@ -438,11 +532,34 @@ class _BoardPainter extends CustomPainter {
       end: Alignment.bottomRight,
       colors: [a, b],
     ).createShader(full);
-    canvas.clipRRect(
-      RRect.fromRectAndRadius(full, Radius.circular(cell * .12)),
-    );
-    canvas.drawRect(full, Paint()..shader = grad(t.lightA, t.lightB));
-    final darkPaint = Paint()..shader = grad(t.darkA, t.darkB);
+    Paint material(Color a, Color b, int half) {
+      final art = board;
+      if (art == null) return Paint()..shader = grad(a, b);
+      final k = full.width / art.height;
+      final place = Matrix4.diagonal3Values(k, k, 1)
+        ..setTranslationRaw(-half * full.width, 0, 0);
+      return Paint()
+        ..filterQuality = FilterQuality.medium
+        ..shader = ImageShader(
+          art,
+          TileMode.clamp,
+          TileMode.clamp,
+          place.storage,
+        );
+    }
+
+    // Everything lying on the board is drawn flat; the camera tilts it.
+    canvas.save();
+    if (camera != null) {
+      _frame(canvas, camera);
+      canvas.transform(camera.matrix);
+    } else {
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(full, Radius.circular(cell * .12)),
+      );
+    }
+    canvas.drawRect(full, material(t.lightA, t.lightB, 0));
+    final darkPaint = material(t.darkA, t.darkB, 1);
     final linePaint = Paint()
       ..color = t.frame.withValues(alpha: .35)
       ..style = PaintingStyle.stroke
@@ -493,13 +610,44 @@ class _BoardPainter extends CustomPainter {
       tp.paint(canvas, at);
     }
 
-    // --- Pieces.
     final r = cell * .39;
     final animating = anim.value < 1 && m != null && w.previous != null;
+    if (camera != null) {
+      if (!animating) _hints(canvas, centre, square, cell, r);
+      canvas.restore();
+    }
+
+    // --- Pieces.
+    final standing = <(double, void Function())>[];
+    void piece(
+      Offset at,
+      double r,
+      int p, {
+      double opacity = 1,
+      double lift = 0,
+    }) {
+      if (camera == null) {
+        return _piece(canvas, at, r, p, opacity: opacity, lift: lift);
+      }
+      // Far ones first, so near pieces stand in front of them.
+      final k = camera.scale(at);
+      standing.add((
+        at.dy,
+        () => _piece(
+          canvas,
+          camera.project(at),
+          r * k,
+          p,
+          opacity: opacity,
+          lift: lift * 3 * k,
+        ),
+      ));
+    }
+
     if (!animating) {
       final b = w.position.board;
       for (var sq = 0; sq < b.length; sq++) {
-        if (b[sq] != 0 && sq != dragFrom) _piece(canvas, centre(sq), r, b[sq]);
+        if (b[sq] != 0 && sq != dragFrom) piece(centre(sq), r, b[sq]);
       }
     } else {
       final b = w.previous!.board;
@@ -515,88 +663,64 @@ class _BoardPainter extends CustomPainter {
         // There a jumped piece turns into a faint "ghost" until the end.
         final ghost = rules.removeAsJumped ? 0.0 : .35;
         if (ci < 0 || ci > seg) {
-          _piece(canvas, centre(sq), r, b[sq]);
+          piece(centre(sq), r, b[sq]);
         } else if (ci == seg) {
           // Being jumped right now: fade and shrink.
-          _piece(
-            canvas,
+          piece(
             centre(sq),
             r * (1 - .3 * local),
             b[sq],
             opacity: 1 - (1 - ghost) * local,
           );
         } else if (ghost > 0) {
-          _piece(canvas, centre(sq), r * .7, b[sq], opacity: ghost);
+          piece(centre(sq), r * .7, b[sq], opacity: ghost);
         }
       }
       // The moving piece hops from stop to stop.
       final a = centre(stops[seg]), z = centre(stops[seg + 1]);
       final hop = sin(pi * local);
-      var piece = b[m.from];
+      var moving = b[m.from];
       if (m.promote && seg == segs - 1 && local > .6) {
-        piece = sideOf(piece) == white ? wKing : bKing;
+        moving = sideOf(moving) == white ? wKing : bKing;
       }
-      _piece(
-        canvas,
+      piece(
         Offset.lerp(a, z, local)!,
         r * (1 + .14 * hop),
-        piece,
+        moving,
         lift: hop * cell * .12,
       );
     }
 
-    // --- Hints drawn above the pieces.
+    standing.sort((a, b) => a.$1.compareTo(b.$1));
+    for (final (_, draw) in standing) {
+      draw();
+    }
+
+    // --- Hints drawn above the pieces (in 3D the rings lie under them).
     if (!animating) {
-      for (final sq in w.marked) {
-        canvas.drawRect(
-          square(sq).deflate(cell * .04),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * .07
-            ..color = accent,
-        );
-      }
+      if (camera == null) _hints(canvas, centre, square, cell, r);
       final a = w.arrow;
-      if (a != null)
+      if (a != null) {
+        canvas.save();
+        if (camera != null) canvas.transform(camera.matrix);
         _arrow(canvas, [a.from, ...a.path].map(centre).toList(), cell);
-      for (final sq in w.mustMove) {
-        if (sq == w.selected) continue;
-        canvas.drawCircle(
-          centre(sq),
-          r * 1.08,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * .05
-            ..color = warn,
-        );
-      }
-      for (final sq in w.targets) {
-        canvas.drawCircle(
-          centre(sq),
-          cell * .15,
-          Paint()..color = accent.withValues(alpha: .85),
-        );
-        canvas.drawCircle(
-          centre(sq),
-          cell * .15,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = Colors.white.withValues(alpha: .7),
-        );
+        canvas.restore();
       }
     }
 
     // --- The piece being dragged follows the finger, a little bigger, and
     // the square under it lights up if the piece may land there.
-    final f = finger.value, from = dragFrom;
-    if (f != null && from != null) {
-      final piece = w.position.board[from];
+    final at = finger.value, from = dragFrom;
+    if (at != null && from != null) {
+      final f = camera == null ? at : camera.unproject(at, lift: .12 / n);
+      final held = w.position.board[from];
       final col = (f.dx / cell).floor(), row = (f.dy / cell).floor();
       if (row >= 0 && col >= 0 && row < n && col < n) {
         var sq = row * n + col;
         if (w.flipped) sq = (n - 1 - row) * n + (n - 1 - col);
         if (w.targets.contains(sq)) {
+          canvas.save();
+          if (camera != null) canvas.transform(camera.matrix);
           canvas.drawRect(
             square(sq),
             Paint()
@@ -604,9 +728,91 @@ class _BoardPainter extends CustomPainter {
               ..style = PaintingStyle.stroke
               ..strokeWidth = cell * .08,
           );
+          canvas.restore();
         }
       }
-      if (piece != 0) _piece(canvas, f, r * 1.18, piece, lift: cell * .1);
+      if (held != 0) {
+        final k = camera?.scale(f) ?? 1;
+        _piece(
+          canvas,
+          camera?.project(f) ?? f,
+          r * 1.18 * k,
+          held,
+          lift: cell * (camera == null ? .1 : .4) * k,
+        );
+      }
+    }
+    if (camera == null) canvas.restore();
+  }
+
+  /// The wooden edge of the 3D board, and its shadow on the table.
+  void _frame(Canvas canvas, BoardCamera c) {
+    const e = BoardCamera.frame;
+    final s = c.side;
+    Offset at(double x, double y) => c.project(Offset(x * s, y * s));
+    final top = [at(-e, -e), at(1 + e, -e), at(1 + e, 1 + e), at(-e, 1 + e)];
+    final down = Offset(0, BoardCamera.thickness * s);
+    final front = [top[3], top[2], top[2] + down, top[3] + down];
+    final edge = w.theme.frame;
+    canvas
+      ..drawPath(
+        Path()..addPolygon([...top.take(3), front[2], front[3]], true),
+        Paint()
+          ..color = Colors.black.withValues(alpha: .35)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .012),
+      )
+      ..drawPath(
+        Path()..addPolygon(top, true),
+        Paint()..color = Color.lerp(edge, Colors.white, .12)!,
+      )
+      ..drawPath(
+        Path()..addPolygon(front, true),
+        Paint()..color = Color.lerp(edge, Colors.black, .25)!,
+      );
+  }
+
+  /// Rings and dots: goals, pieces that must move, where a piece may go.
+  void _hints(
+    Canvas canvas,
+    Offset Function(int) centre,
+    Rect Function(int) square,
+    double cell,
+    double r,
+  ) {
+    for (final sq in w.marked) {
+      canvas.drawRect(
+        square(sq).deflate(cell * .04),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = cell * .07
+          ..color = accent,
+      );
+    }
+    for (final sq in w.mustMove) {
+      if (sq == w.selected) continue;
+      canvas.drawCircle(
+        centre(sq),
+        r * (w.view3d ? 1.2 : 1.08),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = cell * .05
+          ..color = warn,
+      );
+    }
+    for (final sq in w.targets) {
+      canvas.drawCircle(
+        centre(sq),
+        cell * .15,
+        Paint()..color = accent.withValues(alpha: .85),
+      );
+      canvas.drawCircle(
+        centre(sq),
+        cell * .15,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = Colors.white.withValues(alpha: .7),
+      );
     }
   }
 
@@ -623,10 +829,11 @@ class _BoardPainter extends CustomPainter {
     if (img == null) return;
     final scale = r / sprites.r;
     final half = sprites.half * scale;
-    final dst = Rect.fromCenter(
-      center: c - Offset(0, lift * .5),
-      width: half * 2,
-      height: half * 2,
+    final dst = Rect.fromLTWH(
+      c.dx - half,
+      c.dy - lift * .5 - half * 2 * sprites.foot,
+      half * 2,
+      half * 2,
     );
     final src = Rect.fromLTWH(
       0,

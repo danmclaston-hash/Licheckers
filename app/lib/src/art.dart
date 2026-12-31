@@ -1,0 +1,89 @@
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+
+/// The rendered pictures of pieces and boards (assets/art, made by
+/// tools/pieces3d). Each is read once and kept: a board needs them on every
+/// frame. Until one is ready the board draws its plain colours.
+abstract final class Art {
+  static final _ready = <String, ui.Image>{};
+  static final _loading = <String, Future<void>>{};
+
+  /// The picture, or null while it loads; then [onReady] is called once.
+  static ui.Image? get(String name, void Function() onReady) {
+    final image = _ready[name];
+    if (image == null) {
+      (_loading[name] ??= _load(name)).then((_) {
+        if (_ready.containsKey(name)) onReady();
+      });
+    }
+    return image;
+  }
+
+  static Future<void> _load(String name) async {
+    try {
+      final data = await rootBundle.load('assets/art/$name.webp');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      _ready[name] = (await codec.getNextFrame()).image;
+    } catch (_) {
+      _loading.remove(name); // try again the next time it is asked for
+    }
+  }
+}
+
+/// The 3D board: where a point of the flat board (0..[side] both ways) is on
+/// the screen when you look at the board from your seat. The angle is the one
+/// the pieces were rendered with.
+class BoardCamera {
+  final double side;
+  const BoardCamera(this.side);
+
+  static const _angle = 52 * pi / 180, _distance = 3.2;
+  static final _sin = sin(_angle), _cos = cos(_angle);
+
+  /// The frame around the squares, and the thickness of the board, both in
+  /// parts of the side.
+  static const frame = .03, thickness = .035;
+
+  /// Chosen so that the near edge fills the width.
+  static final _zoom = .985 * (_distance - (.5 + frame) * _cos) / (1 + 2 * frame);
+  static const _middle = .335;
+
+  /// Height of the picture in parts of its width.
+  static const height = .765;
+
+  /// For Canvas.transform: draws anything flat lying on the board.
+  Float64List get matrix {
+    final w0 = _distance + _cos / 2, wy = -_cos / side;
+    return Float64List(16)
+      ..[0] = _zoom
+      ..[4] = side / 2 * wy
+      ..[12] = -_zoom * side / 2 + side / 2 * w0
+      ..[5] = _zoom * _sin + _middle * side * wy
+      ..[13] = -_zoom * _sin * side / 2 + _middle * side * w0
+      ..[7] = wy
+      ..[10] = 1
+      ..[15] = w0;
+  }
+
+  /// How big things are at this place: near ones bigger.
+  double scale(Offset flat) => _zoom / (_distance - (flat.dy / side - .5) * _cos);
+
+  Offset project(Offset flat) {
+    final k = scale(flat);
+    return Offset((flat.dx - side / 2) * k + side / 2,
+        (flat.dy - side / 2) * _sin * k + _middle * side);
+  }
+
+  /// The point of the board under a finger. People touch the top of a piece,
+  /// which stands [lift] (in parts of the side) above the board.
+  Offset unproject(Offset screen, {double lift = 0}) {
+    final y = screen.dy / side - _middle;
+    // Solve y = zoom * (v * sin - lift * cos) / (distance - v * cos).
+    final v = (y * _distance + _zoom * lift * _cos) / (_zoom * _sin + y * _cos);
+    final flat = Offset(0, (v + .5) * side);
+    return Offset((screen.dx - side / 2) / scale(flat) + side / 2, flat.dy);
+  }
+}

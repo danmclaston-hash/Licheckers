@@ -101,7 +101,7 @@ class VariantRulesScreen extends ConsumerWidget {
             child: BoardView(
               position: Position.initial(rules),
               theme: s.shownBoard,
-              style: s.shownPieces,
+              style: s.shownPieces, view3d: s.shown3d,
               squareNames: s.squareNames,
             ),
           ),

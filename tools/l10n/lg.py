@@ -472,4 +472,13 @@ T.update({
 "voiceTalking": "{name} ayogera",
 "voiceSetting": "Eddoboozi n'emikwano ne mu mpaka",
 "voiceSettingSub": "Abazannyi bombi balina okukkiriza mu buli muzannyo. Eddoboozi terikuumibwa.",
+"board_timber": "Omuti gwennyini",
+"board_marble": "Mabbo",
+"board_barkcloth": "Olubugo",
+"piece_marble": "Mabbo",
+"piece_beads": "Obutiiti",
+"piece_caps": "Ebisaanikizo by'eccupa",
+"boardView": "Endabika y'olubaawo",
+"viewFlat": "Okuva waggulu",
+"view3d": "3D",
 })

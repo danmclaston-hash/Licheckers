@@ -2426,4 +2426,31 @@ class LSw extends L {
   @override
   String get voiceSettingSub =>
       'Wachezaji wote wawili lazima wakubali kila mchezo. Sauti haihifadhiwi.';
+
+  @override
+  String get board_timber => 'Mbao halisi';
+
+  @override
+  String get board_marble => 'Marumaru';
+
+  @override
+  String get board_barkcloth => 'Kitambaa cha gome';
+
+  @override
+  String get piece_marble => 'Marumaru';
+
+  @override
+  String get piece_beads => 'Shanga';
+
+  @override
+  String get piece_caps => 'Vifuniko vya chupa';
+
+  @override
+  String get boardView => 'Mwonekano wa ubao';
+
+  @override
+  String get viewFlat => 'Kutoka juu';
+
+  @override
+  String get view3d => '3D';
 }

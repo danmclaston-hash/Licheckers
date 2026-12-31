@@ -470,4 +470,13 @@ T.update({
 "voiceTalking": "{name} está falando",
 "voiceSetting": "Voz com amigos e em torneios",
 "voiceSettingSub": "Os dois jogadores precisam aceitar em cada partida. O som nunca é guardado.",
+"board_timber": "Madeira real",
+"board_marble": "Mármore",
+"board_barkcloth": "Tecido de casca",
+"piece_marble": "Mármore",
+"piece_beads": "Miçangas",
+"piece_caps": "Tampinhas",
+"boardView": "Visão do tabuleiro",
+"viewFlat": "De cima",
+"view3d": "3D",
 })

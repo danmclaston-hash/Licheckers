@@ -203,7 +203,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
             moveSerial: t.moveSerial,
             flipped: z.turn == black,
             theme: s.shownBoard,
-            style: s.shownPieces,
+            style: s.shownPieces, view3d: s.shown3d,
             animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: t.selected,
