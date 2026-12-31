@@ -1730,10 +1730,6 @@ class LFr extends L {
   String get errNoChallenge => 'Ce code n\'est pas valide ou a expiré.';
 
   @override
-  String get errOwnChallenge =>
-      'C\'est votre propre invitation. Envoyez-la à un ami.';
-
-  @override
   String get errNeedsAccount => 'Connectez-vous pour faire cela.';
 
   @override
@@ -2662,4 +2658,111 @@ class LFr extends L {
   @override
   String get lsPromoAsKing =>
       'Un pion qui atteint la dernière rangée pendant une prise devient dame aussitôt et continue comme dame. Prenez les deux pièces.';
+
+  @override
+  String get errInviteTaken =>
+      'Quelqu\'un d\'autre utilise ce lien en ce moment.';
+
+  @override
+  String get watchNoGame =>
+      'Cette partie est finie ou n\'est pas ouverte aux spectateurs.';
+
+  @override
+  String get watchFull => 'Trop de monde regarde cette partie.';
+
+  @override
+  String get watchClosed =>
+      'Les joueurs ont fermé cette partie aux spectateurs.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name veut laisser des gens regarder cette partie.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'En attente de l\'accord de $name.';
+  }
+
+  @override
+  String get letWatch => 'Laisser des gens regarder cette partie';
+
+  @override
+  String get letWatchSub =>
+      'Les deux joueurs doivent accepter, et un seul peut arrêter à tout moment. Les spectateurs ne lisent pas votre chat et ne peuvent pas vous écrire.';
+
+  @override
+  String get letWatchTour =>
+      'Les parties de tournoi sont ouvertes à tous les spectateurs.';
+
+  @override
+  String get nextWhite => 'À la prochaine partie, vous jouez les blancs.';
+
+  @override
+  String get nextBlack => 'À la prochaine partie, vous jouez les noirs.';
+
+  @override
+  String get coloursSwap =>
+      'C\'est pour la première partie. Si vous rejouez, les couleurs s\'échangent.';
+
+  @override
+  String scoreIs(String points) {
+    return 'Score $points';
+  }
+
+  @override
+  String get watchChat => 'Chat des spectateurs. Les joueurs ne le voient pas.';
+
+  @override
+  String get setWatch => 'Laisser des gens regarder mes parties';
+
+  @override
+  String get setWatchSub =>
+      'Pour les parties contre de nouveaux adversaires. Une partie avec un ami reste privée tant que vous n\'avez pas accepté tous les deux. Le bouton œil la ferme à tout moment.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name a ouvert votre lien, mais n\'est plus là. La partie commence quand vous êtes là tous les deux.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'En attente de $name. La partie commence toute seule.';
+  }
+
+  @override
+  String get inviteStays =>
+      'Vous pouvez quitter cette page ou fermer l\'app. Le lien marche 24 heures, et nous vous montrons quand votre ami est là.';
+
+  @override
+  String get inviteCancel => 'Annuler ce lien';
+
+  @override
+  String inviteHere(String name) {
+    return '$name est là. Touchez pour jouer !';
+  }
+
+  @override
+  String get inviteYours => 'Votre lien d\'invitation est ouvert';
+
+  @override
+  String get liveTitle => 'Parties en direct';
+
+  @override
+  String get livePlaying => 'En cours';
+
+  @override
+  String get liveNone => 'Aucune partie ouverte pour le moment';
+
+  @override
+  String get liveNoneSub =>
+      'Une partie apparaît ici quand les deux joueurs acceptent les spectateurs. Les parties de tournoi y sont toujours.';
+
+  @override
+  String watchersN(int n) {
+    return '$n spectateurs';
+  }
+
+  @override
+  String get watchLink => 'Copier le lien pour regarder';
 }

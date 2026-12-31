@@ -1727,9 +1727,6 @@ class LPt extends L {
   String get errNoChallenge => 'Esse código não é válido ou expirou.';
 
   @override
-  String get errOwnChallenge => 'É o seu próprio convite. Envie-o a um amigo.';
-
-  @override
   String get errNeedsAccount => 'Entre na conta para fazer isto.';
 
   @override
@@ -2652,4 +2649,109 @@ class LPt extends L {
   @override
   String get lsPromoAsKing =>
       'Uma pedra que chega à última fila durante uma captura torna-se dama logo e continua como dama. Capture as duas peças.';
+
+  @override
+  String get errInviteTaken => 'Outra pessoa está a usar este link agora.';
+
+  @override
+  String get watchNoGame =>
+      'Esta partida acabou ou não está aberta a espetadores.';
+
+  @override
+  String get watchFull => 'Há demasiadas pessoas a ver esta partida.';
+
+  @override
+  String get watchClosed =>
+      'Os jogadores fecharam esta partida aos espetadores.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name quer deixar pessoas ver esta partida.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'À espera de que $name aceite.';
+  }
+
+  @override
+  String get letWatch => 'Deixar pessoas ver esta partida';
+
+  @override
+  String get letWatchSub =>
+      'Os dois jogadores têm de aceitar, e um só pode parar a qualquer momento. Quem vê não lê o vosso chat nem vos pode escrever.';
+
+  @override
+  String get letWatchTour => 'As partidas de torneio estão abertas a todos.';
+
+  @override
+  String get nextWhite => 'Na próxima partida joga com as brancas.';
+
+  @override
+  String get nextBlack => 'Na próxima partida joga com as pretas.';
+
+  @override
+  String get coloursSwap =>
+      'Isto é para a primeira partida. Quando jogarem de novo, trocam de cor.';
+
+  @override
+  String scoreIs(String points) {
+    return 'Pontos $points';
+  }
+
+  @override
+  String get watchChat => 'Chat de quem está a ver. Os jogadores não o veem.';
+
+  @override
+  String get setWatch => 'Deixar pessoas ver as minhas partidas';
+
+  @override
+  String get setWatchSub =>
+      'Para partidas contra novos adversários. Uma partida com um amigo fica privada até ambos aceitarem. O botão do olho fecha-a a qualquer momento.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name abriu o seu link, mas saiu. A partida começa quando estiverem os dois aqui.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'À espera de $name. A partida começa sozinha.';
+  }
+
+  @override
+  String get inviteStays =>
+      'Pode sair desta página ou fechar a app. O link funciona durante 24 horas e mostramos quando o seu amigo chegar.';
+
+  @override
+  String get inviteCancel => 'Cancelar este link';
+
+  @override
+  String inviteHere(String name) {
+    return '$name está aqui. Toque para jogar!';
+  }
+
+  @override
+  String get inviteYours => 'O seu link de convite está aberto';
+
+  @override
+  String get liveTitle => 'Partidas ao vivo';
+
+  @override
+  String get livePlaying => 'A decorrer agora';
+
+  @override
+  String get liveNone => 'Não há partidas abertas agora';
+
+  @override
+  String get liveNoneSub =>
+      'Uma partida aparece aqui quando os dois jogadores deixam ver. As de torneio estão sempre aqui.';
+
+  @override
+  String watchersN(int n) {
+    return '$n a ver';
+  }
+
+  @override
+  String get watchLink => 'Copiar o link para ver';
 }

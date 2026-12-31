@@ -40,6 +40,13 @@ class PrivacyPage extends ConsumerWidget {
           onChanged: (v) =>
               ref.read(settingsProvider.notifier).change((x) => x.copyWith(voice: v)),
         ),
+        SettingsSwitch(
+          title: l.setWatch,
+          sub: l.setWatchSub,
+          value: s.letWatch,
+          onChanged: (v) =>
+              ref.read(settingsProvider.notifier).change((x) => x.copyWith(letWatch: v)),
+        ),
         SettingsRow(
           icon: Icons.policy_outlined,
           title: l.privacyPolicy,

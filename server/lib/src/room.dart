@@ -16,7 +16,11 @@ class RoomTimes {
   /// Each player must make their first move within this time, or the game
   /// is cancelled with no rating change.
   final Duration firstMove;
+
+  /// How much later people watch a tournament with an entry fee.
+  final Duration paidWatch;
   const RoomTimes({
+    this.paidWatch = paidWatchDelay,
     this.reconnectGrace = const Duration(seconds: 60),
     this.firstMove = const Duration(seconds: 30),
   });
@@ -41,6 +45,20 @@ class Room {
   final bool canTalk;
   final voiceOn = [false, false];
 
+  /// Does white, does black, let people watch? (Not asked in a tournament.)
+  final List<bool> letWatch;
+
+  /// What watchers see comes this much later.
+  final Duration watchDelay;
+
+  /// Games in a row of these two: which one this is, and the points of each
+  /// player (by id) so far.
+  final int number;
+  final Map<String, double> points;
+
+  /// The invite link that started this game.
+  final String? invite;
+
   /// Called once when the game ends.
   final void Function(Room room) onEnd;
 
@@ -52,7 +70,19 @@ class Room {
 
   final spectators = <Conn>{};
   final chat = <Map<String, Object?>>[];
+
+  /// The people who watch have a chat of their own. The players never see
+  /// it, so nobody can tell them a move.
+  final watchChat = <Map<String, Object?>>[];
   final _limit = [ChatLimiter(), ChatLimiter()];
+  final _watchLimit = <String, ChatLimiter>{};
+
+  /// Players who closed the finished game.
+  final _closed = <int>{};
+
+  /// With a [watchDelay]: the game as the watchers see it now.
+  GameSnapshot? _seen;
+  int _countSent = 0;
   final _voiceLimit = [
     for (var i = 0; i < 2; i++) ChatLimiter(perWindow: 8, window: const Duration(seconds: 60)),
   ];
@@ -89,9 +119,17 @@ class Room {
     required this.isOnline,
     this.tournament,
     this.canTalk = false,
+    List<bool> letWatch = const [false, false],
+    this.watchDelay = Duration.zero,
+    this.number = 1,
+    Map<String, double> points = const {},
+    this.invite,
     this.times = const RoomTimes(),
   })  : game = Game(rules),
+        letWatch = [...letWatch],
+        points = {...points},
         left = [baseMin * 60000, baseMin * 60000] {
+    if (watchDelay > Duration.zero) _seen = snapshot();
     _armFirstMove();
   }
 
@@ -108,6 +146,9 @@ class Room {
         'tour': ?tournament,
         'talk': canTalk,
         'voice': voiceOn,
+        'watch': letWatch,
+        'no': number,
+        'points': points,
         'moves': [for (final m in game.moves) encodeMove(m)],
         'left': left,
         'thinking': thinking,
@@ -130,6 +171,7 @@ class Room {
       _goneSince[side] = DateTime.now();
     }
     if (clockRunning) _turnStart = DateTime.now();
+    if (_seen != null) _seen = snapshot();
     _armFirstMove();
     _armFlag();
   }
@@ -173,16 +215,96 @@ class Room {
         clockRunning: clockRunning,
         result: result,
         reason: reason,
-        voice: canTalk ? voiceOn : null,
+        voice: canTalk ? [...voiceOn] : null,
+        watch: tournament == null ? [...letWatch] : null,
+        watchers: spectators.length,
+        number: number,
+        score: score,
       );
 
-  /// Send to both players and everyone watching.
-  void broadcast(Map<String, Object?> msg) {
+  /// The points of white and of black in the finished games of this series.
+  List<double> get score => [points[whiteId.id] ?? 0, points[blackId.id] ?? 0];
+
+  void toPlayers(Map<String, Object?> msg) {
     toUser(whiteId.id, msg);
     toUser(blackId.id, msg);
+  }
+
+  void _toWatchers(Map<String, Object?> msg) {
     for (final c in spectators) {
       c.send(msg);
     }
+  }
+
+  /// Send to both players and everyone watching (them perhaps later).
+  void broadcast(Map<String, Object?> msg) {
+    toPlayers(msg);
+    if (watchDelay == Duration.zero) return _toWatchers(msg);
+    final then = snapshot();
+    Timer(watchDelay, () {
+      _seen = then;
+      _toWatchers(msg);
+    });
+  }
+
+  // ---- watching ----
+
+  /// May people watch? Tournament games always; others when both players
+  /// let them.
+  bool get open => tournament != null || (letWatch[white_] && letWatch[black_]);
+
+  Map<String, Object?> _watchState([String type = Msg.gameState]) =>
+      {'t': type, 'game': (_seen ?? snapshot()).toJson(), 'chat': watchChat};
+
+  /// Returns an error code, or null when [c] is watching now.
+  String? watch(Conn c, {String type = Msg.gameState}) {
+    if (!open) return ErrorCode.watchClosed;
+    if (!spectators.contains(c) && spectators.length >= maxWatchers) return ErrorCode.watchFull;
+    spectators.add(c);
+    c.watching.add(id);
+    c.send(_watchState(type));
+    return null;
+  }
+
+  void unwatch(Conn c) {
+    spectators.remove(c);
+    c.watching.remove(id);
+  }
+
+  /// The whole game again, for a player or somebody who watches it.
+  String? sync(Conn c) {
+    if (spectators.contains(c)) {
+      c.send(_watchState());
+    } else if (sideOf(c.who!.id) != null) {
+      c.send({'t': Msg.gameState, 'game': snapshot().toJson(), 'chat': chat});
+    } else {
+      return ErrorCode.noSuchGame;
+    }
+    return null;
+  }
+
+  /// One player opens the game for watching, or closes it (one is enough).
+  String? allowWatch(String userId, bool on) {
+    final side = sideOf(userId);
+    if (side == null || tournament != null) return ErrorCode.badMessage;
+    letWatch[side] = on;
+    toPlayers({'t': Msg.watchState, 'game': id, 'on': [...letWatch]});
+    if (!open) {
+      _toWatchers({'t': Msg.watchClosed, 'game': id});
+      for (final c in spectators.toList()) {
+        unwatch(c);
+      }
+    }
+    return null;
+  }
+
+  /// Tell everybody how many watch, when it changed (the hub asks often).
+  void sendCount() {
+    if (_countSent == spectators.length) return;
+    _countSent = spectators.length;
+    final msg = {'t': Msg.watchCount, 'game': id, 'n': _countSent};
+    toPlayers(msg);
+    _toWatchers(msg);
   }
 
   void sendState() => broadcast({'t': Msg.gameState, 'game': snapshot().toJson()});
@@ -354,9 +476,25 @@ class Room {
 
   // ---- presence ----
 
+  /// After the end: is this player still here for another game?
+  bool canPlayAgain(int side) => !_closed.contains(side) && isOnline(idOf(side));
+
+  void _tellHere(int side) => toUser(
+      idOf(1 - side), {'t': Msg.rivalHere, 'game': id, 'on': canPlayAgain(side)});
+
+  /// The player closed the finished game: no more games in a row.
+  String? close(String userId) {
+    final side = sideOf(userId);
+    if (side == null || !over) return ErrorCode.noSuchGame;
+    if (_closed.add(side)) _tellHere(side);
+    return null;
+  }
+
   void playerLeft(String userId) {
     final side = sideOf(userId);
-    if (side == null || over || _goneSince.containsKey(side)) return;
+    if (side == null) return;
+    if (over) return _tellHere(side);
+    if (_goneSince.containsKey(side)) return;
     _goneSince[side] = DateTime.now();
     toUser(idOf(1 - side), {
       't': Msg.opponentGone,
@@ -368,8 +506,9 @@ class Room {
   void playerBack(String userId) {
     final side = sideOf(userId);
     if (side == null) return;
+    if (over) return _tellHere(side);
     if (_goneSince.remove(side) == null) return;
-    if (!over) toUser(idOf(1 - side), {'t': Msg.opponentBack, 'game': id});
+    toUser(idOf(1 - side), {'t': Msg.opponentBack, 'game': id});
   }
 
   /// The opponent has been gone longer than the grace time: win.
@@ -389,22 +528,35 @@ class Room {
 
   // ---- chat ----
 
-  String? say(String userId, {String? text, String? preset}) {
-    final side = sideOf(userId);
-    if (side == null) return ErrorCode.badMessage; // watchers only read
-    if (!_limit[side].allow()) return ErrorCode.tooFast;
-    final Map<String, Object?> line;
+  /// A player writes to the opponent; a watcher to the other watchers.
+  String? say(Conn c, {String? text, String? preset}) {
+    final who = c.who!;
+    final side = sideOf(who.id);
+    if (side == null && !spectators.contains(c)) return ErrorCode.badMessage;
+    final limit =
+        side == null ? _watchLimit.putIfAbsent(who.id, ChatLimiter.new) : _limit[side];
+    if (!limit.allow()) return ErrorCode.tooFast;
+    final Map<String, Object?> said;
     if (preset != null) {
       if (!presets.contains(preset)) return ErrorCode.badMessage;
-      line = {'t': Msg.chatLine, 'game': id, 'from': side, 'preset': preset};
+      said = {'preset': preset};
     } else {
+      // Free text to strangers needs an account that can be stopped.
+      if (side == null && who.guest) return ErrorCode.needsAccount;
       final clean = cleanChat(text ?? '');
       if (clean == null) return null;
-      line = {'t': Msg.chatLine, 'game': id, 'from': side, 'text': clean};
+      said = {'text': clean};
     }
-    chat.add(line);
-    if (chat.length > 100) chat.removeAt(0);
-    broadcast(line);
+    final line = {
+      't': Msg.chatLine,
+      'game': id,
+      if (side == null) 'name': who.name else 'from': side,
+      ...said,
+    };
+    final list = side == null ? watchChat : chat;
+    list.add(line);
+    if (list.length > 100) list.removeAt(0);
+    side == null ? _toWatchers(line) : toPlayers(line);
     return null;
   }
 
@@ -415,7 +567,7 @@ class Room {
     final side = sideOf(userId);
     if (side == null || !canTalk) return ErrorCode.voiceOff;
     voiceOn[side] = on;
-    broadcast({'t': Msg.voiceState, 'game': id, 'on': voiceOn});
+    toPlayers({'t': Msg.voiceState, 'game': id, 'on': voiceOn});
     return null;
   }
 
@@ -445,6 +597,11 @@ class Room {
     drawOfferBy = takebackBy = null;
     _flag?.cancel();
     _firstMove?.cancel();
+    if (why != EndReason.aborted) {
+      final w = switch (r) { GameResult.whiteWins => 1.0, GameResult.blackWins => 0.0, _ => .5 };
+      points[whiteId.id] = score[white_] + w;
+      points[blackId.id] = score[black_] + 1 - w;
+    }
     onEnd(this);
     broadcast({
       't': Msg.gameEnd,
@@ -452,6 +609,7 @@ class Room {
       'result': r.name,
       'reason': why,
       'ratings': ?ratingChange,
+      'score': score,
     });
   }
 

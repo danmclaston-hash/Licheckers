@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
+import 'package:licheckers_shared/licheckers_shared.dart' show paidWatchDelay;
 
 import '../board_view.dart';
 import '../i18n.dart';
@@ -269,3 +270,7 @@ class SponsorStrip extends StatelessWidget {
     );
   }
 }
+
+/// How late people watch the games of a tournament (the server decides it).
+String watchLine(L l, int fee) =>
+    fee > 0 ? l.watchDelayed(paidWatchDelay.inSeconds) : l.watchNoDelay;

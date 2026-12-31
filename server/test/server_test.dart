@@ -149,8 +149,7 @@ void main() {
     final b = await Client.connect(port, token: 'u2:Kato');
     a.send({'t': Msg.challengeCreate, 'variant': 'international', 'base': 10, 'inc': 5, 'colour': 'white'});
     final code = (await a.next(Msg.challengeMade))['code'] as String;
-    a.send({'t': Msg.challengeAccept, 'code': code});
-    expect((await a.next(Msg.error))['code'], ErrorCode.ownChallenge);
+    a.send({'t': Msg.challengeAccept, 'code': code}); // the own link: just the waiting room
     b.send({'t': Msg.challengeAccept, 'code': code});
     final g = (await a.next(Msg.gameState))['game'] as Map;
     expect((g['white'] as Map)['name'], 'Amina');
@@ -172,22 +171,15 @@ void main() {
     await b.close();
   });
 
-  test('chat is cleaned and reaches watchers; watchers cannot write', () async {
+  test('chat is cleaned; quick messages arrive', () async {
     final (a, b, id) = await pairUp(rated: false);
-    final watcher = await Client.connect(port, token: 'u3:Nakato');
-    watcher.send({'t': Msg.watch, 'game': id});
-    await watcher.next(Msg.gameState);
     a.send({'t': Msg.chat, 'game': id, 'text': 'call me 0772 123 456'});
-    final line = await watcher.next(Msg.chatLine);
-    expect(line['text'], 'call me [number]');
+    expect((await b.next(Msg.chatLine))['text'], 'call me [number]');
     b.send({'t': Msg.chat, 'game': id, 'preset': 'goodLuck'});
     expect((await a.next(Msg.chatLine, where: (m) => m['preset'] != null))['preset'],
         'goodLuck');
-    watcher.send({'t': Msg.chat, 'game': id, 'text': 'hi'});
-    expect((await watcher.next(Msg.error))['code'], ErrorCode.badMessage);
-    for (final c in [a, b, watcher]) {
-      await c.close();
-    }
+    await a.close();
+    await b.close();
   });
 
   test('reconnect: the game comes back; after the grace time a win can be claimed',
@@ -471,6 +463,10 @@ void main() {
     final game = (await a.next(Msg.gameState))['game'] as Map<String, dynamic>;
     final id = game['id'];
     expect(game['voice'], [false, false]);
+    for (final c in [a, b]) {
+      c.send({'t': Msg.watchAllow, 'game': id, 'on': true});
+    }
+    await a.next(Msg.watchState, where: (m) => !(m['on'] as List).contains(false));
     w.send({'t': Msg.watch, 'game': id});
     await w.next(Msg.gameState);
     final clip = {'t': Msg.voiceClip, 'game': id, 'ms': 2000, 'data': 'A' * 60000};
@@ -573,13 +569,13 @@ void main() {
     a.send({'t': Msg.challengeCreate, 'variant': 'english', 'base': -5, 'inc': 0});
     expect((await a.next(Msg.error))['code'], ErrorCode.badMessage);
     final codes = <String>[];
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i <= Invite.perPlayer; i++) {
       a.send({'t': Msg.challengeCreate, 'variant': 'english', 'base': 3, 'inc': 0});
       codes.add((await a.next(Msg.challengeMade))['code'] as String);
     }
     final b = await Client.connect(port, token: 'u2:Kato');
     b.send({'t': Msg.challengeAccept, 'code': codes.first});
-    expect((await b.next(Msg.error))['code'], ErrorCode.noSuchChallenge, reason: 'one invitation at a time');
+    expect((await b.next(Msg.error))['code'], ErrorCode.noSuchChallenge, reason: 'the oldest link made room');
     for (var i = 0; i < 120; i++) {
       a.send({'t': Msg.sync, 'game': 'x'});
     }

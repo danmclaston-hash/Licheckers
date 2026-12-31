@@ -199,9 +199,7 @@ class _Body extends ConsumerWidget {
                 Text(l.pointsLine),
                 const SizedBox(height: 6),
                 Text(d.voiceAllowed ? l.voiceOn : l.voiceOff),
-                Text(d.spectatorDelaySec == 0
-                    ? l.watchNoDelay
-                    : l.watchDelayed(d.spectatorDelaySec)),
+                Text(watchLine(l, d.feeUgx)),
               ]),
             ),
 

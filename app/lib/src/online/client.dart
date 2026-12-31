@@ -17,6 +17,26 @@ class Me {
   const Me(this.id, this.name, this.guest);
 }
 
+/// An invite link of ours, or one we opened: its waiting room.
+class Invite {
+  final String code, variant;
+  final Pool pool;
+
+  /// We made it (and may end it).
+  final bool mine;
+
+  /// Who else has been in the room, and are they in it now?
+  final String? other;
+  final bool otherHere;
+  const Invite(this.code, this.variant, this.pool,
+      {required this.mine, this.other, this.otherHere = false});
+
+  factory Invite.fromJson(Map<String, dynamic> j) => Invite(
+      j['code'] as String, j['variant'] as String,
+      Pool((j['base'] as num).toInt(), (j['inc'] as num).toInt()),
+      mine: j['mine'] == true, other: j['other'] as String?, otherHere: j['otherHere'] == true);
+}
+
 /// The app's one connection to the game server. It reconnects by itself
 /// (waiting a little longer after each failure), and after a reconnect the
 /// server sends back any game still going on.
@@ -44,8 +64,22 @@ class OnlineClient extends ChangeNotifier {
   /// What the lobby is doing: seeking a game in this pool, or null.
   String? seeking;
 
-  /// The code of the friend challenge we created and are waiting on.
+  /// The link we just made (its waiting room opens with it).
   String? challengeCode;
+
+  /// Every open link we made or opened, by code.
+  final invites = <String, Invite>{};
+
+  /// The link whose game is about to open.
+  String? starting;
+
+  /// The waiting room on the screen now.
+  String? _room;
+  bool isIn(String code) => _room == code;
+
+  /// Somebody came into the waiting room of a link while we are elsewhere.
+  final _called = StreamController<Invite>.broadcast();
+  Stream<Invite> get called => _called.stream;
 
   /// The last error code from the server (shown once, then cleared).
   String? error;
@@ -63,7 +97,7 @@ class OnlineClient extends ChangeNotifier {
 
   WebSocketChannel? _ch;
   StreamSubscription<dynamic>? _sub;
-  Timer? _retry, _ping;
+  Timer? _retry, _ping, _alive;
   int _failures = 0;
   bool _wanted = false;
 
@@ -92,9 +126,30 @@ class OnlineClient extends ChangeNotifier {
     }
   }
 
+  /// The app is on the screen again. A phone cuts the connection of an app
+  /// in the background, often without telling it: check, and come back at
+  /// once instead of waiting for the next try.
+  void wake() {
+    if (!_wanted) return;
+    if (link == Link.off) {
+      _retry?.cancel();
+      _failures = 0;
+      return connect();
+    }
+    if (link != Link.online) return;
+    _alive?.cancel();
+    _alive = Timer(const Duration(seconds: 4), () {
+      _ch?.sink.close();
+      _failures = 0;
+      _onClosed();
+    });
+    _raw({'t': Msg.ping});
+  }
+
   void disconnect() {
     _wanted = false;
     _retry?.cancel();
+    _alive?.cancel();
     _ping?.cancel();
     _sub?.cancel();
     _ch?.sink.close();
@@ -112,6 +167,7 @@ class OnlineClient extends ChangeNotifier {
   }
 
   void _onClosed() {
+    _alive?.cancel();
     _ping?.cancel();
     _sub?.cancel();
     _ch = null;
@@ -128,6 +184,7 @@ class OnlineClient extends ChangeNotifier {
 
   void _onData(dynamic data) {
     if (data is! String) return;
+    _alive?.cancel(); // anything at all: the connection works
     Map<String, dynamic> m;
     try {
       m = jsonDecode(data) as Map<String, dynamic>;
@@ -148,6 +205,8 @@ class OnlineClient extends ChangeNotifier {
         link = Link.online;
         _failures = 0;
         _lobby(m['lobby'] as Map<String, dynamic>?);
+        invites.clear();
+        ((m['invites'] as List?) ?? const []).cast<Map<String, dynamic>>().forEach(_invite);
         _ping?.cancel();
         _ping = Timer.periodic(const Duration(seconds: 25), (_) => _raw({'t': Msg.ping}));
         for (final msg in _resend.values) {
@@ -159,10 +218,19 @@ class OnlineClient extends ChangeNotifier {
         seeking = m['pool'] as String?;
       case Msg.challengeMade:
         challengeCode = m['code'] as String?;
+      case Msg.inviteState:
+        _invite(m);
+      case Msg.inviteGone:
+        invites.remove(m['code']);
+        if (m['played'] == true) starting = m['code'] as String?;
       case Msg.gameState || Msg.tvGame:
         _gameState(m);
       case Msg.error:
         error = m['code'] as String?;
+        if (m['for'] == Msg.watch) {
+          _resend.removeWhere((k, _) => k == 'watch:$_opening');
+          _opening = null;
+        }
         final id = m['game'] as String?;
         // A refused move: get the true state of the game again.
         if (m['for'] == Msg.move) {
@@ -175,6 +243,12 @@ class OnlineClient extends ChangeNotifier {
         if (g != null) g.handle(m);
     }
     notifyListeners();
+  }
+
+  void _invite(Map<String, dynamic> m) {
+    final i = Invite.fromJson(m), before = invites[i.code];
+    invites[i.code] = i;
+    if (i.otherHere && !(before?.otherHere ?? false) && i.code != _room) _called.add(i);
   }
 
   void _lobby(Map<String, dynamic>? m) {
@@ -199,16 +273,20 @@ class OnlineClient extends ChangeNotifier {
       challengeCode = null;
       _resend.remove('seek');
       _resend.remove('match');
+      _resend.remove('invite');
       if (snap.result == GameResult.ongoing) _started.add(g);
-    } else if (m['t'] == Msg.tvGame) {
+    } else if (_opening == snap.id) {
+      _opening = null;
       _started.add(g);
     }
   }
 
   // ---- lobby actions ----
 
-  void seek(String variant, Pool pool, {bool rated = true}) {
-    final msg = {'t': Msg.seek, 'variant': variant, 'base': pool.base, 'inc': pool.inc, 'rated': rated};
+  /// [watch]: people may watch the game, if the opponent agrees too.
+  void seek(String variant, Pool pool, {bool rated = true, bool watch = true}) {
+    final msg = {'t': Msg.seek, 'variant': variant, 'base': pool.base, 'inc': pool.inc,
+        'rated': rated, 'watch': watch};
     _resend['seek'] = msg;
     seeking = pool.id;
     send(msg);
@@ -226,12 +304,29 @@ class OnlineClient extends ChangeNotifier {
       send({'t': Msg.challengeCreate, 'variant': variant, 'base': pool.base, 'inc': pool.inc,
             'rated': rated, 'colour': colour});
 
-  void acceptChallenge(String code) => send({'t': Msg.challengeAccept, 'code': code.trim()});
+  /// We are in the waiting room of this link. When the other player is
+  /// there too, the game starts.
+  void enterInvite(String code) {
+    connect();
+    _room = code;
+    challengeCode = starting = null;
+    error = null;
+    final msg = {'t': Msg.challengeAccept, 'code': code};
+    _resend['invite'] = msg;
+    send(msg);
+  }
 
-  void cancelChallenge() {
-    final c = challengeCode;
-    if (c != null) send({'t': Msg.challengeCancel, 'code': c});
-    challengeCode = null;
+  /// We left the waiting room; the link stays open.
+  void leaveInvite(String code) {
+    if (_room == code) _room = null;
+    _resend.remove('invite');
+    send({'t': Msg.inviteAway, 'code': code});
+  }
+
+  /// End our link, or give up our place in a friend's.
+  void cancelInvite(String code) {
+    invites.remove(code);
+    send({'t': Msg.challengeCancel, 'code': code});
     notifyListeners();
   }
 
@@ -249,7 +344,23 @@ class OnlineClient extends ChangeNotifier {
     send({'t': Msg.matchLeave, 'id': id});
   }
 
-  void watchTv([String? variant]) => send({'t': Msg.tv, 'variant': ?variant});
+  /// The game we asked to watch; it opens when the server sends it.
+  String? _opening;
+
+  void watch(String game) {
+    connect();
+    final known = games[game];
+    if (known != null) return _started.add(known);
+    _opening = game;
+    error = null;
+    final msg = {'t': Msg.watch, 'game': game};
+    _resend['watch:$game'] = msg;
+    send(msg);
+  }
+
+  /// Ask for the open games being played now (the answer is in [messages]).
+  void askLive({String? variant, String? tour}) =>
+      send({'t': Msg.live, 'variant': ?variant, 'tour': ?tour});
 
   void watchTournament(String id) {
     final msg = {'t': Msg.tourWatch, 'id': id};
@@ -270,7 +381,12 @@ class OnlineClient extends ChangeNotifier {
 
   /// Forget a finished or watched game.
   void close(OnlineGame g) {
-    if (g.spectating) send({'t': Msg.unwatch, 'game': g.id});
+    if (g.spectating) {
+      _resend.remove('watch:${g.id}');
+      send({'t': Msg.unwatch, 'game': g.id});
+    } else {
+      send({'t': Msg.gameLeave, 'game': g.id});
+    }
     games.remove(g.id);
     g.dispose();
   }
@@ -279,6 +395,7 @@ class OnlineClient extends ChangeNotifier {
   void dispose() {
     disconnect();
     _started.close();
+    _called.close();
     _messages.close();
     super.dispose();
   }

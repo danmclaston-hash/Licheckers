@@ -137,6 +137,14 @@ select pg_temp.as_user(4);
 select pg_temp.sponsored('s4', '{"mode":"single","nameA":"Our partner"}');
 select pg_temp.expect((select sponsor_state from public.tournaments where id = 's4') = 'approved', 'the owner approves the own ones');
 
+-- ---- the game server calls a player to an invite link; players cannot ----
+reset role;
+set role service_role;
+insert into public.notices (user_id, kind, data) values (pg_temp.id(2), 'invite_here', '{"name":"kato","code":"abcd2345"}');
+reset role;
+select pg_temp.expect(exists (select 1 from public.notices where kind = 'invite_here'), 'the server may call');
+select pg_temp.expect(not has_table_privilege('authenticated', 'public.notices', 'insert'), 'a player may not');
+
 -- ---- an erased account with money history keeps no friends ----
 select public._erase_account(pg_temp.id(1));
 select pg_temp.expect(not exists (select 1 from public.friend_links where pg_temp.id(1) in (a, b)), 'friends erased');

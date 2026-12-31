@@ -15,8 +15,12 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Hold to talk, only after both players say yes | Works |
 | Live games and tournaments survive a new release or a crash | Works |
 | 8 piece sets, 13 boards, view from above and 3D view | Works |
-| Friends, games now or at a time, browser notifications, leaderboard | Built. Goes live with the two database changes named 20270101 |
-| Sponsor look, approved by the owner, with a count of views and taps | Built. Needs the same database changes |
+| Friends, games now or at a time, browser notifications, leaderboard | Works |
+| Sponsor look, approved by the owner, with a count of views and taps | Works |
+| Lessons and rules for each of the 9 games; everybody starts with Russian | Works |
+| Invite links: a waiting room that stays open for 24 hours, also when the app closes | Works |
+| Games in a row: colours swap every game, the points add up | Works |
+| Live games: watch with the permission of both players, tournaments always open (20 seconds late with an entry fee), a chat for the people watching | Works |
 | Notifications in the Android app | **Not built.** Needs a Firebase project |
 
 ### Bugs found and fixed on 31 December

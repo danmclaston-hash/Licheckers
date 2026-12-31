@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:checkers_core/checkers_core.dart';
 import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/material.dart';
@@ -107,8 +105,8 @@ class PlayHome extends ConsumerWidget {
 
 void _startLocal(BuildContext context, WidgetRef ref, VariantRules rules, BotProfile? bot,
     {TimeControl? clock}) {
-  final side = Random().nextBool() ? white : black; // fair: random colour
-  ref.read(gameProvider).start(GameSetup(rules, bot, side, clock: clock));
+  final game = ref.read(gameProvider);
+  game.start(GameSetup(rules, bot, game.nextSide, clock: clock));
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
 }
 

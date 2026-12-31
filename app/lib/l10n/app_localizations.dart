@@ -3044,12 +3044,6 @@ abstract class L {
   /// **'That code is not valid or has expired.'**
   String get errNoChallenge;
 
-  /// No description provided for @errOwnChallenge.
-  ///
-  /// In en, this message translates to:
-  /// **'That is your own invite. Send it to a friend.'**
-  String get errOwnChallenge;
-
   /// No description provided for @errNeedsAccount.
   ///
   /// In en, this message translates to:
@@ -4669,6 +4663,174 @@ abstract class L {
   /// In en, this message translates to:
   /// **'A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces.'**
   String get lsPromoAsKing;
+
+  /// No description provided for @errInviteTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else is using this link now.'**
+  String get errInviteTaken;
+
+  /// No description provided for @watchNoGame.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is over, or it is not open for watching.'**
+  String get watchNoGame;
+
+  /// No description provided for @watchFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many people are watching this game.'**
+  String get watchFull;
+
+  /// No description provided for @watchClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The players closed this game for watching.'**
+  String get watchClosed;
+
+  /// No description provided for @letWatchAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to let people watch this game.'**
+  String letWatchAsks(String name);
+
+  /// No description provided for @letWatchWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to say yes.'**
+  String letWatchWaiting(String name);
+
+  /// No description provided for @letWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Let people watch this game'**
+  String get letWatch;
+
+  /// No description provided for @letWatchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Both players must say yes, and one can stop it at any time. People who watch cannot read your chat or write to you.'**
+  String get letWatchSub;
+
+  /// No description provided for @letWatchTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Tournament games are open for everybody to watch.'**
+  String get letWatchTour;
+
+  /// No description provided for @nextWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Next game you play White.'**
+  String get nextWhite;
+
+  /// No description provided for @nextBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Next game you play Black.'**
+  String get nextBlack;
+
+  /// No description provided for @coloursSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'This is for the first game. When you play again, you swap colours.'**
+  String get coloursSwap;
+
+  /// No description provided for @scoreIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {points}'**
+  String scoreIs(String points);
+
+  /// No description provided for @watchChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat of the people watching. The players do not see it.'**
+  String get watchChat;
+
+  /// No description provided for @setWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Let people watch my games'**
+  String get setWatch;
+
+  /// No description provided for @setWatchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For games against new opponents. A game with a friend stays private until you both say yes. The eye button in a game closes it at any time.'**
+  String get setWatchSub;
+
+  /// No description provided for @inviteLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opened your link, but is away now. The game starts when you are both here.'**
+  String inviteLeft(String name);
+
+  /// No description provided for @inviteWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}. The game starts by itself.'**
+  String inviteWait(String name);
+
+  /// No description provided for @inviteStays.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this page or close the app. The link works for 24 hours, and we show you when your friend is here.'**
+  String get inviteStays;
+
+  /// No description provided for @inviteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this link'**
+  String get inviteCancel;
+
+  /// No description provided for @inviteHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is here. Tap to play!'**
+  String inviteHere(String name);
+
+  /// No description provided for @inviteYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite link is open'**
+  String get inviteYours;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live games'**
+  String get liveTitle;
+
+  /// No description provided for @livePlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Being played now'**
+  String get livePlaying;
+
+  /// No description provided for @liveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open games right now'**
+  String get liveNone;
+
+  /// No description provided for @liveNoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A game shows here when both players let people watch. Tournament games are always here.'**
+  String get liveNoneSub;
+
+  /// No description provided for @watchersN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} watching'**
+  String watchersN(int n);
+
+  /// No description provided for @watchLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link to watch'**
+  String get watchLink;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -159,7 +159,7 @@ void main() {
       a.createChallenge('russian', const Pool(5, 3), colour: 'white');
       await until(() => a.challengeCode != null);
       final gb = b.started.first;
-      b.acceptChallenge(a.challengeCode!);
+      b.enterInvite(a.challengeCode!);
       final g = await gb;
       expect(g.snap.variant, 'russian');
       expect(g.mySide, black);
