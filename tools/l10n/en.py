@@ -550,4 +550,5 @@ T.update({
 "sponsorWaiting": "The sponsor waits for approval. Players do not see it yet.",
 "sponsorRefused": "The sponsor was refused: {why}. The sponsor fee is back in your wallet.",
 "sponsorNumbers": "Seen by {seen} players, opened by {tapped}",
+"lsCapture3": "A man moves only forward, but it may capture backward too. Take the piece behind your man.",
 })

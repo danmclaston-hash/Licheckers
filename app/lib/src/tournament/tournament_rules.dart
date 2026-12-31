@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/painting.dart';
 
 import '../theme.dart';
@@ -213,7 +214,7 @@ bool linkOk(String s) =>
 
 class TournamentDraft {
   String name = '';
-  String variantId = 'english';
+  String variantId = Variants.standardId;
   TFormat format = TFormat.arena;
   ClockType clock = ClockType.blitz;
   int baseMin = 3;

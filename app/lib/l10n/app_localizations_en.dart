@@ -2581,4 +2581,8 @@ class LEn extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Seen by $seen players, opened by $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'A man moves only forward, but it may capture backward too. Take the piece behind your man.';
 }

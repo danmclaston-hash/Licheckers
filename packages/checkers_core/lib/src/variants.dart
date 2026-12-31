@@ -99,8 +99,13 @@ abstract final class Variants {
     kingEndgame: KingEndgameRule(threePieces: 16, fewerPieces: 5),
   );
 
+  /// The game everybody starts with, until they choose another one.
+  static const standardId = 'russian';
+  static final standard = byId(standardId);
+
+  /// In the order the app shows them.
   static const all = [
-    english, international, brazilian, russian, italian, spanish,
+    russian, english, international, brazilian, italian, spanish,
     turkish, frisian, canadian,
   ];
 

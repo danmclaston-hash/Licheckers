@@ -2597,4 +2597,8 @@ class LEs extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Visto por $seen jugadores, abierto por $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'Una ficha solo avanza hacia delante, pero también puede capturar hacia atrás. Captura la pieza que está detrás de tu ficha.';
 }

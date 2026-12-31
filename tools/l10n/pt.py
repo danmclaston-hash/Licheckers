@@ -518,4 +518,5 @@ T.update({
 "sponsorWaiting": "O patrocinador aguarda aprovação. Os jogadores ainda não o veem.",
 "sponsorRefused": "O patrocinador foi recusado: {why}. A taxa voltou para a sua carteira.",
 "sponsorNumbers": "Visto por {seen} jogadores, aberto por {tapped}",
+"lsCapture3": "Uma pedra anda só para a frente, mas também pode capturar para trás. Capture a peça atrás da sua pedra.",
 })

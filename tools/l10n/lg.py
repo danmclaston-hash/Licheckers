@@ -520,4 +520,5 @@ T.update({
 "sponsorWaiting": "Omuvujjirizi alinda okukkirizibwa. Abazannyi tebannamulaba.",
 "sponsorRefused": "Omuvujjirizi agaaniddwa: {why}. Ssente zikomyewo mu nsawo yo.",
 "sponsorNumbers": "Alabiddwa abazannyi {seen}, agguddwawo {tapped}",
+"lsCapture3": "Akabaale katambula mu maaso gokka, naye kasobola okulya n'emabega. Lya akali emabega w'akabaale ko.",
 })

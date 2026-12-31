@@ -4579,6 +4579,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Seen by {seen} players, opened by {tapped}'**
   String sponsorNumbers(String seen, String tapped);
+
+  /// No description provided for @lsCapture3.
+  ///
+  /// In en, this message translates to:
+  /// **'A man moves only forward, but it may capture backward too. Take the piece behind your man.'**
+  String get lsCapture3;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

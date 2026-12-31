@@ -2601,4 +2601,8 @@ class LLg extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Alabiddwa abazannyi $seen, agguddwawo $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'Akabaale katambula mu maaso gokka, naye kasobola okulya n\'emabega. Lya akali emabega w\'akabaale ko.';
 }

@@ -518,4 +518,5 @@ T.update({
 "sponsorWaiting": "Le sponsor attend l'approbation. Les joueurs ne le voient pas encore.",
 "sponsorRefused": "Le sponsor a été refusé : {why}. Les frais sont revenus dans votre portefeuille.",
 "sponsorNumbers": "Vu par {seen} joueurs, ouvert par {tapped}",
+"lsCapture3": "Un pion n'avance que vers l'avant, mais il peut aussi prendre en arrière. Prenez la pièce derrière votre pion.",
 })

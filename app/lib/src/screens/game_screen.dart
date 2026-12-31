@@ -14,6 +14,7 @@ import '../game_controller.dart';
 import '../i18n.dart';
 import '../layout.dart';
 import '../online/sponsor.dart' show SponsorPieces;
+import 'settings_screen.dart' show openBoardSettings;
 import '../settings.dart';
 import '../sounds.dart';
 import '../theme.dart';
@@ -155,6 +156,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             PopupMenuButton<String>(
               tooltip: l.more,
               onSelected: (v) async {
+                if (v == 'look') openBoardSettings(context);
                 if (v == 'pdn') {
                   await Clipboard.setData(ClipboardData(
                       text: toPdn(game,
@@ -167,6 +169,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 }
               },
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'look',
+                  child: ListTile(
+                    leading: const Icon(Icons.palette_outlined),
+                    title: Text(l.boardAndPieces),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
                 PopupMenuItem(
                   value: 'pdn',
                   child: ListTile(

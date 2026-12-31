@@ -1507,5 +1507,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "lsCapture3": "A man moves only forward, but it may capture backward too. Take the piece behind your man."
 }

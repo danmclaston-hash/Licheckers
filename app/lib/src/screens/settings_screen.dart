@@ -150,6 +150,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
 }
 
+/// "Board and pieces" on its own screen, for example during a game. It
+/// changes only what this player sees.
+void openBoardSettings(BuildContext context) {
+  final menu = _menu(context.l, const AppSettings());
+  final index = [for (final (_, e) in menu) ...e].indexWhere((e) => e.page is BoardPage);
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _SettingsPage(index: index)));
+}
+
 /// A settings page on its own screen (phones).
 class _SettingsPage extends ConsumerWidget {
   final int index;

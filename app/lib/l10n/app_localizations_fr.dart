@@ -2603,4 +2603,8 @@ class LFr extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Vu par $seen joueurs, ouvert par $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'Un pion n\'avance que vers l\'avant, mais il peut aussi prendre en arrière. Prenez la pièce derrière votre pion.';
 }

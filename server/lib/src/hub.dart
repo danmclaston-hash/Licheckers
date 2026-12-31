@@ -320,7 +320,7 @@ class Hub {
       base >= 0 && base <= 180 && inc >= 0 && inc <= 180 && base + inc > 0;
 
   Future<String?> _seek(Identity who, Map<String, dynamic> m) async {
-    final variant = m['variant'] as String? ?? 'english';
+    final variant = m['variant'] as String? ?? Variants.standardId;
     if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
     final base = (m['base'] as num?)?.toInt() ?? 3;
     final inc = (m['inc'] as num?)?.toInt() ?? 2;
@@ -376,7 +376,7 @@ class Hub {
   // ---------------------------------------------------------------------
 
   String? _challenge(Conn c, Identity who, Map<String, dynamic> m) {
-    final variant = m['variant'] as String? ?? 'english';
+    final variant = m['variant'] as String? ?? Variants.standardId;
     if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
     final base = (m['base'] as num?)?.toInt() ?? 5;
     final inc = (m['inc'] as num?)?.toInt() ?? 3;

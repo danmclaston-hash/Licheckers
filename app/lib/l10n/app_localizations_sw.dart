@@ -2588,4 +2588,8 @@ class LSw extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Ameonwa na wachezaji $seen, amefunguliwa na $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'Kipande husogea mbele tu, lakini kinaweza kula hata nyuma. Kula kipande kilicho nyuma ya kipande chako.';
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/l10n/app_localizations.dart';
+import 'package:licheckers/src/board_view.dart';
 import 'package:licheckers/src/fonts.dart';
 import 'package:licheckers/src/i18n.dart';
 import 'package:licheckers/src/online/client.dart';
@@ -24,6 +25,13 @@ Future<void> until(bool Function() ok, {int ms = 5000}) async {
     if (DateTime.now().isAfter(end)) throw TimeoutException('condition not met');
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
+}
+
+class _Look extends SettingsNotifier {
+  final AppSettings look;
+  _Look(this.look);
+  @override
+  AppSettings build() => look;
 }
 
 void main() {
@@ -160,6 +168,88 @@ void main() {
       await until(() => a.games[ga.id] != null);
       expect(a.games[ga.id]!.result, GameResult.ongoing);
     });
+  });
+
+  testWidgets('two players share one game; each keeps their own board and pieces', (tester) async {
+    tester.view.physicalSize = const Size(824, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    OnlineGame player(String id, String name) => OnlineGame(
+        OnlineClient(server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: id)
+          ..me = Me(id, name, false),
+        const GameSnapshot(
+          id: 'g1', variant: 'russian',
+          white: PlayerInfo('u1', 'Amina'), black: PlayerInfo('u2', 'Kato'),
+          baseMin: 5, incSec: 3, rated: false, moves: [],
+          clock: [300000, 300000], sentAt: 0, clockRunning: false,
+        ));
+    final amina = player('u1', 'Amina'), kato = player('u2', 'Kato');
+    Widget phone(String key, OnlineGame g, AppSettings look) => Expanded(
+          child: ProviderScope(
+            key: ValueKey(key),
+            overrides: [
+              prefsProvider.overrideWithValue(prefs),
+              settingsProvider.overrideWith(() => _Look(look)),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
+              home: OnlineGameScreen(game: g),
+            ),
+          ),
+        );
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(children: [
+        phone('a', amina, const AppSettings(boardTheme: 'marble', pieceStyle: 'flat')),
+        phone('k', kato, const AppSettings(boardTheme: 'ocean', pieceStyle: 'classic')),
+      ]),
+    ));
+    await tester.pump();
+    BoardView board(String key) => tester.widget<BoardView>(find.descendant(
+        of: find.byKey(ValueKey(key)), matching: find.byType(BoardView)));
+
+    // One move by Amina reaches Kato as squares, never as a look.
+    final m = amina.game.legal.first;
+    amina.commit(m);
+    kato.handle({
+      't': Msg.gameMove, 'ply': 0, 'move': encodeMove(m),
+      'clock': [300000, 300000], 'running': true,
+    });
+    await tester.pump(const Duration(seconds: 1));
+    expect(board('a').position.key, board('k').position.key);
+    expect(board('a').position.key, isNot(Position.initial(Variants.russian).key));
+    expect((board('a').theme.id, board('a').style.id), ('marble', 'flat'));
+    expect((board('k').theme.id, board('k').style.id), ('ocean', 'classic'));
+    // Each player sees their own men at the bottom.
+    expect((board('a').flipped, board('k').flipped), (false, true));
+
+    // Amina changes her board during the game. Nothing changes for Kato.
+    final l = lookupL(const Locale('en'));
+    Finder onA(Finder f) => find.descendant(of: find.byKey(const ValueKey('a')), matching: f);
+    await tester.tap(onA(find.byTooltip(l.more)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(onA(find.text(l.boardAndPieces)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final chip = onA(find.text(boardName(l, 'walnut')));
+    await tester.ensureVisible(chip);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.tap(onA(find.byType(BackButton)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(board('a').theme.id, 'walnut');
+    expect(board('k').theme.id, 'ocean');
+    expect(board('a').position.key, board('k').position.key);
+    expect(amina.result, GameResult.ongoing);
+
+    await tester.pumpWidget(const SizedBox());
+    amina.dispose();
+    kato.dispose();
   });
 
   for (final code in supportedCodes) {
