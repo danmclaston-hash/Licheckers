@@ -7,7 +7,8 @@ import 'account.dart';
 import 'client.dart';
 import 'config.dart';
 
-/// A random guest id, made once and kept on this device.
+/// A random guest number, made once and kept on this device. It is the key to
+/// the guest's games: others only see [guestPublicId] of it.
 String guestIdFrom(Ref ref) {
   final prefs = ref.read(prefsProvider);
   var id = prefs.getString('guest.id');

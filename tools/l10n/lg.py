@@ -614,4 +614,6 @@ T.update({
 "reportPicture": "Loopa ekifaananyi kino",
 "reportName": "Loopa erinnya lino",
 "reportSent": "Weebale. Omuntu ajja kukitunuulira.",
+"olderGames": "Emizannyo egy'edda",
+"onlineGamesFailed": "Tetusobodde kuleeta emizannyo gyo egy'oku yintaneeti. Kebera yintaneeti yo.",
 })

@@ -2928,4 +2928,11 @@ class LEs extends L {
 
   @override
   String get reportSent => 'Gracias. Una persona lo revisará.';
+
+  @override
+  String get olderGames => 'Partidas más antiguas';
+
+  @override
+  String get onlineGamesFailed =>
+      'No pudimos cargar tus partidas en línea. Revisa tu conexión.';
 }

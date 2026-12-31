@@ -2912,4 +2912,11 @@ class LEn extends L {
 
   @override
   String get reportSent => 'Thank you. A person will look at it.';
+
+  @override
+  String get olderGames => 'Older games';
+
+  @override
+  String get onlineGamesFailed =>
+      'We could not load your online games. Check your internet.';
 }

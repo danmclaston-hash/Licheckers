@@ -3,5 +3,6 @@ library;
 
 export 'src/chat.dart';
 export 'src/glicko2.dart';
+export 'src/guest.dart';
 export 'src/protocol.dart';
 export 'src/tournament.dart';

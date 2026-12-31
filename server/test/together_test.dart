@@ -177,6 +177,16 @@ void main() {
       await (await phone(guest)).send(Msg.challengeAccept, {'code': code});
       expect(kato.game, isNotNull);
     });
+
+    test('what others see of a guest is not enough to become that guest', () async {
+      const secret = 'g_aaaaaaaaaaaaaaaaaaaa';
+      final maker = await phone(secret), kato = await phone('kato');
+      await kato.send(Msg.challengeAccept, {'code': await link(maker, 'white')});
+      final seen = GameSnapshot.fromJson(kato.game!).white.id;
+      expect(seen, guestPublicId(secret));
+      expect((await phone(seen)).game, isNull);
+      expect((await phone(secret)).game, isNotNull, reason: 'the guest comes back');
+    });
   });
 
   group('games in a row', () {

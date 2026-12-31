@@ -6,6 +6,11 @@ Entrant e(String id, int rating, [List<PlayedGame>? g]) =>
     Entrant(id, id, rating, games: g);
 
 void main() {
+  test('the number others see of a guest', () {
+    // The database makes the same: supabase/tests/guest_numbers_test.sql.
+    expect(guestPublicId('g_zzzzzzzzzzzzzzzzzzzz'), 'g_0ec8716f6d87ba316637');
+  });
+
   group('Glicko-2', () {
     test('matches the worked example in Glickman\'s paper', () {
       // Player 1500 (RD 200) vs 1400/30 (win), 1550/100 (loss), 1700/300 (loss).

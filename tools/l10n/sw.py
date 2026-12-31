@@ -612,4 +612,6 @@ T.update({
 "reportPicture": "Ripoti picha hii",
 "reportName": "Ripoti jina hili",
 "reportSent": "Asante. Mtu ataliangalia.",
+"olderGames": "Michezo ya zamani zaidi",
+"onlineGamesFailed": "Hatukuweza kupakia michezo yako ya mtandaoni. Angalia intaneti yako.",
 })

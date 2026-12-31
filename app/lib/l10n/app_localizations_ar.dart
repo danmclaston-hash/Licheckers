@@ -2888,4 +2888,11 @@ class LAr extends L {
 
   @override
   String get reportSent => 'شكرًا. سينظر شخص في الأمر.';
+
+  @override
+  String get olderGames => 'مباريات أقدم';
+
+  @override
+  String get onlineGamesFailed =>
+      'تعذّر تحميل مبارياتك عبر الإنترنت. تحقق من اتصالك.';
 }

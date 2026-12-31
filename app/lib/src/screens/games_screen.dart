@@ -5,39 +5,65 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../game_archive.dart';
 import '../i18n.dart';
+import '../online/online_history.dart';
+import '../settings_pages/parts.dart';
 import 'home.dart';
 import 'review_screen.dart';
 
 /// Your finished games: open one to review it, copy it as PDN, or paste a
 /// PDN game from elsewhere to study it.
-class GamesScreen extends ConsumerWidget {
+class GamesScreen extends ConsumerStatefulWidget {
   const GamesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GamesScreen> createState() => _GamesScreenState();
+}
+
+class _GamesScreenState extends ConsumerState<GamesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(onlineHistoryProvider.notifier).refresh());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
-    final games = ref.watch(archiveProvider);
+    final games = ref.watch(allGamesProvider);
+    final online = ref.watch(onlineHistoryProvider);
+    final history = ref.read(onlineHistoryProvider.notifier);
     return Scaffold(
       appBar: AppBar(title: Text(l.myGames), actions: [
         IconButton(
           tooltip: l.importPdn,
           icon: const Icon(Icons.content_paste_go),
-          onPressed: () => _import(context, ref),
+          onPressed: () => _import(context),
         ),
       ]),
-      body: games.isEmpty
+      body: games.isEmpty && !online.failed
           ? Center(
               child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(l.noGamesYet, textAlign: TextAlign.center),
+              child: online.loading
+                  ? const CircularProgressIndicator()
+                  : Text(l.noGamesYet, textAlign: TextAlign.center),
             ))
-          : PageBody(title: l.gamesCount(games.length), children: [
+          : PageBody(title: online.more ? l.recentGames : l.gamesCount(games.length), children: [
+              if (online.failed)
+                SettingsNote(
+                  icon: Icons.cloud_off_outlined,
+                  text: l.onlineGamesFailed,
+                  action: TextButton(onPressed: history.refresh, child: Text(l.tryAgain)),
+                ),
               for (final g in games) GameTile(game: g),
+              if (online.more)
+                OutlinedButton(
+                    onPressed: online.loading ? null : history.older, child: Text(l.olderGames)),
             ]),
     );
   }
 
-  Future<void> _import(BuildContext context, WidgetRef ref) async {
+  Future<void> _import(BuildContext context) async {
     final l = context.l;
     final ctl = TextEditingController();
     final clip = await Clipboard.getData('text/plain');
@@ -118,7 +144,9 @@ class GameTile extends ConsumerWidget {
           },
           itemBuilder: (_) => [
             PopupMenuItem(value: 'pdn', child: Text(l.copyPdn)),
-            PopupMenuItem(value: 'del', child: Text(l.deleteGame)),
+            // An online game also belongs to the opponent.
+            if (g.kind != GameKind.online)
+              PopupMenuItem(value: 'del', child: Text(l.deleteGame)),
           ],
         ),
         onTap: () => openReview(context, g.game, white: w, black: b, result: g.result),

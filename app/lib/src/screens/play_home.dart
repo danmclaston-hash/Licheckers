@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../board_view.dart';
-import '../game_archive.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
+import '../online/online_history.dart';
 import '../online/online_screens.dart';
 import '../puzzles/puzzle_screen.dart';
 import '../puzzles/puzzle_store.dart';
@@ -322,7 +322,7 @@ class RecentGames extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final games = ref.watch(archiveProvider);
+    final games = ref.watch(allGamesProvider);
     if (games.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [

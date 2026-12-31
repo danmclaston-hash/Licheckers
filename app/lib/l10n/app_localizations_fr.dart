@@ -2936,4 +2936,11 @@ class LFr extends L {
 
   @override
   String get reportSent => 'Merci. Une personne va regarder.';
+
+  @override
+  String get olderGames => 'Parties plus anciennes';
+
+  @override
+  String get onlineGamesFailed =>
+      'Impossible de charger vos parties en ligne. Vérifiez votre connexion.';
 }

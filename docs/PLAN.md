@@ -8,7 +8,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Part | State |
 |---|---|
 | Play on one phone, against the computer, lessons, puzzles, 9 variants | Works |
-| Online games, ratings, chat, tournaments, accounts, Google sign-in | Works, but never played by two real people yet |
+| Online games, ratings, chat, tournaments, accounts, Google sign-in | Works. Three full games were played with a friend on 31 December |
+| My games: games on this device and online games in one list, on every device | Works |
 | Wallet: country code, network, add money, take money out | Works with **pretend money**. Only the network keys are missing |
 | Owner pages, free tournaments for the owner, reports, cheating hints | Works |
 | Unique player names, delete account after 10 days | Works. The emails wait in the database until Brevo is connected |
@@ -40,7 +41,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 ## 2. Next phases
 
 ### Phase A: prove it (this week, no new features)
-- [ ] Two people play one full online game. Then a tournament with 4 people.
+- [x] Two people play one full online game.
+- [ ] A tournament with 4 people.
 - [ ] Install the signed Android app on a real phone. Try hold to talk between two phones.
 - [ ] Run the `break-it` skill on sign-up, wallet, friends and tournaments.
 
@@ -122,7 +124,7 @@ Same points: no two players share a place. Order: points, strength of opponents,
 
 - [ ] Section 4: the price for a sponsor
 - [ ] A Firebase project for Android notifications
-- [ ] Play one online game with a friend, and test the Android app
+- [ ] Test the Android app
 - [ ] MTN (momodeveloper.mtn.com) and Airtel test keys: type them in Supabase, never in a chat
 - [ ] Company, lawyer, data protection office
 - [ ] A person who speaks Luganda reads the Luganda texts
