@@ -2624,18 +2624,6 @@ abstract class L {
   /// **'Flying kings'**
   String get lsFlyTitle;
 
-  /// No description provided for @lsFly1.
-  ///
-  /// In en, this message translates to:
-  /// **'In International, Russian and Brazilian draughts kings fly: they move many squares and capture from far away. Capture!'**
-  String get lsFly1;
-
-  /// No description provided for @lsMost1.
-  ///
-  /// In en, this message translates to:
-  /// **'In International draughts you must take the most pieces. Find the capture that takes two.'**
-  String get lsMost1;
-
   /// No description provided for @lsShotTitle.
   ///
   /// In en, this message translates to:
@@ -4585,6 +4573,102 @@ abstract class L {
   /// In en, this message translates to:
   /// **'A man moves only forward, but it may capture backward too. Take the piece behind your man.'**
   String get lsCapture3;
+
+  /// No description provided for @lsMoveStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Men move one square straight forward or sideways. Tap your man, then tap a dot.'**
+  String get lsMoveStraight;
+
+  /// No description provided for @lsCaptureForward.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game a man captures forward only. It cannot take the piece behind it. Take the piece in front.'**
+  String get lsCaptureForward;
+
+  /// No description provided for @lsCaptureSide.
+  ///
+  /// In en, this message translates to:
+  /// **'A man can also capture sideways, but never backward. Take the piece beside your man.'**
+  String get lsCaptureSide;
+
+  /// No description provided for @lsCapture8.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game men also capture in straight lines: ahead, back and sideways. Jump straight over the piece.'**
+  String get lsCapture8;
+
+  /// No description provided for @lsCaptureNoKing.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game a man may not capture a king. Leave the king and take the man.'**
+  String get lsCaptureNoKing;
+
+  /// No description provided for @lsChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which capture?'**
+  String get lsChoiceTitle;
+
+  /// No description provided for @lsChoiceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game you may choose any capture, even a smaller one. Here the bigger one is better: take two.'**
+  String get lsChoiceFree;
+
+  /// No description provided for @lsMostRule.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game you must take the most pieces you can. Find the capture that takes two.'**
+  String get lsMostRule;
+
+  /// No description provided for @lsMostKings.
+  ///
+  /// In en, this message translates to:
+  /// **'If two captures take the same number, you must take the one with more kings. Take the king.'**
+  String get lsMostKings;
+
+  /// No description provided for @lsKingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'If two captures take the same number, you must capture with your king, not with a man. Use your king.'**
+  String get lsKingFirst;
+
+  /// No description provided for @lsHighestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'You must take the highest value. A king counts a little less than two men. So leave the king and take the two men.'**
+  String get lsHighestValue;
+
+  /// No description provided for @lsKingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game a king moves one square at a time, forward or backward. Move your king back to the marked square.'**
+  String get lsKingShort;
+
+  /// No description provided for @lsFlyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'In this game kings fly: they move many squares and capture from far away. Capture!'**
+  String get lsFlyRule;
+
+  /// No description provided for @lsPromoStop.
+  ///
+  /// In en, this message translates to:
+  /// **'When a man reaches the last row it becomes a king, and the move ends there. Capture and get your king.'**
+  String get lsPromoStop;
+
+  /// No description provided for @lsPromoAsMan.
+  ///
+  /// In en, this message translates to:
+  /// **'A man that only passes the last row during a capture stays a man. Take both pieces and see.'**
+  String get lsPromoAsMan;
+
+  /// No description provided for @lsPromoAsKing.
+  ///
+  /// In en, this message translates to:
+  /// **'A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces.'**
+  String get lsPromoAsKing;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

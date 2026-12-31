@@ -20,6 +20,13 @@ Future<GameWish?> showPlanGame(BuildContext context, String friend,
       builder: (_) => _PlanGame(friend: friend, now: now, variant: variant),
     );
 
+/// The time the sheet starts with: the next full hour that is at least ten
+/// minutes away (the database wants five, and choosing takes a moment).
+DateTime proposedTime(DateTime now) {
+  final n = now.add(const Duration(minutes: 10));
+  return DateTime(n.year, n.month, n.day, n.hour + 1);
+}
+
 class _PlanGame extends StatefulWidget {
   final String friend, variant;
   final bool now;
@@ -33,9 +40,7 @@ class _PlanGameState extends State<_PlanGame> {
   late String _variant = widget.variant;
   Pool _pool = const Pool(5, 3);
   bool _rated = true;
-  late DateTime _at = _nextHour(DateTime.now());
-
-  static DateTime _nextHour(DateTime n) => DateTime(n.year, n.month, n.day, n.hour + 1);
+  late DateTime _at = proposedTime(DateTime.now());
 
   bool get _timeOk {
     final now = DateTime.now();

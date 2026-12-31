@@ -1495,14 +1495,6 @@ class LPt extends L {
   String get lsFlyTitle => 'Damas voadoras';
 
   @override
-  String get lsFly1 =>
-      'Nas damas internacionais, russas e brasileiras as damas voam: andam várias casas e capturam de longe. Capture!';
-
-  @override
-  String get lsMost1 =>
-      'Nas damas internacionais é obrigatório capturar o maior número de peças. Encontre a captura de duas.';
-
-  @override
   String get lsShotTitle => 'A sua primeira tática: duas por uma';
 
   @override
@@ -2597,4 +2589,67 @@ class LPt extends L {
   @override
   String get lsCapture3 =>
       'Uma pedra anda só para a frente, mas também pode capturar para trás. Capture a peça atrás da sua pedra.';
+
+  @override
+  String get lsMoveStraight =>
+      'As pedras andam uma casa em linha reta para a frente ou para o lado. Toque na sua pedra e depois num ponto.';
+
+  @override
+  String get lsCaptureForward =>
+      'Neste jogo uma pedra captura só para a frente. Não pode capturar a peça atrás dela. Capture a peça da frente.';
+
+  @override
+  String get lsCaptureSide =>
+      'Uma pedra também pode capturar para o lado, mas nunca para trás. Capture a peça ao lado da sua pedra.';
+
+  @override
+  String get lsCapture8 =>
+      'Neste jogo as pedras também capturam em linha reta: para a frente, para trás e para o lado. Salte em linha reta sobre a peça.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'Neste jogo uma pedra não pode capturar uma dama. Deixe a dama e capture a pedra.';
+
+  @override
+  String get lsChoiceTitle => 'Que captura?';
+
+  @override
+  String get lsChoiceFree =>
+      'Neste jogo pode escolher qualquer captura, mesmo uma menor. Aqui a maior é melhor: capture duas.';
+
+  @override
+  String get lsMostRule =>
+      'Neste jogo é obrigatório capturar o maior número de peças. Encontre a captura de duas.';
+
+  @override
+  String get lsMostKings =>
+      'Se duas capturas levam o mesmo número, é obrigatória a que leva mais damas. Capture a dama.';
+
+  @override
+  String get lsKingFirst =>
+      'Se duas capturas levam o mesmo número, tem de capturar com a dama, não com uma pedra. Use a sua dama.';
+
+  @override
+  String get lsHighestValue =>
+      'É obrigatório capturar o maior valor. Uma dama vale um pouco menos que duas pedras. Por isso deixe a dama e capture as duas pedras.';
+
+  @override
+  String get lsKingShort =>
+      'Neste jogo a dama anda uma casa de cada vez, para a frente ou para trás. Recue a sua dama até à casa marcada.';
+
+  @override
+  String get lsFlyRule =>
+      'Neste jogo as damas voam: andam várias casas e capturam de longe. Capture!';
+
+  @override
+  String get lsPromoStop =>
+      'Quando uma pedra chega à última fila torna-se dama e o lance acaba aí. Capture e ganhe a sua dama.';
+
+  @override
+  String get lsPromoAsMan =>
+      'Uma pedra que só passa pela última fila durante uma captura continua pedra. Capture as duas peças e veja.';
+
+  @override
+  String get lsPromoAsKing =>
+      'Uma pedra que chega à última fila durante uma captura torna-se dama logo e continua como dama. Capture as duas peças.';
 }

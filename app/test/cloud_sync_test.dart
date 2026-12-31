@@ -88,6 +88,43 @@ void main() {
     expect(server.data['amina']!['lessons'], unorderedEquals(['english-1', 'english-2']));
   });
 
+  testWidgets('the chosen game stays, on every device, until another is chosen', (tester) async {
+    final server = _Server();
+    final phone = await _device(server);
+    phone.signIn('amina');
+    await tester.pump(settle);
+    expect(phone.settings.variant, 'russian'); // a new account
+    phone.set((s) => s.copyWith(variant: 'italian'));
+    await tester.pump(settle);
+    phone.set((s) => s.copyWith(boardTheme: 'ocean')); // other choices do not touch it
+    await tester.pump(settle);
+    expect(phone.settings.variant, 'italian');
+
+    final laptop = await _device(server);
+    laptop.signIn('amina');
+    await tester.pump(settle);
+    expect(laptop.settings.variant, 'italian');
+
+    // A new player on Amina's phone starts with Russian, and hers comes back.
+    phone.signIn(null);
+    phone.signIn('kato');
+    await tester.pump(settle);
+    expect((phone.settings.variant, phone.settings.boardTheme), ('russian', 'timber'));
+    phone.signIn(null);
+    phone.signIn('amina');
+    await tester.pump(settle);
+    expect((phone.settings.variant, phone.settings.boardTheme), ('italian', 'ocean'));
+  });
+
+  testWidgets('an account from before keeps the game of this device', (tester) async {
+    final server = _Server()..data['amina'] = {'settings': {'boardTheme': 'ocean'}};
+    final phone = await _device(server);
+    phone.set((s) => s.copyWith(variant: 'turkish'));
+    phone.signIn('amina');
+    await tester.pump(settle);
+    expect((phone.settings.variant, phone.settings.boardTheme), ('turkish', 'ocean'));
+  });
+
   testWidgets('many quick changes are sent once; no change sends nothing', (tester) async {
     final server = _Server();
     final phone = await _device(server);

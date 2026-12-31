@@ -1498,14 +1498,6 @@ class LEs extends L {
   String get lsFlyTitle => 'Damas voladoras';
 
   @override
-  String get lsFly1 =>
-      'En las damas internacionales, rusas y brasileñas las damas vuelan: recorren varias casillas y capturan de lejos. ¡Captura!';
-
-  @override
-  String get lsMost1 =>
-      'En las damas internacionales hay que capturar el mayor número de piezas. Encuentra la captura de dos.';
-
-  @override
   String get lsShotTitle => 'Tu primera táctica: dos por una';
 
   @override
@@ -2601,4 +2593,67 @@ class LEs extends L {
   @override
   String get lsCapture3 =>
       'Una ficha solo avanza hacia delante, pero también puede capturar hacia atrás. Captura la pieza que está detrás de tu ficha.';
+
+  @override
+  String get lsMoveStraight =>
+      'Las fichas se mueven una casilla en línea recta hacia delante o hacia un lado. Toca tu ficha y luego un punto.';
+
+  @override
+  String get lsCaptureForward =>
+      'En este juego una ficha captura solo hacia delante. No puede capturar la pieza de detrás. Captura la pieza de delante.';
+
+  @override
+  String get lsCaptureSide =>
+      'Una ficha también puede capturar hacia un lado, pero nunca hacia atrás. Captura la pieza que está al lado de tu ficha.';
+
+  @override
+  String get lsCapture8 =>
+      'En este juego las fichas también capturan en línea recta: hacia delante, hacia atrás y hacia un lado. Salta en línea recta sobre la pieza.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'En este juego una ficha no puede capturar una dama. Deja la dama y captura la ficha.';
+
+  @override
+  String get lsChoiceTitle => '¿Qué captura?';
+
+  @override
+  String get lsChoiceFree =>
+      'En este juego puedes elegir cualquier captura, incluso una menor. Aquí la mayor es mejor: captura dos.';
+
+  @override
+  String get lsMostRule =>
+      'En este juego hay que capturar el mayor número de piezas. Encuentra la captura de dos.';
+
+  @override
+  String get lsMostKings =>
+      'Si dos capturas toman el mismo número, es obligatoria la que toma más damas. Captura la dama.';
+
+  @override
+  String get lsKingFirst =>
+      'Si dos capturas toman el mismo número, debes capturar con la dama, no con una ficha. Usa tu dama.';
+
+  @override
+  String get lsHighestValue =>
+      'Hay que capturar el mayor valor. Una dama vale un poco menos que dos fichas. Por eso deja la dama y captura las dos fichas.';
+
+  @override
+  String get lsKingShort =>
+      'En este juego la dama se mueve una casilla cada vez, hacia delante o hacia atrás. Lleva tu dama hacia atrás a la casilla marcada.';
+
+  @override
+  String get lsFlyRule =>
+      'En este juego las damas vuelan: recorren varias casillas y capturan de lejos. ¡Captura!';
+
+  @override
+  String get lsPromoStop =>
+      'Cuando una ficha llega a la última fila se convierte en dama y la jugada termina ahí. Captura y consigue tu dama.';
+
+  @override
+  String get lsPromoAsMan =>
+      'Una ficha que solo pasa por la última fila durante una captura sigue siendo ficha. Captura las dos piezas y mira.';
+
+  @override
+  String get lsPromoAsKing =>
+      'Una ficha que llega a la última fila durante una captura se convierte en dama al momento y sigue como dama. Captura las dos piezas.';
 }

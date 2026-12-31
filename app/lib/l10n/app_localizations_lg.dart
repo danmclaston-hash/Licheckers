@@ -1499,14 +1499,6 @@ class LLg extends L {
   String get lsFlyTitle => 'Bakabaka ababuuka';
 
   @override
-  String get lsFly1 =>
-      'Mu dama ez\'ensi yonna, eza Russia n\'eza Brazil, bakabaka babuuka: batambula obusenge bungi era balya nga bali wala. Lya!';
-
-  @override
-  String get lsMost1 =>
-      'Mu dama ez\'ensi yonna olina okulya obubaale obusinga obungi. Noonya okulya okutwala bubiri.';
-
-  @override
   String get lsShotTitle => 'Akakodyo ko akasooka: bubiri ku kamu';
 
   @override
@@ -2605,4 +2597,67 @@ class LLg extends L {
   @override
   String get lsCapture3 =>
       'Akabaale katambula mu maaso gokka, naye kasobola okulya n\'emabega. Lya akali emabega w\'akabaale ko.';
+
+  @override
+  String get lsMoveStraight =>
+      'Akabaale katambula akasenge kamu butereevu mu maaso oba ku bbali. Kwata akabaale ko, oluvannyuma kwata akatonnyeze.';
+
+  @override
+  String get lsCaptureForward =>
+      'Mu muzannyo guno akabaale kalya mu maaso gokka. Tekasobola kulya kali emabega waako. Lya akali mu maaso.';
+
+  @override
+  String get lsCaptureSide =>
+      'Akabaale kasobola n\'okulya ku bbali, naye si mabega. Lya akali ku bbali w\'akabaale ko.';
+
+  @override
+  String get lsCapture8 =>
+      'Mu muzannyo guno obubaale era bulya butereevu: mu maaso, emabega ne ku bbali. Buuka butereevu ku kabaale.';
+
+  @override
+  String get lsCaptureNoKing =>
+      'Mu muzannyo guno akabaale tekakkirizibwa kulya kabaka. Leka kabaka, olye akabaale.';
+
+  @override
+  String get lsChoiceTitle => 'Okulya kuluwa?';
+
+  @override
+  String get lsChoiceFree =>
+      'Mu muzannyo guno olonda okulya kwonna, ne bwe kuba kutono. Wano okusinga obunene kwe kusinga: lya bubiri.';
+
+  @override
+  String get lsMostRule =>
+      'Mu muzannyo guno olina okulya obubaale obusinga obungi. Noonya okulya okutwala bubiri.';
+
+  @override
+  String get lsMostKings =>
+      'Okulya kubiri bwe kwenkana omuwendo, olina okulonda okutwala bakabaka abasinga obungi. Lya kabaka.';
+
+  @override
+  String get lsKingFirst =>
+      'Okulya kubiri bwe kwenkana omuwendo, olina okulya ne kabaka, si na kabaale. Kozesa kabaka wo.';
+
+  @override
+  String get lsHighestValue =>
+      'Olina okutwala ebisinga omuwendo. Kabaka abalirirwa wansi katono w\'obubaale bubiri. Kale leka kabaka, olye obubaale bubiri.';
+
+  @override
+  String get lsKingShort =>
+      'Mu muzannyo guno kabaka atambula akasenge kamu kamu, mu maaso oba emabega. Zzaayo kabaka wo ku kasenge akalambiddwa.';
+
+  @override
+  String get lsFlyRule =>
+      'Mu muzannyo guno bakabaka babuuka: batambula obusenge bungi era balya nga bali wala. Lya!';
+
+  @override
+  String get lsPromoStop =>
+      'Akabaale bwe katuuka ku lunyiriri olusembayo kafuuka kabaka, omutendera ne gukoma awo. Lya ofune kabaka wo.';
+
+  @override
+  String get lsPromoAsMan =>
+      'Akabaale akayita obuyisi ku lunyiriri olusembayo nga kalya kasigala kabaale. Lya bwombi olabe.';
+
+  @override
+  String get lsPromoAsKing =>
+      'Akabaale bwe katuuka ku lunyiriri olusembayo nga kalya kafuukirawo kabaka, ne kagenda mu maaso nga kabaka. Lya bwombi.';
 }

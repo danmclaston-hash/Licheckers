@@ -20,8 +20,6 @@ class PlaySetupScreen extends ConsumerStatefulWidget {
 }
 
 class _PlaySetupState extends ConsumerState<PlaySetupScreen> {
-  late VariantRules _variant =
-      PlayHome.variantOf(ref.read(settingsProvider).variant);
   bool _vsBot = true;
   int _level = 4;
   int _side = white;
@@ -34,7 +32,7 @@ class _PlaySetupState extends ConsumerState<PlaySetupScreen> {
 
   void _start() {
     ref.read(gameProvider).start(GameSetup(
-        _variant, _vsBot ? bots[_level - 1] : null, _side,
+        PlayHome.variantOf(ref.read(settingsProvider).variant), _vsBot ? bots[_level - 1] : null, _side,
         clock: _clock));
     // Replace this page, so "back" from the game returns to the home grid.
     Navigator.of(context).pushReplacement(
@@ -46,6 +44,7 @@ class _PlaySetupState extends ConsumerState<PlaySetupScreen> {
     final t = Theme.of(context);
     final l = context.l;
     final bot = bots[_level - 1];
+    final variant = PlayHome.variantOf(ref.watch(settingsProvider).variant);
     return Scaffold(
       appBar: AppBar(),
       body: PageBody(title: l.customTitle, children: [
@@ -56,14 +55,16 @@ class _PlaySetupState extends ConsumerState<PlaySetupScreen> {
           for (final v in Variants.all)
             ChoiceChip(
               label: Text(variantName(l, v.id)),
-              selected: v == _variant,
-              onSelected: (_) => setState(() => _variant = v),
+              selected: v == variant,
+              onSelected: (_) => ref
+                  .read(settingsProvider.notifier)
+                  .change((x) => x.copyWith(variant: v.id)),
             ),
         ]),
       ),
       Padding(
         padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
-        child: Text(tagline(l, _variant),
+        child: Text(tagline(l, variant),
             style: t.textTheme.bodySmall
                 ?.copyWith(color: t.colorScheme.onSurfaceVariant)),
       ),

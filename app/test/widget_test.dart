@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/main.dart';
+import 'package:licheckers/src/board_view.dart';
 import 'package:licheckers/src/game_controller.dart';
 import 'package:licheckers/src/info_tip.dart';
 import 'package:licheckers/l10n/app_localizations.dart';
 import 'package:licheckers/src/i18n.dart' as i18n;
+import 'package:licheckers/src/lessons/lesson_screen.dart';
+import 'package:licheckers/src/screens/variant_pill.dart';
 import 'package:licheckers/src/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +36,60 @@ void main() {
     expect(find.text('Resign'), findsOneWidget);
     expect(find.textContaining('to move'), findsOneWidget);
     expect(find.text('No moves yet'), findsOneWidget); // the move strip
+  });
+
+  testWidgets('the game you choose is the game you play, learn and keep', (tester) async {
+    tester.view.physicalSize = const Size(500, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(await app());
+    await tester.pumpAndSettle();
+    final l = lookupL(const Locale('en'));
+    void shows(String id) =>
+        expect(tester.widget<VariantPill>(find.byType(VariantPill)).rules.id, id);
+    Finder tab(int n) => find.byType(NavigationDestination).at(n);
+    shows('russian');
+
+    for (final v in [...Variants.all.skip(1), Variants.russian]) {
+      await tester.tap(find.byType(VariantPill));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, i18n.variantName(l, v.id)).last);
+      await tester.pumpAndSettle();
+      shows(v.id);
+      // The board that opens plays by these rules.
+      await tester.tap(find.text('No clock'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<BoardView>(find.byType(BoardView)).position.rules, same(v));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      // The lessons too, and coming back changes nothing.
+      await tester.tap(tab(2));
+      await tester.pumpAndSettle();
+      shows(v.id);
+      expect(tester.widget<LessonList>(find.byType(LessonList)).rules, same(v));
+      await tester.tap(tab(0));
+      await tester.pumpAndSettle();
+      shows(v.id);
+    }
+
+    // Chosen in Custom: it stays as well, also after the app starts again.
+    await tester.tap(find.text('Custom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, i18n.variantName(l, 'italian')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Start game'));
+    await tester.tap(find.text('Start game'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BoardView>(find.byType(BoardView)).position.rules, same(Variants.italian));
+    await tester.pumpWidget(const SizedBox());
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const LicheckersApp(),
+    ));
+    await tester.pumpAndSettle();
+    shows('italian');
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Custom opens the full setup with a clock choice', (tester) async {
