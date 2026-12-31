@@ -2926,4 +2926,11 @@ class LPt extends L {
 
   @override
   String get reportSent => 'Obrigado. Uma pessoa vai verificar.';
+
+  @override
+  String get olderGames => 'Partidas mais antigas';
+
+  @override
+  String get onlineGamesFailed =>
+      'Não foi possível carregar as suas partidas online. Verifique a internet.';
 }

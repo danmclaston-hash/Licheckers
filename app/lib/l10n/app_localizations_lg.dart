@@ -2933,4 +2933,11 @@ class LLg extends L {
 
   @override
   String get reportSent => 'Weebale. Omuntu ajja kukitunuulira.';
+
+  @override
+  String get olderGames => 'Emizannyo egy\'edda';
+
+  @override
+  String get onlineGamesFailed =>
+      'Tetusobodde kuleeta emizannyo gyo egy\'oku yintaneeti. Kebera yintaneeti yo.';
 }

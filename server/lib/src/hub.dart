@@ -284,12 +284,13 @@ class Hub {
         return c.send({'t': Msg.error, 'code': ErrorCode.notSignedIn});
       }
     } else if (allowGuests) {
-      // Guests keep a random id on their device so a reconnect finds their
-      // game again. It is long and random, so nobody can guess another's.
-      var gid = m['guestId'] as String? ?? '';
-      if (!RegExp(r'^g_[A-Za-z0-9]{16,40}$').hasMatch(gid)) {
-        gid = 'g_${_newId(20)}';
+      // Guests keep a random number on their device so a reconnect finds
+      // their game again. It is a secret: others only see what is made of it.
+      var secret = m['guestId'] as String? ?? '';
+      if (!RegExp(r'^g_[A-Za-z0-9]{16,40}$').hasMatch(secret)) {
+        secret = 'g_${_newId(20)}';
       }
+      final gid = guestPublicId(secret);
       final name = 'Guest ${gid.substring(2, 6)}';
       who = Identity(gid, name, guest: true);
     } else {

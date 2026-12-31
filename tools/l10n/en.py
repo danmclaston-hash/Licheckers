@@ -644,4 +644,6 @@ T.update({
 "reportPicture": "Report this picture",
 "reportName": "Report this name",
 "reportSent": "Thank you. A person will look at it.",
+"olderGames": "Older games",
+"onlineGamesFailed": "We could not load your online games. Check your internet.",
 })

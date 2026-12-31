@@ -5137,6 +5137,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Thank you. A person will look at it.'**
   String get reportSent;
+
+  /// No description provided for @olderGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Older games'**
+  String get olderGames;
+
+  /// No description provided for @onlineGamesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your online games. Check your internet.'**
+  String get onlineGamesFailed;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -2917,4 +2917,11 @@ class LSw extends L {
 
   @override
   String get reportSent => 'Asante. Mtu ataliangalia.';
+
+  @override
+  String get olderGames => 'Michezo ya zamani zaidi';
+
+  @override
+  String get onlineGamesFailed =>
+      'Hatukuweza kupakia michezo yako ya mtandaoni. Angalia intaneti yako.';
 }

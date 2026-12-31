@@ -612,4 +612,6 @@ T.update({
 "reportPicture": "Denunciar esta foto",
 "reportName": "Denunciar este nome",
 "reportSent": "Obrigado. Uma pessoa vai verificar.",
+"olderGames": "Partidas mais antigas",
+"onlineGamesFailed": "Não foi possível carregar as suas partidas online. Verifique a internet.",
 })

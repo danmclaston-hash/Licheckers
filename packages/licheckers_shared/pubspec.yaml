@@ -9,3 +9,4 @@ dev_dependencies:
 dependencies:
   checkers_core:
     path: ../checkers_core
+  crypto: ^3.0.6

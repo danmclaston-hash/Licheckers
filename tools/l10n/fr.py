@@ -612,4 +612,6 @@ T.update({
 "reportPicture": "Signaler cette photo",
 "reportName": "Signaler ce nom",
 "reportSent": "Merci. Une personne va regarder.",
+"olderGames": "Parties plus anciennes",
+"onlineGamesFailed": "Impossible de charger vos parties en ligne. Vérifiez votre connexion.",
 })
