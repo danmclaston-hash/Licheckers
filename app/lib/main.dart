@@ -7,6 +7,7 @@ import 'src/fonts.dart';
 import 'src/i18n.dart';
 import 'src/opening.dart';
 import 'src/sounds.dart';
+import 'src/online/cloud_sync.dart';
 import 'src/online/config.dart';
 import 'src/online/online_screens.dart';
 import 'src/screens/home.dart';
@@ -39,6 +40,7 @@ class LicheckersApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(cloudSyncProvider); // keeps settings and progress in the account
     final s = ref.watch(settingsProvider);
     Sounds.instance
       ..sound = s.sound

@@ -35,7 +35,8 @@ echo "Web app"
     --dart-define=SUPABASE_URL="$SUPABASE_URL" \
     --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
     --dart-define=GAME_SERVER=/ws \
-    --dart-define=SITE_URL="$SITE_URL")
+    --dart-define=SITE_URL="$SITE_URL" &&
+  dart run tool/offline.dart)
 
 echo "Game server"
 (cd "$ROOT/server" && dart pub get >/dev/null &&

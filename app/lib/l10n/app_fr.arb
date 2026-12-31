@@ -646,6 +646,7 @@
   "deleteNotReady": "La suppression de compte n'est pas encore activée. Réessayez bientôt.",
   "signOutAsk": "Déconnecter {name} ?",
   "signOutKeeps": "Vos réglages et parties hors ligne restent sur cet appareil",
+  "savedInAccount": "Réglages, leçons et problèmes sont enregistrés dans votre compte",
   "welcomeBack": "Bon retour",
   "continueGoogle": "Continuer avec Google",
   "orWithEmail": "ou par e-mail",

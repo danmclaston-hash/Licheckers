@@ -414,6 +414,7 @@ T.update({
 "deleteNotReady": "Kufuta akaunti bado hakujawashwa. Tafadhali jaribu tena hivi karibuni.",
 "signOutAsk": "Kutoka kwenye {name}?",
 "signOutKeeps": "Mipangilio na michezo ya nje ya mtandao inabaki kwenye kifaa hiki",
+"savedInAccount": "Mipangilio, masomo na mafumbo vinahifadhiwa kwenye akaunti yako",
 "welcomeBack": "Karibu tena",
 "continueGoogle": "Endelea na Google",
 "orWithEmail": "au kwa barua pepe",

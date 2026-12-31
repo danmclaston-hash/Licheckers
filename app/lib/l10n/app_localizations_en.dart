@@ -2239,6 +2239,10 @@ class LEn extends L {
       'Your settings and offline games stay on this device';
 
   @override
+  String get savedInAccount =>
+      'Settings, lessons and puzzles are saved in your account';
+
+  @override
   String get welcomeBack => 'Welcome back';
 
   @override

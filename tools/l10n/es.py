@@ -414,6 +414,7 @@ T.update({
 "deleteNotReady": "Borrar cuentas aún no está activado. Inténtalo pronto.",
 "signOutAsk": "¿Cerrar la sesión de {name}?",
 "signOutKeeps": "Tus ajustes y partidas sin conexión se quedan en este dispositivo",
+"savedInAccount": "Los ajustes, lecciones y problemas se guardan en tu cuenta",
 "welcomeBack": "Hola de nuevo",
 "continueGoogle": "Continuar con Google",
 "orWithEmail": "o con correo",

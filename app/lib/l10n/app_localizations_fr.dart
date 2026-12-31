@@ -2259,6 +2259,10 @@ class LFr extends L {
       'Vos réglages et parties hors ligne restent sur cet appareil';
 
   @override
+  String get savedInAccount =>
+      'Réglages, leçons et problèmes sont enregistrés dans votre compte';
+
+  @override
   String get welcomeBack => 'Bon retour';
 
   @override

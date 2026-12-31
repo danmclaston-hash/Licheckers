@@ -2255,6 +2255,10 @@ class LEs extends L {
       'Tus ajustes y partidas sin conexión se quedan en este dispositivo';
 
   @override
+  String get savedInAccount =>
+      'Los ajustes, lecciones y problemas se guardan en tu cuenta';
+
+  @override
   String get welcomeBack => 'Hola de nuevo';
 
   @override

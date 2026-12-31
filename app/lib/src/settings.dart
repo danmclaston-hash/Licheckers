@@ -7,7 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'theme.dart';
 
 /// Everything the user can change in Settings. Saved on the device, so it
-/// works offline. Each player's choices only change THEIR screen.
+/// works offline, and in the player's account when signed in (cloud_sync).
+/// Each player's choices only change THEIR screen.
 class AppSettings {
   final ThemeMode themeMode;
 
@@ -149,6 +150,21 @@ class AppSettings {
         'vibration': vibration,
         'chat': chat,
       };
+
+  /// Choices that belong to this phone or computer, not to the player: a
+  /// muted laptop must not mute the phone, and screens differ in size.
+  static const deviceOnly = {'sound', 'vibration', 'textScale', 'variant'};
+
+  /// The part that follows the player to other devices.
+  Map<String, dynamic> toAccount() =>
+      toJson()..removeWhere((k, _) => deviceOnly.contains(k));
+
+  /// The account's choices, with this device's own ones kept.
+  AppSettings withAccount(Map<String, dynamic> account) => AppSettings.fromJson({
+        ...toJson(),
+        for (final e in account.entries)
+          if (!deviceOnly.contains(e.key)) e.key: e.value,
+      });
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
     const d = AppSettings();

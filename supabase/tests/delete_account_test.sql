@@ -81,6 +81,34 @@ begin
   reset role;
 end $$;
 
+-- Settings and progress: only your own, only the known kinds, never huge.
+insert into public.player_data (user_id, key, value)
+  values ('00000000-0000-0000-0000-0000000000d2', 'settings', '{"sound": true}');
+do $$
+declare failed boolean := false;
+begin
+  perform set_config('request.jwt.claim.sub', (select id::text from public.profiles where username = 'came_back'), true);
+  set local role authenticated;
+  perform pg_temp.expect((select count(*) = 0 from public.player_data), 'settings of others are hidden');
+  insert into public.player_data (key, value) values ('lessons', '["a"]');
+  insert into public.player_data (key, value) values ('lessons', '["a","b"]')
+    on conflict (user_id, key) do update set value = excluded.value;
+  perform pg_temp.expect((select value = '["a","b"]' from public.player_data), 'own progress saved');
+  begin insert into public.player_data (user_id, key, value)
+    values ('00000000-0000-0000-0000-0000000000d2', 'lessons', '[]');
+  exception when insufficient_privilege then failed := true; end;
+  perform pg_temp.expect(failed, 'cannot write for others');
+  failed := false;
+  begin insert into public.player_data (key, value) values ('settings', to_jsonb(repeat('x', 70000)));
+  exception when check_violation then failed := true; end;
+  perform pg_temp.expect(failed, 'huge values refused');
+  failed := false;
+  begin insert into public.player_data (key, value) values ('money', '1');
+  exception when check_violation then failed := true; end;
+  perform pg_temp.expect(failed, 'unknown kinds refused');
+  reset role;
+end $$;
+
 -- Before the date nothing is erased; coming back cancels it.
 select pg_temp.expect(public.erase_due_accounts() = 0, 'nothing erased before 30 days');
 select public.cancel_account_deletion();
@@ -100,6 +128,8 @@ select pg_temp.expect(not exists (select 1 from public.payout_details
   where user_id = '00000000-0000-0000-0000-0000000000d2'), 'payout details erased');
 select pg_temp.expect(not exists (select 1 from auth.identities
   where user_id = '00000000-0000-0000-0000-0000000000d2'), 'Google link erased');
+select pg_temp.expect(not exists (select 1 from public.player_data
+  where user_id = '00000000-0000-0000-0000-0000000000d2'), 'settings and progress erased');
 select pg_temp.expect((select count(*) = 2 from public.wallet_ledger
   where user_id = '00000000-0000-0000-0000-0000000000d2'), 'money records kept');
 select pg_temp.expect((select white_name = 'deleted' and black_name = 'deleted'

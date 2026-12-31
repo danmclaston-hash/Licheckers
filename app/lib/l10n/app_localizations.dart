@@ -3980,6 +3980,12 @@ abstract class L {
   /// **'Your settings and offline games stay on this device'**
   String get signOutKeeps;
 
+  /// No description provided for @savedInAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, lessons and puzzles are saved in your account'**
+  String get savedInAccount;
+
   /// No description provided for @welcomeBack.
   ///
   /// In en, this message translates to:

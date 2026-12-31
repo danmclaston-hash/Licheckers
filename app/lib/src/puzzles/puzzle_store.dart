@@ -18,7 +18,7 @@ final puzzlesProvider =
   }
 });
 
-/// Your puzzle progress, kept on this device.
+/// Your puzzle progress, kept on this device (and in the account).
 class PuzzleProgress {
   /// Puzzle rating (Glicko-2, like games): it goes up when you solve
   /// puzzles harder than your level.
@@ -45,6 +45,31 @@ class PuzzleProgress {
         'best': bestStreak,
         'daily': dailyDone,
       };
+
+  /// Progress made on two devices, put together. The rating and the streak
+  /// come from the one with more puzzles tried: they cannot be added up.
+  PuzzleProgress merge(PuzzleProgress o) {
+    int tried(PuzzleProgress p) => {...p.solved, ...p.failed}.length;
+    final main = tried(o) > tried(this) ? o : this;
+    final days = [?dailyDone, ?o.dailyDone]..sort();
+    return PuzzleProgress(
+      rating: main.rating,
+      solved: {...solved, ...o.solved},
+      failed: {...failed, ...o.failed},
+      streak: main.streak,
+      bestStreak: bestStreak > o.bestStreak ? bestStreak : o.bestStreak,
+      dailyDone: days.lastOrNull,
+    );
+  }
+
+  /// Saved progress, or a fresh start when there is none or it is damaged.
+  static PuzzleProgress read(Object? saved) {
+    try {
+      return PuzzleProgress.fromJson(saved as Map<String, dynamic>);
+    } catch (_) {
+      return const PuzzleProgress();
+    }
+  }
 
   factory PuzzleProgress.fromJson(Map<String, dynamic> j) => PuzzleProgress(
         rating: Rating.fromJson(j['rating'] as Map<String, dynamic>),
@@ -88,12 +113,7 @@ class PuzzleStore extends Notifier<PuzzleProgress> {
   @override
   PuzzleProgress build() {
     final raw = ref.read(prefsProvider).getString(_key);
-    if (raw == null) return const PuzzleProgress();
-    try {
-      return PuzzleProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    } catch (_) {
-      return const PuzzleProgress();
-    }
+    return PuzzleProgress.read(raw == null ? null : jsonDecode(raw));
   }
 
   /// Record an attempt. Only the first try of a puzzle changes the rating,
@@ -110,16 +130,20 @@ class PuzzleStore extends Notifier<PuzzleProgress> {
       ]);
     }
     final streak = solved ? p.streak + 1 : 0;
-    state = PuzzleProgress(
+    replace(PuzzleProgress(
       rating: rating,
       solved: solved ? {...p.solved, z.id} : p.solved,
       failed: !solved && firstTry ? {...p.failed, z.id} : p.failed,
       streak: streak,
       bestStreak: streak > p.bestStreak ? streak : p.bestStreak,
       dailyDone: daily && solved ? dayKey(DateTime.now()) : p.dailyDone,
-    );
-    ref.read(prefsProvider).setString(_key, jsonEncode(state.toJson()));
+    ));
     return rating.shown - p.rating.shown;
+  }
+
+  void replace(PuzzleProgress p) {
+    state = p;
+    ref.read(prefsProvider).setString(_key, jsonEncode(p.toJson()));
   }
 }
 

@@ -446,6 +446,7 @@ T.update({
 "deleteNotReady": "Deleting accounts is not switched on yet. Please try again soon.",
 "signOutAsk": "Sign out of {name}?",
 "signOutKeeps": "Your settings and offline games stay on this device",
+"savedInAccount": "Settings, lessons and puzzles are saved in your account",
 "welcomeBack": "Welcome back",
 "continueGoogle": "Continue with Google",
 "orWithEmail": "or with email",
