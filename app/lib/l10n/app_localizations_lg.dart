@@ -2399,4 +2399,42 @@ class LLg extends L {
 
   @override
   String get privacyPolicySub => 'Bye tutereka, lwaki, n\'eddembe lyo';
+
+  @override
+  String get voiceTalk => 'Yogera n\'eddoboozi';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name ayagala kwogera n\'eddoboozi';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'Tulinda $name okukkiriza eddoboozi';
+  }
+
+  @override
+  String get voiceHold => 'Nyigirira oyogere';
+
+  @override
+  String get voiceSpeak => 'Yogera. Ta okuweereza.';
+
+  @override
+  String get voiceStop => 'Ggyako eddoboozi';
+
+  @override
+  String get voiceNoMic =>
+      'Maikolofoni eggaliddwa. Gikkirize mu nteekateeka za browser oba essimu.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name ayogera';
+  }
+
+  @override
+  String get voiceSetting => 'Eddoboozi n\'emikwano ne mu mpaka';
+
+  @override
+  String get voiceSettingSub =>
+      'Abazannyi bombi balina okukkiriza mu buli muzannyo. Eddoboozi terikuumibwa.';
 }

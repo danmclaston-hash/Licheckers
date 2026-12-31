@@ -59,6 +59,9 @@ class AppSettings {
   /// Show the chat in online games.
   final bool chat;
 
+  /// Voice may be used with friends and in tournaments (after both say yes).
+  final bool voice;
+
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.appStyle = 'green',
@@ -79,6 +82,7 @@ class AppSettings {
     this.confirmMoves = false,
     this.vibration = true,
     this.chat = true,
+    this.voice = true,
   });
 
   // What the boards really use, after the accessibility choices.
@@ -106,6 +110,7 @@ class AppSettings {
     bool? confirmMoves,
     bool? vibration,
     bool? chat,
+    bool? voice,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -127,6 +132,7 @@ class AppSettings {
         confirmMoves: confirmMoves ?? this.confirmMoves,
         vibration: vibration ?? this.vibration,
         chat: chat ?? this.chat,
+        voice: voice ?? this.voice,
       );
 
   Map<String, dynamic> toJson() => {
@@ -149,6 +155,7 @@ class AppSettings {
         'confirmMoves': confirmMoves,
         'vibration': vibration,
         'chat': chat,
+        'voice': voice,
       };
 
   /// Choices that belong to this phone or computer, not to the player: a
@@ -194,6 +201,7 @@ class AppSettings {
       confirmMoves: j['confirmMoves'] as bool? ?? d.confirmMoves,
       vibration: j['vibration'] as bool? ?? d.vibration,
       chat: j['chat'] as bool? ?? d.chat,
+      voice: j['voice'] as bool? ?? d.voice,
     );
   }
 }

@@ -359,7 +359,7 @@ void main() {
     final kept = <String, String>{};
     Hub start(Map<String, dynamic> saved) => Hub(
         auth: DevAuthenticator(), store: store,
-        keeper: TourKeeper(saved, (id, json) => json == null ? kept.remove(id) : kept[id] = json));
+        keeper: Keeper(saved, (id, json) => json == null ? kept.remove(id) : kept[id] = json));
     store.tournaments.add(spec(DateTime.now().subtract(const Duration(seconds: 1))));
 
     final one = start({});
@@ -401,6 +401,107 @@ void main() {
     expect(store.finished['t2']!.map((p) => p.rank), [1, 2, 3]);
     expect(kept, isEmpty);
     two.stop();
+  });
+
+  test('a new release in the middle of a game: it goes on, rated as before', () async {
+    final kept = <String, String>{};
+    Hub start(Map<String, dynamic> saved) => Hub(
+        auth: DevAuthenticator(), store: store,
+        keeper: Keeper(saved, (id, json) => json == null ? kept.remove(id) : kept[id] = json))
+      ..start();
+    final got = <String, List<Map<String, dynamic>>>{};
+    Future<Conn> join(Hub h, String token) async {
+      final list = got[token] = [];
+      final c = Conn((t) => list.add(jsonDecode(t) as Map<String, dynamic>), () {});
+      h.connected(c);
+      await h.receive(c, jsonEncode({'t': Msg.hello, 'token': token}));
+      return c;
+    }
+
+    final one = start({});
+    final a = await join(one, 'u1:Amina'), b = await join(one, 'u2:Kato');
+    for (final c in [a, b]) {
+      await one.receive(c, jsonEncode({'t': Msg.seek, 'variant': 'russian', 'base': 5, 'inc': 0, 'rated': true}));
+    }
+    final before = one.rooms.values.single;
+    for (var i = 0; i < 5; i++) {
+      final mover = before.idOf(before.game.position.turn) == 'u1' ? a : b;
+      await one.receive(mover, jsonEncode({'t': Msg.move, 'game': before.id, 'ply': i,
+          'move': encodeMove(before.game.legal.first)}));
+    }
+    before.left[0] = 123456; // some time was used
+    await one.receive(a, jsonEncode({'t': Msg.voiceAllow, 'game': before.id, 'on': true}));
+    expect(got['u1:Amina']!.last['code'], ErrorCode.voiceOff, reason: 'not with a stranger');
+    final mover = before.idOf(before.game.position.turn) == 'u1' ? a : b;
+    await one.receive(mover, jsonEncode({'t': Msg.move, 'game': before.id, 'ply': 5,
+        'move': encodeMove(before.game.legal.first)}));
+    one.stop();
+
+    final two = start({for (final e in kept.entries) e.key: jsonDecode(e.value)});
+    final after = two.rooms[before.id]!;
+    expect(after.game.moves.map(encodeMove).toList(), before.game.moves.map(encodeMove).toList());
+    expect(after.left, before.left);
+    expect(after.rated, isTrue);
+    // The players come back by themselves and find the game.
+    await join(two, 'u1:Amina');
+    await join(two, 'u2:Kato');
+    final snap = GameSnapshot.fromJson(got['u2:Kato']!
+        .firstWhere((m) => m['t'] == Msg.gameState)['game'] as Map<String, dynamic>);
+    expect(snap.moves.length, 6);
+    expect(snap.clockRunning, isTrue);
+    after.resign('u1');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(store.games.single.whiteTimes.length + store.games.single.blackTimes.length, 6);
+    expect(store.ratings.length, 2);
+    expect(kept.keys.where((k) => k.startsWith('room:')), isEmpty, reason: 'a finished game is forgotten');
+
+    // Rubbish or very old saves never stop the server from starting.
+    final three = start({'room:x': {'id': 'x'}, 'room:y': {'at': 0}});
+    expect(three.rooms, isEmpty);
+    two.stop();
+    three.stop();
+  });
+
+  test('voice: only with a friend, only when both allow it, only to the opponent', () async {
+    final a = await Client.connect(port, token: 'u1:Amina');
+    final b = await Client.connect(port, token: 'u2:Kato');
+    final w = await Client.connect(port, token: 'u3:Watcher');
+    a.send({'t': Msg.challengeCreate, 'variant': 'english', 'base': 5, 'inc': 3});
+    b.send({'t': Msg.challengeAccept, 'code': (await a.next(Msg.challengeMade))['code']});
+    final game = (await a.next(Msg.gameState))['game'] as Map<String, dynamic>;
+    final id = game['id'];
+    expect(game['voice'], [false, false]);
+    w.send({'t': Msg.watch, 'game': id});
+    await w.next(Msg.gameState);
+    final clip = {'t': Msg.voiceClip, 'game': id, 'ms': 2000, 'data': 'A' * 60000};
+    a.send(clip);
+    expect((await a.next(Msg.error))['code'], ErrorCode.voiceOff);
+    a.send({'t': Msg.voiceAllow, 'game': id, 'on': true});
+    await b.next(Msg.voiceState);
+    a.send(clip);
+    expect((await a.next(Msg.error))['code'], ErrorCode.voiceOff, reason: 'the other did not say yes');
+    b.send({'t': Msg.voiceAllow, 'game': id, 'on': true});
+    expect((await b.next(Msg.voiceState))['on'], [true, true]);
+    a.send(clip);
+    expect((await b.next(Msg.voiceClip))['data'], hasLength(60000));
+    a.send({...clip, 'ms': 60000});
+    expect((await a.next(Msg.error))['code'], ErrorCode.badMessage, reason: 'too long');
+    a.send({...clip, 'data': 'A' * 200000}); // dropped without a word
+    // Stopping works at once.
+    b.send({'t': Msg.voiceAllow, 'game': id, 'on': false});
+    await a.next(Msg.voiceState, where: (m) => (m['on'] as List).contains(false));
+    a.send(clip);
+    expect((await a.next(Msg.error))['code'], ErrorCode.voiceOff);
+    // The watcher saw the states but never heard anything.
+    w.send({'t': Msg.ping});
+    while (true) {
+      final m = await w.q.next.timeout(const Duration(seconds: 5));
+      expect(m['t'], isNot(Msg.voiceClip));
+      if (m['t'] == Msg.pong) break;
+    }
+    for (final c in [a, b, w]) {
+      await c.close();
+    }
   });
 
   test('tournament: not showing up loses; nobody can dodge an opponent', () async {

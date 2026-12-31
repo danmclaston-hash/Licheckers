@@ -2400,4 +2400,42 @@ class LFr extends L {
 
   @override
   String get privacyPolicySub => 'Ce que nous gardons, pourquoi, et vos droits';
+
+  @override
+  String get voiceTalk => 'Parler';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name veut parler avec vous';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'En attente de l\'accord de $name';
+  }
+
+  @override
+  String get voiceHold => 'Maintenez pour parler';
+
+  @override
+  String get voiceSpeak => 'Parlez. Relâchez pour envoyer.';
+
+  @override
+  String get voiceStop => 'Couper la voix';
+
+  @override
+  String get voiceNoMic =>
+      'Le micro est bloqué. Autorisez-le dans les réglages du navigateur ou du téléphone.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name parle';
+  }
+
+  @override
+  String get voiceSetting => 'Voix avec les amis et en tournoi';
+
+  @override
+  String get voiceSettingSub =>
+      'Les deux joueurs doivent accepter à chaque partie. Le son n\'est jamais gardé.';
 }

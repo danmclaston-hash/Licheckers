@@ -1383,5 +1383,36 @@
   "reportOther": "Something else",
   "reportThanks": "Thank you. A person will look at this game.",
   "privacyPolicy": "Privacy policy",
-  "privacyPolicySub": "What we keep, why, and your rights"
+  "privacyPolicySub": "What we keep, why, and your rights",
+  "voiceTalk": "Talk by voice",
+  "voiceAsks": "{name} wants to talk by voice",
+  "@voiceAsks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceWaiting": "Waiting until {name} says yes to voice",
+  "@voiceWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceHold": "Hold to talk",
+  "voiceSpeak": "Speak. Let go to send.",
+  "voiceStop": "Turn voice off",
+  "voiceNoMic": "The microphone is blocked. Allow it in the settings of your browser or phone.",
+  "voiceTalking": "{name} is talking",
+  "@voiceTalking": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSetting": "Voice with friends and in tournaments",
+  "voiceSettingSub": "Both players must say yes in each game. Sound is never kept."
 }

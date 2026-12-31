@@ -2379,4 +2379,42 @@ class LEn extends L {
 
   @override
   String get privacyPolicySub => 'What we keep, why, and your rights';
+
+  @override
+  String get voiceTalk => 'Talk by voice';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name wants to talk by voice';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'Waiting until $name says yes to voice';
+  }
+
+  @override
+  String get voiceHold => 'Hold to talk';
+
+  @override
+  String get voiceSpeak => 'Speak. Let go to send.';
+
+  @override
+  String get voiceStop => 'Turn voice off';
+
+  @override
+  String get voiceNoMic =>
+      'The microphone is blocked. Allow it in the settings of your browser or phone.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name is talking';
+  }
+
+  @override
+  String get voiceSetting => 'Voice with friends and in tournaments';
+
+  @override
+  String get voiceSettingSub =>
+      'Both players must say yes in each game. Sound is never kept.';
 }

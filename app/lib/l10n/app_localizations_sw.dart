@@ -2388,4 +2388,42 @@ class LSw extends L {
 
   @override
   String get privacyPolicySub => 'Tunachohifadhi, kwa nini, na haki zako';
+
+  @override
+  String get voiceTalk => 'Ongea kwa sauti';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name anataka kuongea kwa sauti';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'Tunasubiri $name akubali sauti';
+  }
+
+  @override
+  String get voiceHold => 'Shikilia uongee';
+
+  @override
+  String get voiceSpeak => 'Ongea. Achilia kutuma.';
+
+  @override
+  String get voiceStop => 'Zima sauti';
+
+  @override
+  String get voiceNoMic =>
+      'Maikrofoni imezuiwa. Iruhusu kwenye mipangilio ya kivinjari au simu.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name anaongea';
+  }
+
+  @override
+  String get voiceSetting => 'Sauti na marafiki na kwenye mashindano';
+
+  @override
+  String get voiceSettingSub =>
+      'Wachezaji wote wawili lazima wakubali kila mchezo. Sauti haihifadhiwi.';
 }
