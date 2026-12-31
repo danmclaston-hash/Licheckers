@@ -581,6 +581,7 @@ class Hub {
     final wr = white.guest ? const Rating() : await store.rating(white.id, perf);
     final br = black.guest ? const Rating() : await store.rating(black.id, perf);
     PlayerInfo info(Identity i, Rating r) => PlayerInfo(i.id, i.name,
+        avatar: i.avatar,
         rating: i.guest ? null : r.shown,
         provisional: r.provisional,
         guest: i.guest);

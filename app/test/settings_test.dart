@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/l10n/app_localizations.dart';
 import 'package:licheckers/main.dart';
 import 'package:licheckers/src/board_input.dart';
-import 'package:licheckers/src/online/account_screen.dart';
+import 'package:licheckers/src/online/leave_screens.dart';
 import 'package:licheckers/src/settings.dart';
 import 'package:licheckers/src/settings_pages/about_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -37,7 +37,7 @@ jobs:
           deno-version: v2.x
       - working-directory: supabase/functions
         run: |
-          deno check payments/index.ts notify/index.ts
+          deno check payments/index.ts notify/index.ts tidy/index.ts
           deno lint
           deno test tests/
   database:

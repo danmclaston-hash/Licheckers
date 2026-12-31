@@ -44,6 +44,14 @@ class OwnerApi {
   Future<void> pause(String user, String reason) =>
       _sb.rpc('owner_pause', params: {'p_user': user, 'p_reason': reason});
 
+  Future<List<PictureToCheck>> pictures() async => [
+        for (final r in (await _sb.rpc('owner_pictures') as List).cast<Map<String, dynamic>>())
+          PictureToCheck.fromRow(r)
+      ];
+
+  Future<void> answerPicture(String user, {required bool remove}) =>
+      _sb.rpc('owner_picture_answer', params: {'p_user': user, 'p_remove': remove});
+
   Future<void> clear(String user) => _sb.rpc('owner_clear', params: {'p_user': user});
 }
 
@@ -60,6 +68,21 @@ class SponsorToCheck {
         sponsor = Sponsor.fromRow(r)!;
 }
 
+/// A player whose name or picture was reported, or who has a new picture.
+class PictureToCheck {
+  final String id, name;
+  final String? avatar;
+  final int pictureReports, nameReports;
+  PictureToCheck.fromRow(Map<String, dynamic> r)
+      : id = r['id'] as String,
+        name = r['username'] as String,
+        avatar = r['avatar'] as String?,
+        pictureReports = (r['pictures'] as num).toInt(),
+        nameReports = (r['names'] as num).toInt();
+}
+
+final ownerPicturesProvider =
+    FutureProvider.autoDispose((ref) => ref.read(ownerApiProvider).pictures());
 final ownerSponsorsProvider =
     FutureProvider.autoDispose((ref) => ref.read(ownerApiProvider).sponsors());
 final ownerApiProvider = Provider<OwnerApi>((_) => OwnerApi());

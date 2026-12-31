@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -20,8 +22,21 @@ class Account {
 
   /// False until a new player has chosen a public name.
   final bool nameChosen;
+
+  /// The profile picture: a path in the "avatars" store.
+  final String? avatar;
+
+  /// The player switched the account off: hidden until it is on again.
+  final bool off;
+
+  /// Signs in with an email and password (not only with Google).
+  final bool hasPassword;
   const Account(this.id, this.email, this.username,
-      {this.deleteAfter, this.nameChosen = true});
+      {this.deleteAfter,
+      this.nameChosen = true,
+      this.avatar,
+      this.off = false,
+      this.hasPassword = true});
 }
 
 /// Sign up, sign in and out with Supabase. When accounts are not switched
@@ -35,15 +50,25 @@ class AccountNotifier extends Notifier<Account?> {
   Account? build() {
     final sb = _sb;
     if (sb == null) return null;
-    _sub ??= sb.auth.onAuthStateChange.listen((_) => _refresh());
+    _sub ??= sb.auth.onAuthStateChange.listen((s) {
+      // The link in the "forgot password" email signs in; the player must
+      // still choose the new password.
+      if (s.event == AuthChangeEvent.passwordRecovery) {
+        ref.read(newPasswordProvider.notifier).state = true;
+      }
+      _refresh();
+    });
     ref.onDispose(() => _sub?.cancel());
     final u = sb.auth.currentUser;
     if (u != null) unawaited(_refresh());
-    return u == null ? null : Account(u.id, u.email ?? '', _nameFrom(u));
+    return u == null ? null : Account(u.id, u.email ?? '', _nameFrom(u), hasPassword: _hasPassword(u));
   }
 
   static String _nameFrom(User u) =>
       (u.userMetadata?['username'] as String?) ?? (u.email ?? '').split('@').first;
+
+  static bool _hasPassword(User u) =>
+      (u.appMetadata['providers'] as List?)?.contains('email') ?? true;
 
   Future<void> _refresh() async {
     final sb = _sb;
@@ -54,11 +79,15 @@ class AccountNotifier extends Notifier<Account?> {
     }
     var name = _nameFrom(u);
     var nameChosen = true;
+    String? avatar;
+    var off = false;
     DateTime? deleteAfter;
     try {
-      final row = await sb.from('profiles').select('username, name_chosen').eq('id', u.id).maybeSingle();
+      final row = await sb.from('profiles').select('username, name_chosen, avatar, deactivated_at').eq('id', u.id).maybeSingle();
       name = (row?['username'] as String?) ?? name;
       nameChosen = row?['name_chosen'] != false;
+      avatar = row?['avatar'] as String?;
+      off = row?['deactivated_at'] != null;
     } catch (_) {
       // Offline: keep the name from the sign-in.
     }
@@ -69,7 +98,12 @@ class AccountNotifier extends Notifier<Account?> {
     } catch (_) {
       // Offline, or the database does not have this part yet.
     }
-    state = Account(u.id, u.email ?? '', name, deleteAfter: deleteAfter, nameChosen: nameChosen);
+    state = Account(u.id, u.email ?? '', name,
+        deleteAfter: deleteAfter,
+        nameChosen: nameChosen,
+        avatar: avatar,
+        off: off,
+        hasPassword: _hasPassword(u));
   }
 
   /// The token the game server and payment functions check.
@@ -100,6 +134,73 @@ class AccountNotifier extends Notifier<Account?> {
     await _sb?.auth.signOut();
     state = null;
   }
+
+  /// Show [jpg] (made by the picture page) as the profile picture.
+  Future<void> setPicture(Uint8List jpg) async {
+    final r = Random.secure();
+    final name = List.generate(24, (_) => r.nextInt(36).toRadixString(36)).join();
+    final path = '${state!.id}/$name.jpg';
+    await _sb!.storage.from('avatars').uploadBinary(path, jpg,
+        fileOptions: const FileOptions(contentType: 'image/jpeg', cacheControl: '604800'));
+    await _sb!.rpc('set_picture', params: {'p_path': path});
+    await _refresh();
+  }
+
+  Future<void> removePicture() async {
+    await _sb!.rpc('set_picture', params: {'p_path': null});
+    await _refresh();
+  }
+
+  /// [current] is checked first: a phone left on the table must not be
+  /// enough to take the account. It is null for a player who has no password
+  /// yet (Google) or who came with the link from the email.
+  Future<void> changePassword(String? current, String next) async {
+    final auth = _sb!.auth;
+    if (current != null) await _check(current);
+    await auth.updateUser(UserAttributes(password: next));
+    // Whoever knew the old password is out.
+    await auth.signOut(scope: SignOutScope.others);
+  }
+
+  /// Returns true when the new address is in use at once, false when it
+  /// waits for the link in an email.
+  Future<bool> changeEmail(String current, String email) async {
+    await _check(current);
+    final res = await _sb!.auth.updateUser(UserAttributes(email: email.trim()),
+        emailRedirectTo: OnlineConfig.authRedirect);
+    await _refresh();
+    return res.user?.email?.toLowerCase() == email.trim().toLowerCase();
+  }
+
+  Future<void> _check(String password) async {
+    try {
+      await _sb!.auth.signInWithPassword(email: state!.email, password: password);
+    } on AuthApiException catch (e) {
+      throw e.code == 'invalid_credentials' ? const WrongPassword() : e;
+    }
+  }
+
+  Future<void> signOutOthers() => _sb!.auth.signOut(scope: SignOutScope.others);
+
+  /// Hide the account until the player switches it on again, and sign out
+  /// everywhere. Nothing is deleted.
+  Future<void> switchOff() async {
+    await _sb!.rpc('deactivate_account');
+    try {
+      await _sb!.auth.signOut(scope: SignOutScope.global);
+    } finally {
+      state = null;
+    }
+  }
+
+  Future<void> switchOn() async {
+    await _sb!.rpc('reactivate_account');
+    await _refresh();
+  }
+
+  /// Tell the owner about a name or a picture ('name', 'picture').
+  Future<void> reportProfile(String user, String reason) =>
+      _sb!.rpc('report_profile', params: {'p_user': user, 'p_reason': reason});
 
   /// Ask for the account to be deleted in 10 days, and sign out on every
   /// device. The database refuses while there is money or a tournament.
@@ -161,6 +262,14 @@ class AccountNotifier extends Notifier<Account?> {
   Future<void> report(String game, String reason) =>
       _sb!.rpc('report_player', params: {'p_game': game, 'p_reason': reason});
 }
+
+class WrongPassword implements Exception {
+  const WrongPassword();
+}
+
+/// True after the link in the "forgot password" email, until the new
+/// password is set.
+final newPasswordProvider = StateProvider<bool>((_) => false);
 
 /// Is "Continue with Google" switched on in Supabase? Asked from the server,
 /// so the button appears by itself the day Google is set up there.

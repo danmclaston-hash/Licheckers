@@ -165,14 +165,18 @@ String ratingKey(String variant, String speed) => '$variant/$speed';
 
 class PlayerInfo {
   final String id, name;
+
+  /// The profile picture: a path in the "avatars" store.
+  final String? avatar;
   final int? rating;
   final bool provisional, guest;
   const PlayerInfo(this.id, this.name,
-      {this.rating, this.provisional = false, this.guest = false});
+      {this.avatar, this.rating, this.provisional = false, this.guest = false});
 
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
+        if (avatar != null) 'pic': avatar,
         if (rating != null) 'rating': rating,
         if (provisional) 'prov': true,
         if (guest) 'guest': true,
@@ -181,6 +185,7 @@ class PlayerInfo {
   factory PlayerInfo.fromJson(Map<String, dynamic> j) => PlayerInfo(
         j['id'] as String,
         j['name'] as String,
+        avatar: j['pic'] as String?,
         rating: (j['rating'] as num?)?.toInt(),
         provisional: j['prov'] == true,
         guest: j['guest'] == true,

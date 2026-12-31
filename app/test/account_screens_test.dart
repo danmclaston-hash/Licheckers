@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/src/i18n.dart';
 import 'package:licheckers/src/online/account.dart';
 import 'package:licheckers/src/online/account_screen.dart';
+import 'package:licheckers/src/online/leave_screens.dart';
+import 'package:licheckers/src/online/profile_screen.dart';
 import 'package:licheckers/src/online/wallet.dart';
 import 'package:licheckers/src/theme.dart';
 import 'package:licheckers/src/top_bar.dart';
@@ -101,11 +103,14 @@ void main() {
 
   testWidgets('sign out asks first', (tester) async {
     await _show(tester, const ProfileScreen(), who: _amina);
+    await tester.scrollUntilVisible(find.text('Sign out'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     expect(find.text('Sign out of amina?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('amina'), findsWidgets);
+    expect(find.text('Sign out of amina?'), findsNothing);
+    expect(find.byType(ProfileScreen), findsOneWidget, reason: 'still signed in');
   });
 }

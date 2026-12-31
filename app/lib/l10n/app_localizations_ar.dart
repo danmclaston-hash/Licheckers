@@ -2212,9 +2212,6 @@ class LAr extends L {
       'تبقى إعداداتك ومبارياتك دون إنترنت على هذا الجهاز';
 
   @override
-  String get savedInAccount => 'تُحفظ الإعدادات والدروس والألغاز في حسابك';
-
-  @override
   String get welcomeBack => 'أهلًا بعودتك';
 
   @override
@@ -2504,9 +2501,6 @@ class LAr extends L {
   String get notifySub => 'رسالة قبل المباراة بعشر دقائق وعند بدايتها';
 
   @override
-  String get notifyActive => 'الإشعارات مفعّلة على هذا الجهاز';
-
-  @override
   String get notifyBlocked =>
       'الإشعارات محظورة. اسمح بها لهذا الموقع في إعدادات المتصفح.';
 
@@ -2722,4 +2716,176 @@ class LAr extends L {
 
   @override
   String get watchLink => 'نسخ رابط المشاهدة';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get player => 'اللاعب';
+
+  @override
+  String get myPage => 'صفحتي العامة';
+
+  @override
+  String get myPageSub => 'ما يراه اللاعبون الآخرون عنك';
+
+  @override
+  String get profilePicture => 'صورة الملف الشخصي';
+
+  @override
+  String get choosePicture => 'اختر صورة';
+
+  @override
+  String get removePicture => 'إزالة صورتي';
+
+  @override
+  String get pictureRules =>
+      'يمكن للجميع رؤية صورتك. لا عري ولا كراهية ولا صورة شخص آخر.';
+
+  @override
+  String get pictureHint => 'حرّك الصورة. استخدم إصبعين للتكبير.';
+
+  @override
+  String get pictureSaved => 'تم حفظ صورتك.';
+
+  @override
+  String get pictureBad => 'لا يمكننا قراءة هذا الملف. اختر صورة JPG أو PNG.';
+
+  @override
+  String get pictureWait =>
+      'خالفت صورتك الأخيرة القواعد فأُزيلت. يمكنك إضافة صورة جديدة بعد 30 يومًا.';
+
+  @override
+  String get friendsRowSub => 'الطلبات والمباريات المخططة واللاعبون المحظورون';
+
+  @override
+  String get security => 'تسجيل الدخول والأمان';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get setPassword => 'اختر كلمة مرور';
+
+  @override
+  String get setPasswordSub => 'عندها يمكنك تسجيل الدخول بدون Google أيضًا';
+
+  @override
+  String get signOutOthers => 'تسجيل الخروج من كل الأجهزة الأخرى';
+
+  @override
+  String get signOutOthersSub => 'لهاتف مفقود أو حاسوب مشترك';
+
+  @override
+  String get othersOut => 'تم تسجيل الخروج من كل الأجهزة الأخرى.';
+
+  @override
+  String get currentPassword => 'كلمة مرورك الحالية';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get newPasswordWhy =>
+      'لقد سجلت الدخول. اختر الآن كلمة مرور جديدة لتتمكن من العودة لاحقًا.';
+
+  @override
+  String get passwordChanged =>
+      'تم حفظ كلمة المرور. تم تسجيل الخروج من الأجهزة الأخرى.';
+
+  @override
+  String get wrongPassword => 'هذه ليست كلمة مرورك الحالية. حاول مرة أخرى.';
+
+  @override
+  String get newEmail => 'البريد الإلكتروني الجديد';
+
+  @override
+  String emailChanged(String address) {
+    return 'بريدك الإلكتروني الآن هو $address.';
+  }
+
+  @override
+  String emailSent(String address) {
+    return 'أرسلنا رسالة إلى $address. افتح الرابط فيها للإكمال. قد يصل رابط أيضًا إلى عنوانك القديم.';
+  }
+
+  @override
+  String get leaveTitle => 'المغادرة';
+
+  @override
+  String get switchOff => 'تعطيل حسابي';
+
+  @override
+  String get switchOffSub => 'خذ استراحة. لا يُحذف شيء.';
+
+  @override
+  String get switchOffNow => 'عطّل الآن';
+
+  @override
+  String get switchedOff => 'تم تعطيل حسابك. سجّل الدخول في أي وقت للعودة.';
+
+  @override
+  String get offStep1 => 'لا أحد يستطيع العثور عليك';
+
+  @override
+  String get offStep1Sub =>
+      'تُخفى صفحتك وصورتك وتصنيفاتك. تُلغى المباريات المخططة.';
+
+  @override
+  String get offStep2 => 'كل شيء محفوظ';
+
+  @override
+  String get offStep2Sub =>
+      'تبقى مبارياتك وأصدقاؤك وتصنيفاتك وأموالك في حسابك.';
+
+  @override
+  String get offStep3 => 'عُد في أي وقت';
+
+  @override
+  String get offStep3Sub =>
+      'سيتم تسجيل خروجك الآن. سجّل الدخول مجددًا والمس زرًا واحدًا.';
+
+  @override
+  String get isOff => 'حسابك معطّل. لا أحد يراك. هل تريد اللعب مجددًا؟';
+
+  @override
+  String get switchOn => 'تفعيل حسابي';
+
+  @override
+  String get deleteOwner => 'هذا الحساب يدير Licheckers، لذلك لا يمكن حذفه.';
+
+  @override
+  String get playerGone => 'هذا اللاعب غير موجود الآن.';
+
+  @override
+  String memberSince(String date) {
+    return 'هنا منذ $date';
+  }
+
+  @override
+  String get gamesWon => 'فوز';
+
+  @override
+  String get gamesDrawn => 'تعادل';
+
+  @override
+  String get gamesLost => 'خسارة';
+
+  @override
+  String get isFriend => 'أنتما صديقان';
+
+  @override
+  String get done => 'تم.';
+
+  @override
+  String get reportPicture => 'الإبلاغ عن هذه الصورة';
+
+  @override
+  String get reportName => 'الإبلاغ عن هذا الاسم';
+
+  @override
+  String get reportSent => 'شكرًا. سينظر شخص في الأمر.';
 }

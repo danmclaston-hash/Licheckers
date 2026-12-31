@@ -7,10 +7,13 @@ class Identity {
   final String id;
   final String name;
 
+  /// The profile picture, if the player has one.
+  final String? avatar;
+
   /// Guests can play casual games and watch, but cannot play rated games,
   /// paid tournaments or keep a rating.
   final bool guest;
-  const Identity(this.id, this.name, {this.guest = false});
+  const Identity(this.id, this.name, {this.avatar, this.guest = false});
 }
 
 /// Checks the sign-in token the app sends.
@@ -42,21 +45,23 @@ class SupabaseAuthenticator implements Authenticator {
     });
     if (res.statusCode != 200) return null;
     final userId = (jsonDecode(res.body) as Map<String, dynamic>)['id'] as String;
-    final id = Identity(userId, await _username(userId));
+    final id = await _profile(userId);
     _cache[token] = (id, DateTime.now().add(const Duration(minutes: 5)));
     return id;
   }
 
-  /// The public name, from the profile only. The sign-in itself also has a
+  /// The public name and picture, from the profile only. The sign-in itself also has a
   /// name, but it can be the real name (Google) and players can change it
   /// to somebody else's; usernames in profiles are unique.
-  Future<String> _username(String userId) async {
+  Future<Identity> _profile(String userId) async {
     final res = await _http.get(
         base.resolve('/rest/v1/profiles').replace(
-            queryParameters: {'id': 'eq.$userId', 'select': 'username'}),
+            queryParameters: {'id': 'eq.$userId', 'select': 'username,avatar'}),
         headers: {'apikey': anonKey});
     final rows = res.statusCode == 200 ? jsonDecode(res.body) as List : const [];
-    return rows.isEmpty ? 'player' : (rows.first as Map)['username'] as String;
+    if (rows.isEmpty) return Identity(userId, 'player');
+    final row = rows.first as Map;
+    return Identity(userId, row['username'] as String, avatar: row['avatar'] as String?);
   }
 }
 

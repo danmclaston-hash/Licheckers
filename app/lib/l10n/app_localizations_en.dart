@@ -2224,10 +2224,6 @@ class LEn extends L {
       'Your settings and offline games stay on this device';
 
   @override
-  String get savedInAccount =>
-      'Settings, lessons and puzzles are saved in your account';
-
-  @override
   String get welcomeBack => 'Welcome back';
 
   @override
@@ -2520,9 +2516,6 @@ class LEn extends L {
       'A message 10 minutes before a planned game, and when it starts';
 
   @override
-  String get notifyActive => 'Notifications are on for this device';
-
-  @override
   String get notifyBlocked =>
       'Notifications are blocked. Allow them for this site in the settings of your browser.';
 
@@ -2743,4 +2736,180 @@ class LEn extends L {
 
   @override
   String get watchLink => 'Copy the link to watch';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get player => 'Player';
+
+  @override
+  String get myPage => 'My public page';
+
+  @override
+  String get myPageSub => 'What other players see about you';
+
+  @override
+  String get profilePicture => 'Profile picture';
+
+  @override
+  String get choosePicture => 'Choose a picture';
+
+  @override
+  String get removePicture => 'Remove my picture';
+
+  @override
+  String get pictureRules =>
+      'Everybody can see your picture. No nudity, no hate, and no picture of somebody else.';
+
+  @override
+  String get pictureHint => 'Move the picture. Use two fingers to zoom.';
+
+  @override
+  String get pictureSaved => 'Your picture is saved.';
+
+  @override
+  String get pictureBad =>
+      'We cannot read this file. Choose a JPG or PNG picture.';
+
+  @override
+  String get pictureWait =>
+      'Your last picture broke the rules and was removed. You can add a new one after 30 days.';
+
+  @override
+  String get friendsRowSub => 'Requests, planned games and blocked players';
+
+  @override
+  String get security => 'Sign-in and security';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get setPassword => 'Choose a password';
+
+  @override
+  String get setPasswordSub => 'Then you can also sign in without Google';
+
+  @override
+  String get signOutOthers => 'Sign out on all other devices';
+
+  @override
+  String get signOutOthersSub => 'For a lost phone or a shared computer';
+
+  @override
+  String get othersOut => 'All other devices are signed out.';
+
+  @override
+  String get currentPassword => 'Your password now';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get newPasswordWhy =>
+      'You are signed in. Now choose a new password, so you can come back next time.';
+
+  @override
+  String get passwordChanged =>
+      'Your password is saved. Other devices are signed out.';
+
+  @override
+  String get wrongPassword => 'That is not your password now. Try again.';
+
+  @override
+  String get newEmail => 'New email';
+
+  @override
+  String emailChanged(String address) {
+    return 'Your email is now $address.';
+  }
+
+  @override
+  String emailSent(String address) {
+    return 'We sent an email to $address. Open the link in it to finish. A link can also come to your old address.';
+  }
+
+  @override
+  String get leaveTitle => 'Leave';
+
+  @override
+  String get switchOff => 'Deactivate my account';
+
+  @override
+  String get switchOffSub => 'Take a break. Nothing is deleted.';
+
+  @override
+  String get switchOffNow => 'Deactivate now';
+
+  @override
+  String get switchedOff =>
+      'Your account is deactivated. Sign in any time to come back.';
+
+  @override
+  String get offStep1 => 'Nobody can find you';
+
+  @override
+  String get offStep1Sub =>
+      'Your page, picture and ratings are hidden. Planned games are cancelled.';
+
+  @override
+  String get offStep2 => 'Everything is kept';
+
+  @override
+  String get offStep2Sub =>
+      'Your games, friends, ratings and money stay in your account.';
+
+  @override
+  String get offStep3 => 'Come back any time';
+
+  @override
+  String get offStep3Sub =>
+      'You are signed out now. Sign in again and tap one button.';
+
+  @override
+  String get isOff =>
+      'Your account is deactivated. Nobody can see you. Do you want to play again?';
+
+  @override
+  String get switchOn => 'Activate my account';
+
+  @override
+  String get deleteOwner =>
+      'This account runs Licheckers, so it cannot be deleted.';
+
+  @override
+  String get playerGone => 'This player is not here now.';
+
+  @override
+  String memberSince(String date) {
+    return 'Here since $date';
+  }
+
+  @override
+  String get gamesWon => 'Won';
+
+  @override
+  String get gamesDrawn => 'Draws';
+
+  @override
+  String get gamesLost => 'Lost';
+
+  @override
+  String get isFriend => 'You are friends';
+
+  @override
+  String get done => 'Done.';
+
+  @override
+  String get reportPicture => 'Report this picture';
+
+  @override
+  String get reportName => 'Report this name';
+
+  @override
+  String get reportSent => 'Thank you. A person will look at it.';
 }

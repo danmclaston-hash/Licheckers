@@ -5,8 +5,9 @@ import '../i18n.dart';
 import '../install/install_banner.dart';
 import '../layout.dart';
 import '../online/account.dart';
-import '../online/account_screen.dart';
 import '../online/choose_name_screen.dart';
+import '../online/leave_screens.dart';
+import '../online/security_screens.dart';
 import '../top_bar.dart';
 import '../tournament/tournaments_screen.dart';
 import 'learn_screen.dart';
@@ -28,7 +29,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    // A new player chooses a public name before anything else.
+    // First things first: a new password after "forgot password"; an account
+    // that is switched off; and a public name for a new player.
+    if (ref.watch(newPasswordProvider)) return const ChangePasswordScreen(fromEmail: true);
+    if (ref.watch(accountProvider.select((a) => a?.off)) == true) return const SwitchOnScreen();
     if (ref.watch(accountProvider.select((a) => a?.nameChosen)) == false) {
       return const ChooseNameScreen();
     }

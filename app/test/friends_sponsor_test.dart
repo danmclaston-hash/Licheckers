@@ -36,8 +36,8 @@ class _Friends extends FriendsApi {
   @override
   Future<Social> load() async => social;
   @override
-  Future<List<(String, String)>> find(String start) async =>
-      start == 'kat' ? const [('u9', 'kato_9')] : const [];
+  Future<List<(String, String, String?)>> find(String start) async =>
+      start == 'kat' ? const [('u9', 'kato_9', null)] : const [];
   @override
   Future<void> ask(String user) async => did.add('ask $user');
   @override
@@ -150,7 +150,7 @@ void main() {
     expect(api.did, ['answer u1 true', 'ask u9']);
     await tester.tap(find.text('Tell me about requests and games'));
     await tester.pumpAndSettle();
-    expect(find.text('Notifications are on for this device'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
   test('the proposed time of a planned game is never too soon', () {

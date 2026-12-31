@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../avatar.dart';
 import '../i18n.dart';
 import '../online/sponsor.dart';
 import '../online/wallet_api.dart' show networkName;
@@ -17,18 +18,19 @@ class OwnerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 4,
+        length: 5,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Owner'),
             bottom: const TabBar(isScrollable: true, tabs: [
               Tab(text: 'Overview'),
               Tab(text: 'Fair play'),
+              Tab(text: 'Pictures'),
               Tab(text: 'Sponsors'),
               Tab(text: 'Payments'),
             ]),
           ),
-          body: const TabBarView(children: [_Overview(), _FairPlay(), _Sponsors(), _Payments()]),
+          body: const TabBarView(children: [_Overview(), _FairPlay(), _Pictures(), _Sponsors(), _Payments()]),
         ),
       );
 }
@@ -371,5 +373,59 @@ class _SuspectCardState extends ConsumerState<_SuspectCard> {
         ]),
       ),
     );
+  }
+}
+
+/// Reported names and pictures first, then the newest pictures.
+class _Pictures extends ConsumerWidget {
+  const _Pictures();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    Future<void> answer(PictureToCheck p, bool remove) async {
+      final say = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(ownerApiProvider).answerPicture(p.id, remove: remove);
+        ref.invalidate(ownerPicturesProvider);
+        ref.invalidate(ownerOverviewProvider);
+      } catch (_) {
+        say.showSnackBar(const SnackBar(content: Text('That did not work. Try again.')));
+      }
+    }
+
+    return _Page(ownerPicturesProvider, (list) {
+      if (list.isEmpty) return const [Text('No pictures yet.')];
+      return [
+        const SettingsNote(
+            icon: Icons.info_outline,
+            text: 'Remove nudity, hate, and pictures of somebody else. The player cannot add a '
+                'new one for 30 days. For a bad name, pause the player in Fair play.'),
+        for (final p in list)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                Avatar(p.name, path: p.avatar, radius: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.name, style: Theme.of(context).textTheme.titleMedium),
+                    if (p.pictureReports > 0) Text('Picture reported: ${p.pictureReports}'),
+                    if (p.nameReports > 0) Text('Name reported: ${p.nameReports}'),
+                    Wrap(spacing: 8, children: [
+                      if (p.avatar != null)
+                        TextButton(
+                            onPressed: () => answer(p, true), child: const Text('Remove picture')),
+                      if (p.pictureReports + p.nameReports > 0)
+                        TextButton(onPressed: () => answer(p, false), child: const Text('It is fine')),
+                    ]),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+      ];
+    });
   }
 }

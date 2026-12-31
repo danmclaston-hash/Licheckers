@@ -2233,10 +2233,6 @@ class LSw extends L {
       'Mipangilio na michezo ya nje ya mtandao inabaki kwenye kifaa hiki';
 
   @override
-  String get savedInAccount =>
-      'Mipangilio, masomo na mafumbo vinahifadhiwa kwenye akaunti yako';
-
-  @override
   String get welcomeBack => 'Karibu tena';
 
   @override
@@ -2528,9 +2524,6 @@ class LSw extends L {
   String get notifySub => 'Ujumbe dakika 10 kabla ya mchezo, na unapoanza';
 
   @override
-  String get notifyActive => 'Arifa zimewashwa kwenye kifaa hiki';
-
-  @override
   String get notifyBlocked =>
       'Arifa zimezuiwa. Ziruhusu kwa tovuti hii kwenye mipangilio ya kivinjari.';
 
@@ -2748,4 +2741,180 @@ class LSw extends L {
 
   @override
   String get watchLink => 'Nakili kiungo cha kutazama';
+
+  @override
+  String get profile => 'Wasifu';
+
+  @override
+  String get player => 'Mchezaji';
+
+  @override
+  String get myPage => 'Ukurasa wangu wa umma';
+
+  @override
+  String get myPageSub => 'Wachezaji wengine wanachokiona kukuhusu';
+
+  @override
+  String get profilePicture => 'Picha ya wasifu';
+
+  @override
+  String get choosePicture => 'Chagua picha';
+
+  @override
+  String get removePicture => 'Ondoa picha yangu';
+
+  @override
+  String get pictureRules =>
+      'Kila mtu anaweza kuona picha yako. Hakuna uchi, chuki, wala picha ya mtu mwingine.';
+
+  @override
+  String get pictureHint => 'Sogeza picha. Tumia vidole viwili kukuza.';
+
+  @override
+  String get pictureSaved => 'Picha yako imehifadhiwa.';
+
+  @override
+  String get pictureBad =>
+      'Hatuwezi kusoma faili hii. Chagua picha ya JPG au PNG.';
+
+  @override
+  String get pictureWait =>
+      'Picha yako ya mwisho ilivunja kanuni na iliondolewa. Unaweza kuweka mpya baada ya siku 30.';
+
+  @override
+  String get friendsRowSub => 'Maombi, michezo iliyopangwa na waliozuiwa';
+
+  @override
+  String get security => 'Kuingia na usalama';
+
+  @override
+  String get changeEmail => 'Badilisha barua pepe';
+
+  @override
+  String get changePassword => 'Badilisha nenosiri';
+
+  @override
+  String get setPassword => 'Chagua nenosiri';
+
+  @override
+  String get setPasswordSub => 'Kisha unaweza kuingia pia bila Google';
+
+  @override
+  String get signOutOthers => 'Toka kwenye vifaa vingine vyote';
+
+  @override
+  String get signOutOthersSub => 'Kwa simu iliyopotea au kompyuta ya pamoja';
+
+  @override
+  String get othersOut => 'Vifaa vingine vyote vimetolewa.';
+
+  @override
+  String get currentPassword => 'Nenosiri lako la sasa';
+
+  @override
+  String get newPassword => 'Nenosiri jipya';
+
+  @override
+  String get newPasswordWhy =>
+      'Umeingia. Sasa chagua nenosiri jipya ili uweze kurudi wakati mwingine.';
+
+  @override
+  String get passwordChanged =>
+      'Nenosiri lako limehifadhiwa. Vifaa vingine vimetolewa.';
+
+  @override
+  String get wrongPassword => 'Hilo si nenosiri lako la sasa. Jaribu tena.';
+
+  @override
+  String get newEmail => 'Barua pepe mpya';
+
+  @override
+  String emailChanged(String address) {
+    return 'Barua pepe yako sasa ni $address.';
+  }
+
+  @override
+  String emailSent(String address) {
+    return 'Tumetuma barua pepe kwa $address. Fungua kiungo kilichomo kumaliza. Kiungo kinaweza pia kufika kwenye anwani yako ya zamani.';
+  }
+
+  @override
+  String get leaveTitle => 'Kuondoka';
+
+  @override
+  String get switchOff => 'Zima akaunti yangu';
+
+  @override
+  String get switchOffSub => 'Pumzika kidogo. Hakuna kinachofutwa.';
+
+  @override
+  String get switchOffNow => 'Zima sasa';
+
+  @override
+  String get switchedOff =>
+      'Akaunti yako imezimwa. Ingia wakati wowote kurudi.';
+
+  @override
+  String get offStep1 => 'Hakuna anayeweza kukupata';
+
+  @override
+  String get offStep1Sub =>
+      'Ukurasa, picha na viwango vyako vinafichwa. Michezo iliyopangwa inafutwa.';
+
+  @override
+  String get offStep2 => 'Kila kitu kinahifadhiwa';
+
+  @override
+  String get offStep2Sub =>
+      'Michezo, marafiki, viwango na pesa zako zinabaki kwenye akaunti yako.';
+
+  @override
+  String get offStep3 => 'Rudi wakati wowote';
+
+  @override
+  String get offStep3Sub =>
+      'Utatolewa sasa. Ingia tena na uguse kitufe kimoja.';
+
+  @override
+  String get isOff =>
+      'Akaunti yako imezimwa. Hakuna anayekuona. Unataka kucheza tena?';
+
+  @override
+  String get switchOn => 'Washa akaunti yangu';
+
+  @override
+  String get deleteOwner =>
+      'Akaunti hii inaendesha Licheckers, kwa hiyo haiwezi kufutwa.';
+
+  @override
+  String get playerGone => 'Mchezaji huyu hayupo sasa.';
+
+  @override
+  String memberSince(String date) {
+    return 'Yuko hapa tangu $date';
+  }
+
+  @override
+  String get gamesWon => 'Ameshinda';
+
+  @override
+  String get gamesDrawn => 'Sare';
+
+  @override
+  String get gamesLost => 'Ameshindwa';
+
+  @override
+  String get isFriend => 'Ninyi ni marafiki';
+
+  @override
+  String get done => 'Imekamilika.';
+
+  @override
+  String get reportPicture => 'Ripoti picha hii';
+
+  @override
+  String get reportName => 'Ripoti jina hili';
+
+  @override
+  String get reportSent => 'Asante. Mtu ataliangalia.';
 }

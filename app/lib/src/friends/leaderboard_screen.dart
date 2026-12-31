@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 
+import '../avatar.dart';
 import '../i18n.dart';
 import '../online/account.dart';
 import 'friends_api.dart';
+import 'player_screen.dart';
 
 /// The best players of one variant and speed. No two share a place.
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -71,13 +73,20 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                             for (final p in list)
                               ListTile(
                                 selected: p.id == me,
-                                leading: SizedBox(
-                                  width: 36,
-                                  child: Text('${p.place}',
-                                      textAlign: TextAlign.end,
-                                      style: t.textTheme.titleMedium?.copyWith(
-                                          color: p.place <= 3 ? t.colorScheme.secondary : null)),
-                                ),
+                                leading: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  SizedBox(
+                                    width: 32,
+                                    child: Text('${p.place}',
+                                        textAlign: TextAlign.end,
+                                        style: t.textTheme.titleMedium?.copyWith(
+                                            color:
+                                                p.place <= 3 ? t.colorScheme.secondary : null)),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Avatar(p.name, path: p.avatar, radius: 18),
+                                ]),
+                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                    builder: (_) => PlayerScreen(id: p.id))),
                                 title: Text(p.name),
                                 subtitle: Text(l.gamesPlayed(p.games)),
                                 trailing: Text('${p.rating}', style: t.textTheme.titleMedium),

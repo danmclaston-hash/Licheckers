@@ -319,6 +319,12 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
+  @override
+  PlayerInfo? playerAccount(int side) {
+    final p = side == white ? snap.white : snap.black;
+    return p.guest ? null : p;
+  }
+
   /// 2 -> "2", 1.5 -> "1½".
   static String points(double p) =>
       '${p >= 1 || p == 0 ? p.floor() : ''}${p == p.floorToDouble() ? '' : '½'}';

@@ -21,6 +21,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Invite links: a waiting room that stays open for 24 hours, also when the app closes | Works |
 | Games in a row: colours swap every game, the points add up | Works |
 | Live games: watch with the permission of both players, tournaments always open (20 seconds late with an entry fee), a chat for the people watching | Works |
+| Profile: picture, public page, change email and password, sign out other devices, deactivate or delete | Works. Emails for a new address or a forgotten password need Brevo (phase C) |
+| Reported names and pictures: owner pages, Pictures | Works |
 | Notifications in the Android app | **Not built.** Needs a Firebase project |
 
 ### Bugs found and fixed on 31 December
@@ -49,7 +51,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 - [ ] Public download page, then the Play Store.
 
 ### Phase C: growth
-- [ ] Brevo with your own domain: confirm email, new password, the deletion emails. Then switch "Confirm email" on.
+- [ ] Brevo with your own domain: confirm email, change email, forgotten password, the deletion emails. Then switch "Confirm email" on.
 - [ ] The server compares every prize winner with the engine before the prize is free.
 - [ ] More than about 500 players at the same moment: give each game its own room object on Cloudflare (see the load test).
 
