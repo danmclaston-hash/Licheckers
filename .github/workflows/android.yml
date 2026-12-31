@@ -2,9 +2,11 @@ name: android
 # Builds the real Android app (APK) for every change to main and for pull
 # requests that touch the app. Download it from the run's "Artifacts".
 #
-# To sign it as the owner (needed for updates and for app stores) add these
-# repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
-# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them it is a test build.
+# Builds of main are signed with the owner's key, from two repository
+# secrets: ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD. A phone only
+# accepts an update signed with the same key as the app it has, so the key
+# must never change (see OWNER_CERT). Pull requests never get the key: they
+# make test builds.
 on:
   push:
     branches: [main]
@@ -21,6 +23,8 @@ env:
   SUPABASE_ANON_KEY: sb_publishable_f9gLvrDQskON9c-Fmyk0cA_87kvUFIb
   GAME_SERVER: wss://licheckers.danmclaston.workers.dev/ws
   SITE_URL: https://licheckers.danmclaston.workers.dev/
+  # Fingerprint of the owner's certificate. It is public; it is in every app.
+  OWNER_CERT: ab552a0256bb7b07d2bec6d4873210cf00b87f20673ca26b7bb7a3b617efd9bf
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -35,11 +39,11 @@ jobs:
           channel: stable
           cache: true
       - name: Use the owner's signing key, if it is set
+        id: key
+        if: github.ref == 'refs/heads/main'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ]; then
             echo "::notice::No signing key set: this is a test build."
@@ -48,10 +52,9 @@ jobs:
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/owner.jks"
           {
             echo "ANDROID_KEYSTORE=$RUNNER_TEMP/owner.jks"
-            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
-            echo "ANDROID_KEY_ALIAS=$ALIAS"
-            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD"
           } >> "$GITHUB_ENV"
+          echo "signed=yes" >> "$GITHUB_OUTPUT"
       - working-directory: app
         run: |
           flutter pub get
@@ -61,8 +64,17 @@ jobs:
             --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
             --dart-define=GAME_SERVER=$GAME_SERVER \
             --dart-define=SITE_URL=$SITE_URL
+      - name: Check that every file is signed with the owner's key
+        if: steps.key.outputs.signed == 'yes'
+        run: |
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for apk in app/build/app/outputs/flutter-apk/app-*-release.apk; do
+            "$signer" verify --print-certs "$apk" | grep -q "SHA-256 digest: $OWNER_CERT" ||
+              { echo "::error::$apk is not signed with the owner's key"; exit 1; }
+          done
+          echo "::notice::Signed with the owner's key."
       - uses: actions/upload-artifact@v4
         with:
-          name: licheckers-android
+          name: licheckers-android${{ steps.key.outputs.signed != 'yes' && '-test' || '' }}
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 30

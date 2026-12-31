@@ -35,8 +35,8 @@ android {
         signingConfigs.create("owner") {
             storeFile = file(keyFile)
             storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            keyAlias = "licheckers"
+            keyPassword = storePassword
         }
     }
 
