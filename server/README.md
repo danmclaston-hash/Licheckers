@@ -21,7 +21,7 @@ Set these environment variables on the cloud host (never in the code):
 |---|---|
 | `SUPABASE_URL` | your Licheckers Supabase project URL |
 | `SUPABASE_ANON_KEY` | the public (anon / publishable) key |
-| `SUPABASE_SERVICE_KEY` | the service role key (secret!) |
+| `SUPABASE_SERVICE_KEY` | a secret key, `sb_secret_...` (never the public one) |
 | `PORT` | given by the host, default 8080 |
 
 Build and start the container from the repository root:

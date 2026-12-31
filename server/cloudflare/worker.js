@@ -50,6 +50,28 @@ export class GameHub {
   }
 }
 
+// Can the game server save games and ratings? Asks for a table that visitors
+// (the public key) may not read, so a missing, wrong or public key shows up here
+// and not as lost games. The answer holds no data and is kept for a minute.
+let saving = { state: "", until: 0 };
+async function savingState(env) {
+  if (!env.SUPABASE_SERVICE_KEY) return "no key";
+  if (Date.now() < saving.until) return saving.state;
+  const key = env.SUPABASE_SERVICE_KEY;
+  let state;
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/player_data?select=key&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    state = res.ok ? "on" : res.status < 500 ? "key refused" : "database not answering";
+  } catch {
+    state = "database not answering";
+  }
+  saving = { state, until: Date.now() + 60_000 };
+  return state;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -58,7 +80,9 @@ export default {
       const hub = env.HUB.get(env.HUB.idFromName("main"));
       return hub.fetch(request);
     }
-    if (url.pathname === "/health") return new Response("ok");
+    if (url.pathname === "/health") {
+      return Response.json({ ok: true, saving: await savingState(env) });
+    }
     return env.ASSETS.fetch(request);
   },
 };
