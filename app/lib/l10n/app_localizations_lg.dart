@@ -2464,4 +2464,141 @@ class LLg extends L {
 
   @override
   String get view3d => '3D';
+
+  @override
+  String get friends => 'Emikwano';
+
+  @override
+  String get findPlayer => 'Noonya omuzannyi n\'erinnya';
+
+  @override
+  String get askFriend => 'Saba omukwano';
+
+  @override
+  String get wantsFriend => 'Ayagala kubeera mukwano gwo';
+
+  @override
+  String get waitingAnswer => 'Kulinda okuddamu';
+
+  @override
+  String get noFriends =>
+      'Tonnafuna mikwano. Noonya omuzannyi n\'erinnya waggulu.';
+
+  @override
+  String get noPlayerFound => 'Tewali linnya litandika bwe lityo';
+
+  @override
+  String get playNow => 'Zannya kati';
+
+  @override
+  String get planGame => 'Tegeka omuzannyo';
+
+  @override
+  String get unfriend => 'Ggyawo mukwano';
+
+  @override
+  String get blockPlayer => 'Ziyiza';
+
+  @override
+  String get blockWhy =>
+      'Omuzannyi ono takyasobola kukusaba kintu. Tabuulirwa.';
+
+  @override
+  String get unblock => 'Ggyako okuziyiza';
+
+  @override
+  String get blockedPlayers => 'Abazannyi abaziyiziddwa';
+
+  @override
+  String get plannedGames => 'Emizannyo egitegekeddwa';
+
+  @override
+  String wantsPlayNow(String name) {
+    return '$name ayagala kuzannya kati';
+  }
+
+  @override
+  String gameWith(String name) {
+    return 'Omuzannyo ne $name';
+  }
+
+  @override
+  String get dayAndTime => 'Olunaku n\'essaawa';
+
+  @override
+  String localTime(String name) {
+    return 'Essaawa y\'ewuwo. $name agiraba mu ssaawa y\'ewuwe.';
+  }
+
+  @override
+  String get requestSent => 'Kiweerezeddwa. Ojja kulaba okuddamu wano.';
+
+  @override
+  String get goPlay => 'Genda ku muzannyo';
+
+  @override
+  String waitingFor(String name) {
+    return 'Tulinda $name. Omuzannyo gutandika nga mwembi muli wano.';
+  }
+
+  @override
+  String get cancelGame => 'Sazaamu omuzannyo guno';
+
+  @override
+  String get notifyOn => 'Ntegeeza ku kusaba n\'emizannyo';
+
+  @override
+  String get notifySub => 'Obubaka ng\'ebula eddakiika 10, ne nga gutandika';
+
+  @override
+  String get notifyActive => 'Obubaka buteekeddwako ku kyuma kino';
+
+  @override
+  String get notifyBlocked =>
+      'Obubaka buziyiziddwa. Bukkirize ku mukutu guno mu nteekateeka za browser.';
+
+  @override
+  String get notifyInstall =>
+      'Okufuna obubaka ku iPhone, sooka oteeke Licheckers ku Home Screen';
+
+  @override
+  String get errTimeWindow =>
+      'Londa essaawa wakati w\'eddakiika 5 n\'ennaku 60';
+
+  @override
+  String get errTooManyAsks => 'Olina okusaba kungi okutannaddibwamu';
+
+  @override
+  String get ratedGame => 'Omuzannyo gwa bubonero';
+
+  @override
+  String get leaderboard => 'Abasinga';
+
+  @override
+  String get noLeaders =>
+      'Tewali alina bubonero bunywevu wano. Zannya emizannyo gya bubonero obeere asooka.';
+
+  @override
+  String get tooEarly => 'Komawo ng\'ebula eddakiika 10';
+
+  @override
+  String get sponsorLink => 'Omukutu gw\'omuvujjirizi (si kya tteeka)';
+
+  @override
+  String get sponsorLinkBad =>
+      'Wandiika endagiriro yonna. Etandika ne https://';
+
+  @override
+  String get sponsorWaiting =>
+      'Omuvujjirizi alinda okukkirizibwa. Abazannyi tebannamulaba.';
+
+  @override
+  String sponsorRefused(String why) {
+    return 'Omuvujjirizi agaaniddwa: $why. Ssente zikomyewo mu nsawo yo.';
+  }
+
+  @override
+  String sponsorNumbers(String seen, String tapped) {
+    return 'Alabiddwa abazannyi $seen, agguddwawo $tapped';
+  }
 }

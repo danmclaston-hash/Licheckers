@@ -50,6 +50,18 @@ void main() {
       await server.close(force: true);
     });
 
+    test('a planned game opens for both when both are in the waiting room', () async {
+      (hub.store as MemoryStore).matches['m1'] =
+          PlannedMatch('m1', 'u1', 'u2', 'english', 5, 3, true, DateTime.now());
+      final ga = a.started.first, gb = b.started.first;
+      a.readyForMatch('m1');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(a.games, isEmpty);
+      b.readyForMatch('m1');
+      expect((await ga).id, (await gb).id);
+      expect((await ga).voice, [false, false]);
+    });
+
     Future<(OnlineGame, OnlineGame)> startGame() async {
       final ga = a.started.first, gb = b.started.first;
       a.seek('english', const Pool(3, 2));

@@ -2453,4 +2453,139 @@ class LSw extends L {
 
   @override
   String get view3d => '3D';
+
+  @override
+  String get friends => 'Marafiki';
+
+  @override
+  String get findPlayer => 'Tafuta mchezaji kwa jina';
+
+  @override
+  String get askFriend => 'Omba urafiki';
+
+  @override
+  String get wantsFriend => 'Anataka kuwa rafiki yako';
+
+  @override
+  String get waitingAnswer => 'Inasubiri jibu';
+
+  @override
+  String get noFriends =>
+      'Bado huna marafiki. Tafuta mchezaji kwa jina hapo juu.';
+
+  @override
+  String get noPlayerFound => 'Hakuna jina linaloanza hivyo';
+
+  @override
+  String get playNow => 'Cheza sasa';
+
+  @override
+  String get planGame => 'Panga mchezo';
+
+  @override
+  String get unfriend => 'Ondoa rafiki';
+
+  @override
+  String get blockPlayer => 'Zuia';
+
+  @override
+  String get blockWhy => 'Mchezaji huyu hataweza kukuomba chochote. Haambiwi.';
+
+  @override
+  String get unblock => 'Ondoa zuio';
+
+  @override
+  String get blockedPlayers => 'Wachezaji waliozuiwa';
+
+  @override
+  String get plannedGames => 'Michezo iliyopangwa';
+
+  @override
+  String wantsPlayNow(String name) {
+    return '$name anataka kucheza sasa';
+  }
+
+  @override
+  String gameWith(String name) {
+    return 'Mchezo na $name';
+  }
+
+  @override
+  String get dayAndTime => 'Siku na saa';
+
+  @override
+  String localTime(String name) {
+    return 'Saa ya kwako. $name ataiona kwa saa yake.';
+  }
+
+  @override
+  String get requestSent => 'Imetumwa. Utaona jibu hapa.';
+
+  @override
+  String get goPlay => 'Nenda kwenye mchezo';
+
+  @override
+  String waitingFor(String name) {
+    return 'Tunamsubiri $name. Mchezo utaanza mkiwa wote hapa.';
+  }
+
+  @override
+  String get cancelGame => 'Ghairi mchezo huu';
+
+  @override
+  String get notifyOn => 'Niarifu kuhusu maombi na michezo';
+
+  @override
+  String get notifySub => 'Ujumbe dakika 10 kabla ya mchezo, na unapoanza';
+
+  @override
+  String get notifyActive => 'Arifa zimewashwa kwenye kifaa hiki';
+
+  @override
+  String get notifyBlocked =>
+      'Arifa zimezuiwa. Ziruhusu kwa tovuti hii kwenye mipangilio ya kivinjari.';
+
+  @override
+  String get notifyInstall =>
+      'Kwa arifa kwenye iPhone, ongeza Licheckers kwenye skrini ya mwanzo kwanza';
+
+  @override
+  String get errTimeWindow => 'Chagua muda kati ya dakika 5 na siku 60';
+
+  @override
+  String get errTooManyAsks => 'Una maombi mengi mno yaliyo wazi';
+
+  @override
+  String get ratedGame => 'Mchezo wa alama';
+
+  @override
+  String get leaderboard => 'Orodha ya bora';
+
+  @override
+  String get noLeaders =>
+      'Hakuna aliye na alama thabiti hapa bado. Cheza michezo ya alama uwe wa kwanza.';
+
+  @override
+  String get tooEarly => 'Rudi dakika 10 kabla ya wakati';
+
+  @override
+  String get sponsorLink => 'Tovuti ya mdhamini (si lazima)';
+
+  @override
+  String get sponsorLinkBad =>
+      'Andika anwani kamili ya tovuti. Inaanza na https://';
+
+  @override
+  String get sponsorWaiting =>
+      'Mdhamini anasubiri kuidhinishwa. Wachezaji hawamwoni bado.';
+
+  @override
+  String sponsorRefused(String why) {
+    return 'Mdhamini amekataliwa: $why. Ada imerudi kwenye pochi yako.';
+  }
+
+  @override
+  String sponsorNumbers(String seen, String tapped) {
+    return 'Ameonwa na wachezaji $seen, amefunguliwa na $tapped';
+  }
 }

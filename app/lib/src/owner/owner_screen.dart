@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n.dart';
+import '../online/sponsor.dart';
 import '../online/wallet_api.dart' show networkName;
 import '../settings_pages/parts.dart';
 import '../tournament/tournament_rules.dart' show ugx;
@@ -15,17 +17,18 @@ class OwnerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 3,
+        length: 4,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Owner'),
-            bottom: const TabBar(tabs: [
+            bottom: const TabBar(isScrollable: true, tabs: [
               Tab(text: 'Overview'),
               Tab(text: 'Fair play'),
+              Tab(text: 'Sponsors'),
               Tab(text: 'Payments'),
             ]),
           ),
-          body: const TabBarView(children: [_Overview(), _FairPlay(), _Payments()]),
+          body: const TabBarView(children: [_Overview(), _FairPlay(), _Sponsors(), _Payments()]),
         ),
       );
 }
@@ -139,6 +142,98 @@ class _Payments extends StatelessWidget {
           ]),
         ];
       });
+}
+
+class _Sponsors extends ConsumerWidget {
+  const _Sponsors();
+
+  Future<void> _answer(BuildContext context, WidgetRef ref, SponsorToCheck c, bool yes) async {
+    final say = ScaffoldMessenger.of(context);
+    String? why;
+    if (!yes) {
+      final text = TextEditingController();
+      why = await showDialog<String>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text('Refuse ${c.sponsor.a.name}?'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('The host reads this reason and gets the sponsor fee back.'),
+            const SizedBox(height: 12),
+            TextField(
+                controller: text,
+                maxLength: 300,
+                decoration: const InputDecoration(labelText: 'Why')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+            FilledButton(
+                onPressed: () => Navigator.pop(d, text.text.trim()), child: const Text('Refuse')),
+          ],
+        ),
+      );
+      if (why == null || why.length < 3) return;
+    }
+    try {
+      await ref.read(ownerApiProvider).answerSponsor(c.id, yes, why);
+      ref
+        ..invalidate(ownerSponsorsProvider)
+        ..invalidate(sponsorProvider(c.id));
+    } catch (_) {
+      say.showSnackBar(const SnackBar(content: Text('That did not work. Try again.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _Page(ownerSponsorsProvider, (list) => [
+        const SettingsNote(
+            icon: Icons.verified_outlined,
+            text: 'Open the link and look at the picture. Refuse betting, alcohol, tobacco, adult '
+                'content, and brands that the host may not use.'),
+        if (list.isEmpty) const Text('No sponsors yet.'),
+        for (final c in list)
+          Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(c.name, style: Theme.of(context).textTheme.titleMedium),
+                Text('Host: ${c.host}. Starts '
+                    '${MaterialLocalizations.of(context).formatMediumDate(c.startsAt)}'),
+                const SizedBox(height: 10),
+                SponsorStrips(c.sponsor),
+                for (final b in [c.sponsor.a, ?c.sponsor.b])
+                  if (b.link != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                          onPressed: () => launchUrl(b.link!, mode: LaunchMode.externalApplication),
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: Text('${b.link}')),
+                    ),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(
+                    child: Text(switch (c.sponsor.state) {
+                      SponsorState.waiting => 'Waiting for you',
+                      SponsorState.approved => 'Approved',
+                      SponsorState.refused => 'Refused: ${c.sponsor.note}',
+                    }),
+                  ),
+                  if (c.sponsor.state != SponsorState.refused)
+                    TextButton(
+                        onPressed: () => _answer(context, ref, c, false),
+                        child: const Text('Refuse')),
+                  if (c.sponsor.state == SponsorState.waiting) ...[
+                    const SizedBox(width: 8),
+                    FilledButton(
+                        onPressed: () => _answer(context, ref, c, true),
+                        child: const Text('Approve')),
+                  ],
+                ]),
+              ]),
+            ),
+          ),
+      ]);
 }
 
 class _FairPlay extends StatelessWidget {

@@ -16,6 +16,8 @@ abstract final class Msg {
   static const challengeCreate = 'challenge.create'; // {variant, base, inc, rated, colour}
   static const challengeAccept = 'challenge.accept'; // {code}
   static const challengeCancel = 'challenge.cancel'; // {code}
+  static const matchReady = 'match.ready'; // {id}: I am here for our planned game
+  static const matchLeave = 'match.leave'; // {id}
   static const move = 'move'; // {game, ply, from, path}
   static const resign = 'resign'; // {game}
   static const abort = 'abort'; // {game}
@@ -44,6 +46,7 @@ abstract final class Msg {
   static const lagPing = 'lag.ping'; // {at}: answer at once with lag.pong
   static const seeking = 'seeking'; // {pool}
   static const challengeMade = 'challenge.made'; // {code}
+  static const matchWaiting = 'match.waiting'; // {id}: the other is not here yet
   static const gameState = 'game'; // {game: GameSnapshot}
   static const gameMove = 'game.move'; // {game, ply, from, path, clock}
   static const gameEnd = 'game.end'; // {game, result, reason, ratings?}
@@ -81,6 +84,8 @@ abstract final class ErrorCode {
   static const noSuchGame = 'no_such_game';
   static const noSuchChallenge = 'no_such_challenge';
   static const ownChallenge = 'own_challenge';
+  static const noSuchMatch = 'no_such_match';
+  static const matchTooEarly = 'match_too_early';
   static const chatMuted = 'chat_muted';
   static const voiceOff = 'voice_off';
   static const tooFast = 'too_fast';

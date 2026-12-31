@@ -2444,4 +2444,141 @@ class LEn extends L {
 
   @override
   String get view3d => '3D';
+
+  @override
+  String get friends => 'Friends';
+
+  @override
+  String get findPlayer => 'Find a player by name';
+
+  @override
+  String get askFriend => 'Ask to be friends';
+
+  @override
+  String get wantsFriend => 'Wants to be your friend';
+
+  @override
+  String get waitingAnswer => 'Waiting for an answer';
+
+  @override
+  String get noFriends => 'No friends yet. Find a player by name above.';
+
+  @override
+  String get noPlayerFound => 'Nobody has a name that starts like this';
+
+  @override
+  String get playNow => 'Play now';
+
+  @override
+  String get planGame => 'Plan a game';
+
+  @override
+  String get unfriend => 'Remove friend';
+
+  @override
+  String get blockPlayer => 'Block';
+
+  @override
+  String get blockWhy =>
+      'This player can no longer ask you for anything. They are not told.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get blockedPlayers => 'Blocked players';
+
+  @override
+  String get plannedGames => 'Planned games';
+
+  @override
+  String wantsPlayNow(String name) {
+    return '$name wants to play now';
+  }
+
+  @override
+  String gameWith(String name) {
+    return 'Game with $name';
+  }
+
+  @override
+  String get dayAndTime => 'Day and time';
+
+  @override
+  String localTime(String name) {
+    return 'Your local time. $name sees it in their own local time.';
+  }
+
+  @override
+  String get requestSent => 'Sent. You see the answer here.';
+
+  @override
+  String get goPlay => 'Go to the game';
+
+  @override
+  String waitingFor(String name) {
+    return 'Waiting for $name. The game starts as soon as you are both here.';
+  }
+
+  @override
+  String get cancelGame => 'Cancel this game';
+
+  @override
+  String get notifyOn => 'Tell me about requests and games';
+
+  @override
+  String get notifySub =>
+      'A message 10 minutes before a planned game, and when it starts';
+
+  @override
+  String get notifyActive => 'Notifications are on for this device';
+
+  @override
+  String get notifyBlocked =>
+      'Notifications are blocked. Allow them for this site in the settings of your browser.';
+
+  @override
+  String get notifyInstall =>
+      'For notifications on iPhone, add Licheckers to the Home Screen first';
+
+  @override
+  String get errTimeWindow =>
+      'Choose a time from 5 minutes to 60 days from now';
+
+  @override
+  String get errTooManyAsks => 'You have too many open requests';
+
+  @override
+  String get ratedGame => 'Rated game';
+
+  @override
+  String get leaderboard => 'Leaderboard';
+
+  @override
+  String get noLeaders =>
+      'Nobody has a settled rating here yet. Play rated games to be the first.';
+
+  @override
+  String get tooEarly => 'Come back from 10 minutes before the time';
+
+  @override
+  String get sponsorLink => 'Website of the sponsor (optional)';
+
+  @override
+  String get sponsorLinkBad =>
+      'Write the whole website address. It starts with https://';
+
+  @override
+  String get sponsorWaiting =>
+      'The sponsor waits for approval. Players do not see it yet.';
+
+  @override
+  String sponsorRefused(String why) {
+    return 'The sponsor was refused: $why. The sponsor fee is back in your wallet.';
+  }
+
+  @override
+  String sponsorNumbers(String seen, String tapped) {
+    return 'Seen by $seen players, opened by $tapped';
+  }
 }

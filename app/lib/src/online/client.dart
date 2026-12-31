@@ -198,6 +198,7 @@ class OnlineClient extends ChangeNotifier {
       seeking = null;
       challengeCode = null;
       _resend.remove('seek');
+      _resend.remove('match');
       if (snap.result == GameResult.ongoing) _started.add(g);
     } else if (m['t'] == Msg.tvGame) {
       _started.add(g);
@@ -232,6 +233,20 @@ class OnlineClient extends ChangeNotifier {
     if (c != null) send({'t': Msg.challengeCancel, 'code': c});
     challengeCode = null;
     notifyListeners();
+  }
+
+  /// The planned game we are waiting for in its waiting room.
+  void readyForMatch(String id) {
+    connect();
+    final msg = {'t': Msg.matchReady, 'id': id};
+    _resend['match'] = msg;
+    error = null;
+    send(msg);
+  }
+
+  void leaveMatch(String id) {
+    _resend.remove('match');
+    send({'t': Msg.matchLeave, 'id': id});
   }
 
   void watchTv([String? variant]) => send({'t': Msg.tv, 'variant': ?variant});

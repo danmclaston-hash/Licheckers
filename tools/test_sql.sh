@@ -13,3 +13,4 @@ done
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/money_test.sql
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/delete_account_test.sql
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/players_test.sql
+psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/social_test.sql

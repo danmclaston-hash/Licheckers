@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../engine_runner.dart';
 import '../online/account.dart';
+import '../online/sponsor.dart';
 import '../online/config.dart';
 
 /// Is the signed-in player the owner of Licheckers? This only decides what
@@ -18,6 +19,16 @@ final isOwnerProvider = FutureProvider<bool>((ref) async {
 
 class OwnerApi {
   SupabaseClient get _sb => Supabase.instance.client;
+
+  Future<List<SponsorToCheck>> sponsors() async => [
+        for (final r in (await _sb.rpc('owner_sponsors') as List).cast<Map<String, dynamic>>())
+          SponsorToCheck.fromRow(r)
+      ];
+
+  /// A "no" needs a reason; the host reads it and gets the fee back.
+  Future<void> answerSponsor(String tournament, bool yes, [String? note]) =>
+      _sb.rpc('owner_sponsor_answer',
+          params: {'p_tournament': tournament, 'p_yes': yes, 'p_note': note});
 
   Future<Map<String, dynamic>> overview() async =>
       await _sb.rpc('owner_overview') as Map<String, dynamic>;
@@ -36,6 +47,21 @@ class OwnerApi {
   Future<void> clear(String user) => _sb.rpc('owner_clear', params: {'p_user': user});
 }
 
+/// A sponsor to look at: the tournament, its host, and the brand.
+class SponsorToCheck {
+  final String id, name, host;
+  final DateTime startsAt;
+  final Sponsor sponsor;
+  SponsorToCheck.fromRow(Map<String, dynamic> r)
+      : id = r['id'] as String,
+        name = r['name'] as String,
+        host = r['host'] as String? ?? 'deleted',
+        startsAt = DateTime.parse(r['starts_at'] as String).toLocal(),
+        sponsor = Sponsor.fromRow(r)!;
+}
+
+final ownerSponsorsProvider =
+    FutureProvider.autoDispose((ref) => ref.read(ownerApiProvider).sponsors());
 final ownerApiProvider = Provider<OwnerApi>((_) => OwnerApi());
 final ownerOverviewProvider =
     FutureProvider.autoDispose((ref) => ref.read(ownerApiProvider).overview());

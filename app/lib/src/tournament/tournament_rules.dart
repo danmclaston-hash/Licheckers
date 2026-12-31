@@ -183,7 +183,7 @@ LabelIssue? labelProblem(String text, Color pieceA, Color pieceB) {
 enum ProblemCode {
   nameShort, clockRange, lengthRange, startSoon, sponsoredStartSoon,
   swissFew, swissTooMany, arenaTooSlow, minPlayers, maxBelowMin,
-  poolTooSmall, prizesNeedPlayers, boardUnclear, sponsorName, sponsor2Name,
+  poolTooSmall, prizesNeedPlayers, boardUnclear, sponsorName, sponsor2Name, sponsorLink,
   whiteLabel, blackLabel,
 }
 
@@ -207,6 +207,10 @@ const sponsorColours = <String, Color>{
   'Teal': Color(0xFF00796B),
 };
 
+/// Empty, or a normal secure web address (the database checks the same).
+bool linkOk(String s) =>
+    s.trim().isEmpty || RegExp(r'^https://[^\s"<>@]{4,200}$').hasMatch(s.trim());
+
 class TournamentDraft {
   String name = '';
   String variantId = 'english';
@@ -226,6 +230,7 @@ class TournamentDraft {
   String pieceId = 'flat';
   SponsorMode sponsor = SponsorMode.none;
   String sponsorA = '', sponsorB = '';
+  String linkA = '', linkB = ''; // the sponsors' websites, may be empty
   String colourA = 'Blue', colourB = 'Red'; // a name in sponsorColours, or 'Logo'
   /// Sponsor logos (pictures) and the main colour found in each.
   Uint8List? logoA, logoB;
@@ -300,6 +305,9 @@ class TournamentDraft {
     if (!boardApproved(board, piece)) add(ProblemCode.boardUnclear);
     if (sponsor != SponsorMode.none) {
       if (sponsorA.trim().isEmpty) add(ProblemCode.sponsorName);
+      if (!linkOk(linkA) || (sponsor == SponsorMode.half && !linkOk(linkB))) {
+        add(ProblemCode.sponsorLink);
+      }
       if (piecesA) {
         final e = labelProblem(sponsorA, piece.whiteA, piece.whiteB);
         if (e != null) add(ProblemCode.whiteLabel, label: e);

@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 
+import '../friends/friends_button.dart';
+import '../friends/leaderboard_screen.dart';
 import '../i18n.dart';
 import '../screens/game_screen.dart';
 import '../settings.dart';
@@ -17,6 +19,7 @@ import 'client.dart';
 import 'config.dart';
 import 'online_game.dart';
 import 'online_providers.dart';
+import 'sponsor.dart';
 import 'voice.dart';
 
 /// Translated text for a server error code.
@@ -28,6 +31,8 @@ String onlineError(L l, String code) => switch (code) {
       ErrorCode.tournamentFull => l.errTournamentFull,
       ErrorCode.tournamentClosed => l.errTournamentClosed,
       ErrorCode.tooFast => l.errTooFast,
+      ErrorCode.matchTooEarly => l.tooEarly,
+      ErrorCode.noSuchMatch => l.errNoChallenge,
       _ => l.errGeneric,
     };
 
@@ -184,6 +189,21 @@ class OnlineSection extends ConsumerWidget {
                 ),
               ),
             ]),
+            if (OnlineConfig.accounts) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                const Expanded(child: FriendsButton()),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => LeaderboardScreen(variant: variant))),
+                    icon: const Icon(Icons.leaderboard_outlined),
+                    label: Text(l.leaderboard, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ]),
+            ],
           ]),
         ),
       ]),
@@ -416,10 +436,13 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
   Widget build(BuildContext context) {
     final chat = ref.watch(settingsProvider.select((s) => s.chat));
     widget.game.onSound = Sounds.instance.play;
-    return GameScreen(
-      session: widget.game,
-      actions: (context, session) => OnlineActions(game: widget.game),
-      panel: chat ? ChatPanel(game: widget.game) : null,
+    return SponsorLook(
+      tournament: widget.game.snap.tournament,
+      child: GameScreen(
+        session: widget.game,
+        actions: (context, session) => OnlineActions(game: widget.game),
+        panel: chat ? ChatPanel(game: widget.game) : null,
+      ),
     );
   }
 }

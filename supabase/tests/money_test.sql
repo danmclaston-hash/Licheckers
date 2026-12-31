@@ -177,19 +177,19 @@ begin
   begin
     perform public.create_tournament('T3', 'Sponsored', 'english', 'arena', 3, 2,
       now() + interval '1 hour', 60, 5, 50, 0, 10000, '{100}',
-      '{"mode": "single", "piecesA": true}');
+      '{"mode": "single", "nameA": "Kiosk", "piecesA": true}');
   exception when others then failed := true;
   end;
   perform pg_temp.expect(failed, 'sponsored needs 6 hours');
   h0 := pg_temp.bal('00000000-0000-0000-0000-00000000000a');
   perform public.create_tournament('T3', 'Sponsored', 'english', 'arena', 3, 2,
     now() + interval '7 hours', 60, 5, 50, 0, 10000, '{100}',
-    '{"mode": "single", "piecesA": true}');
+    '{"mode": "single", "nameA": "Kiosk", "piecesA": true}');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
     = h0 - 10000 - 3700 - 18000, 'theme 15000 + pieces 3000 charged');
   perform public.cancel_tournament('T3');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
-    = h0 - 3700 - 18000, 'cancel returns the pool');
+    = h0 - 3700, 'cancel returns the pool, and the sponsor fee when nobody looked at it yet');
 end $$;
 
 -- ---- Attacks ----
@@ -275,7 +275,7 @@ begin
   perform pg_temp.as_user(o);
   perform pg_temp.expect(public.is_owner(), 'owner known');
   perform public.create_tournament('O1', 'Free Cup', 'english', 'arena', 3, 2,
-    now() + interval '7 hours', 60, 5, 50, 0, 20000, '{60,40}', '{"mode": "single"}');
+    now() + interval '7 hours', 60, 5, 50, 0, 20000, '{60,40}', '{"mode": "single", "nameA": "Kiosk"}');
   perform pg_temp.expect(pg_temp.bal(o) = 0, 'the owner pays nothing');
   e0 := (select sum(amount) from public.wallet_ledger where user_id is null);
   perform public.finish_tournament('O1', '[

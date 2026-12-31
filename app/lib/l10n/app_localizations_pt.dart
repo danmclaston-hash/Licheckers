@@ -2456,4 +2456,141 @@ class LPt extends L {
 
   @override
   String get view3d => '3D';
+
+  @override
+  String get friends => 'Amigos';
+
+  @override
+  String get findPlayer => 'Encontrar jogador pelo nome';
+
+  @override
+  String get askFriend => 'Pedir amizade';
+
+  @override
+  String get wantsFriend => 'Quer ser seu amigo';
+
+  @override
+  String get waitingAnswer => 'Esperando resposta';
+
+  @override
+  String get noFriends =>
+      'Ainda sem amigos. Procure um jogador pelo nome acima.';
+
+  @override
+  String get noPlayerFound => 'Nenhum nome começa assim';
+
+  @override
+  String get playNow => 'Jogar agora';
+
+  @override
+  String get planGame => 'Marcar uma partida';
+
+  @override
+  String get unfriend => 'Remover amigo';
+
+  @override
+  String get blockPlayer => 'Bloquear';
+
+  @override
+  String get blockWhy =>
+      'Este jogador não poderá mais pedir nada a você. Ele não é avisado.';
+
+  @override
+  String get unblock => 'Desbloquear';
+
+  @override
+  String get blockedPlayers => 'Jogadores bloqueados';
+
+  @override
+  String get plannedGames => 'Partidas marcadas';
+
+  @override
+  String wantsPlayNow(String name) {
+    return '$name quer jogar agora';
+  }
+
+  @override
+  String gameWith(String name) {
+    return 'Partida com $name';
+  }
+
+  @override
+  String get dayAndTime => 'Dia e hora';
+
+  @override
+  String localTime(String name) {
+    return 'Sua hora local. $name vê na hora local dele.';
+  }
+
+  @override
+  String get requestSent => 'Enviado. A resposta aparece aqui.';
+
+  @override
+  String get goPlay => 'Ir para a partida';
+
+  @override
+  String waitingFor(String name) {
+    return 'Esperando $name. A partida começa quando os dois estiverem aqui.';
+  }
+
+  @override
+  String get cancelGame => 'Cancelar esta partida';
+
+  @override
+  String get notifyOn => 'Avise-me de pedidos e partidas';
+
+  @override
+  String get notifySub =>
+      'Uma mensagem 10 minutos antes da partida e no início';
+
+  @override
+  String get notifyActive => 'Notificações ativadas neste aparelho';
+
+  @override
+  String get notifyBlocked =>
+      'Notificações bloqueadas. Permita-as para este site nas configurações do navegador.';
+
+  @override
+  String get notifyInstall =>
+      'Para notificações no iPhone, adicione antes o Licheckers à Tela de Início';
+
+  @override
+  String get errTimeWindow => 'Escolha um horário entre 5 minutos e 60 dias';
+
+  @override
+  String get errTooManyAsks => 'Você tem pedidos abertos demais';
+
+  @override
+  String get ratedGame => 'Partida ranqueada';
+
+  @override
+  String get leaderboard => 'Classificação';
+
+  @override
+  String get noLeaders =>
+      'Ninguém tem ranking definido aqui ainda. Jogue partidas ranqueadas para ser o primeiro.';
+
+  @override
+  String get tooEarly => 'Volte 10 minutos antes da hora';
+
+  @override
+  String get sponsorLink => 'Site do patrocinador (opcional)';
+
+  @override
+  String get sponsorLinkBad =>
+      'Escreva o endereço completo. Começa com https://';
+
+  @override
+  String get sponsorWaiting =>
+      'O patrocinador aguarda aprovação. Os jogadores ainda não o veem.';
+
+  @override
+  String sponsorRefused(String why) {
+    return 'O patrocinador foi recusado: $why. A taxa voltou para a sua carteira.';
+  }
+
+  @override
+  String sponsorNumbers(String seen, String tapped) {
+    return 'Visto por $seen jogadores, aberto por $tapped';
+  }
 }

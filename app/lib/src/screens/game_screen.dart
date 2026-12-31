@@ -13,6 +13,7 @@ import '../board_view.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
 import '../layout.dart';
+import '../online/sponsor.dart' show SponsorPieces;
 import '../settings.dart';
 import '../sounds.dart';
 import '../theme.dart';
@@ -69,6 +70,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final over = c.result != GameResult.ongoing;
     String name(int side) => c.playerName(l, side);
     final style = s.shownPieces;
+    final sponsor = SponsorPieces.of(context);
 
     Widget bar(int side) => _PlayerBar(
           name: name(side),
@@ -98,6 +100,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             theme: s.shownBoard,
             style: style,
             view3d: s.shown3d,
+            whiteLabel: sponsor?.white,
+            blackLabel: sponsor?.black,
             animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: c.selected,
