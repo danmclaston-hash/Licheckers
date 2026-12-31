@@ -40,6 +40,7 @@ select pg_temp.expect((select count(*) from public.file_trash) = 0, 'the one in 
 select pg_temp.upload(1, 3);
 select public.set_picture(pg_temp.pic(1, 3));
 select pg_temp.expect((select array_agg(path) from public.file_trash) = array[pg_temp.pic(1, 1)], 'the old file goes');
+select pg_temp.expect(pg_temp.says('select public.set_picture(' || quote_literal(pg_temp.pic(1, 1)) || ')') = 'no such picture', 'not one that waits for deletion');
 select pg_temp.as_user(2);
 select pg_temp.expect(pg_temp.says('select public.set_picture(' || quote_literal(pg_temp.pic(1, 3)) || ')') = 'no such picture', 'not a picture of somebody else');
 select pg_temp.upload(3, k) from generate_series(1, 25) k;

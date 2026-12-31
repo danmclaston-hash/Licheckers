@@ -70,7 +70,8 @@ begin
       raise exception 'no new picture for 30 days';
     end if;
     if not exists (select 1 from storage.objects where bucket_id = 'avatars'
-                   and name = p_path and owner_id = me::text) then
+                   and name = p_path and owner_id = me::text)
+       or exists (select 1 from public.file_trash where bucket = 'avatars' and path = p_path) then
       raise exception 'no such picture';
     end if;
   end if;
