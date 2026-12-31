@@ -6,6 +6,7 @@ import '../i18n.dart';
 import '../settings_pages/parts.dart';
 import '../tournament/tournament_rules.dart' show ugx;
 import 'account.dart';
+import 'choose_name_screen.dart';
 import 'config.dart';
 import 'wallet.dart';
 
@@ -348,7 +349,8 @@ class ProfileScreen extends ConsumerWidget {
               SettingsRow(
                 icon: Icons.edit_outlined,
                 title: l.changeUsername,
-                onTap: () => _rename(context, ref, a.username),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const ChooseNameScreen(change: true))),
               ),
               SettingsRow(
                 icon: Icons.logout,
@@ -424,37 +426,6 @@ class ProfileScreen extends ConsumerWidget {
       _ => l.clock_classic,
     };
     return '${variantName(l, p[0])} · $speed';
-  }
-
-  Future<void> _rename(BuildContext context, WidgetRef ref, String now) async {
-    final l = context.l;
-    final ctl = TextEditingController(text: now);
-    final v = await showDialog<String>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: Text(l.changeUsername),
-        content: TextField(
-          controller: ctl,
-          decoration: InputDecoration(helperText: l.usernameRule),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(d, ctl.text), child: Text(l.save)),
-        ],
-      ),
-    );
-    if (v == null || !context.mounted) return;
-    if (!validUsername(v)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.usernameRule)));
-      return;
-    }
-    try {
-      await ref.read(accountProvider.notifier).rename(v);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.usernameTaken)));
-      }
-    }
   }
 }
 

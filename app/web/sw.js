@@ -60,6 +60,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(ROOT)) return;
   // Every page address (invite links, coming back from sign-in) is the app.
+  if (request.url.startsWith(`${ROOT}privacy`)) return; // a page of its own
   const path = request.mode === 'navigate'
     ? PAGE : decodeURI(request.url.slice(ROOT.length).split(/[?#]/)[0]);
   if (!Object.hasOwn(FILES, path)) return;

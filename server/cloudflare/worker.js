@@ -8,7 +8,19 @@ import "./hub.js";
 
 export class GameHub {
   constructor(state, env) {
+    this.storage = state.storage;
     this.sockets = new Map();
+    // First bring back the tournaments of before a restart, then open.
+    state.blockConcurrencyWhile(async () => {
+      const saved = {};
+      for (const [key, json] of await this.storage.list({ prefix: "tour:" })) {
+        saved[key.slice(5)] = JSON.parse(json);
+      }
+      this.start(env, saved);
+    });
+  }
+
+  start(env, saved) {
     globalThis.licheckers.start(
       env,
       (id, text) => {
@@ -25,7 +37,21 @@ export class GameHub {
           // Already closed.
         }
       },
+      JSON.stringify(saved),
+      (id, json) => {
+        if (json == null) return void this.storage.delete(`tour:${id}`);
+        this.storage.put(`tour:${id}`, json);
+        // Wake up even if every player leaves, so the prizes are paid.
+        this.storage.setAlarm(Date.now() + 60_000);
+      },
     );
+  }
+
+  // The game code runs by itself once this object is awake; while a
+  // tournament is kept, come back every minute until it is finished.
+  async alarm() {
+    const open = await this.storage.list({ prefix: "tour:", limit: 1 });
+    if (open.size > 0) await this.storage.setAlarm(Date.now() + 60_000);
   }
 
   async fetch(request) {

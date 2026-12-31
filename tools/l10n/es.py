@@ -344,7 +344,6 @@ T.update({
 "payoutHoldNote": "Por tu seguridad: tras añadir o cambiar estos datos, los retiros esperan 48 horas.",
 })
 
-T.update({"testMoneyNoWithdraw": "Esta cuenta usó dinero de prueba, así que no puede retirar dinero. El dinero de prueba es solo para probar la app."})
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -394,10 +393,10 @@ T.update({
 "downloadData": "Descargar mis datos",
 "downloadDataSub": "Un archivo con tu perfil, partidas e historial de la cartera",
 "deleteAccount": "Borrar mi cuenta",
-"deleteAccountSub": "Tienes 30 días para cambiar de idea",
+"deleteAccountSub": "Tienes 10 días para cambiar de idea",
 "deleteOn": "Tu cuenta se borrará el {date}.",
-"deleteStep1": "Primero, 30 días de espera",
-"deleteStep1Sub": "Se cierra tu sesión ahora. Entra antes de 30 días para conservar la cuenta.",
+"deleteStep1": "Primero, 10 días de espera",
+"deleteStep1Sub": "Se cierra tu sesión ahora. Entra antes de 10 días para conservar la cuenta.",
 "deleteStep2": "Después, se te borra",
 "deleteStep2Sub": "Se borran tu nombre, correo, puntuaciones y número de cobro. Tu nombre desaparece de las partidas antiguas.",
 "deleteStep3": "Los registros de dinero quedan",
@@ -426,4 +425,39 @@ T.update({
 "aboutBookSub": "Los robots de club y maestros abren como jugadores reales: sus primeras jugadas vienen de 22 621 partidas del Open Checkers Archive",
 "licences": "Licencias",
 "licencesSub": "Software libre usado en esta app"
+})
+
+# Wallet by country, player names, reports, privacy policy
+T.update({
+"country": "País",
+"network": "Red",
+"countryUG": "Uganda",
+"countryKE": "Kenia",
+"countryTZ": "Tanzania",
+"countryRW": "Ruanda",
+"opensLater": "abre más adelante",
+"testModeNote": "Modo de prueba: no es dinero real. Nada sale de tu cuenta de dinero móvil.",
+"testNumbers": "Para probar: un número que termina en 0 rechaza, en 9 nunca responde, en 8 responde despacio. Cualquier otro paga a los 5 segundos.",
+"wrongNetwork": "Este número es de {network}. Elige esa red.",
+"minAmount": "Desde {amount}",
+"canTakeOut": "Puedes retirar {amount} ahora",
+"onItsWay": "Tu dinero está en camino",
+"onItsWaySub": "Esperamos a la red. Esta pantalla se actualiza sola.",
+"prizeHold": "Los premios nuevos se pueden retirar después de 24 horas. Así las partidas son justas.",
+"accountPaused": "Tu cuenta está en pausa mientras comprobamos algo. Aún puedes jugar por diversión.",
+"tooManyTries": "Demasiados intentos. Espera una hora.",
+"networkDown": "La red no responde ahora. No se ha cobrado nada. Inténtalo más tarde.",
+"chooseName": "Elige tu nombre de jugador",
+"chooseNameWhy": "Todos ven este nombre y tus amigos pueden encontrarte con él. No hay dos jugadores con el mismo nombre.",
+"nameFree": "Este nombre está libre",
+"nameReserved": "Este nombre está reservado. Elige otro.",
+"nameWait": "Puedes cambiar tu nombre una vez cada 30 días.",
+"reportPlayer": "Denunciar jugador",
+"reportAsk": "¿Qué pasó?",
+"reportCheating": "Trampas (ayuda de ordenador)",
+"reportAbuse": "Mensajes groseros",
+"reportOther": "Otra cosa",
+"reportThanks": "Gracias. Una persona revisará esta partida.",
+"privacyPolicy": "Política de privacidad",
+"privacyPolicySub": "Qué guardamos, por qué y tus derechos",
 })

@@ -136,7 +136,7 @@ void main() {
         ..sponsor = SponsorMode.single
         ..piecesA = true;
       expect(d.totalToPay(), creationFeeUgx + 100000 + 18000);
-      expect(d.totalToPay(isDeveloper: true), 100000 + 18000);
+      expect(d.totalToPay(isOwner: true), 0);
     });
   });
 }

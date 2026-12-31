@@ -1223,7 +1223,6 @@
   "reasonShortEndgame": "the endgame was not won in time",
   "payoutHold": "Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.",
   "payoutHoldNote": "For your safety: after you add or change these details, withdrawals wait 48 hours.",
-  "testMoneyNoWithdraw": "This account used test money, so it cannot take money out. Test money is only for trying the app.",
   "appColours": "App colours",
   "style_green": "Green & gold",
   "style_wood": "Warm wood",
@@ -1266,7 +1265,7 @@
   "downloadData": "Download my data",
   "downloadDataSub": "A file with your profile, games and wallet history",
   "deleteAccount": "Delete my account",
-  "deleteAccountSub": "You have 30 days to change your mind",
+  "deleteAccountSub": "You have 10 days to change your mind",
   "deleteOn": "Your account will be deleted on {date}.",
   "@deleteOn": {
     "placeholders": {
@@ -1275,8 +1274,8 @@
       }
     }
   },
-  "deleteStep1": "First, 30 days of waiting",
-  "deleteStep1Sub": "You are signed out now. Sign in within 30 days to keep the account.",
+  "deleteStep1": "First, 10 days of waiting",
+  "deleteStep1Sub": "You are signed out now. Sign in within 10 days to keep the account.",
   "deleteStep2": "Then, you are erased",
   "deleteStep2Sub": "Your name, email, ratings and payout number are deleted. Your name disappears from old games.",
   "deleteStep3": "Money records stay",
@@ -1332,5 +1331,57 @@
   "aboutBook": "Opening book",
   "aboutBookSub": "The club and master bots open like real players: their first moves come from 22,621 games in the Open Checkers Archive",
   "licences": "Licences",
-  "licencesSub": "Free software used in this app"
+  "licencesSub": "Free software used in this app",
+  "country": "Country",
+  "network": "Network",
+  "countryUG": "Uganda",
+  "countryKE": "Kenya",
+  "countryTZ": "Tanzania",
+  "countryRW": "Rwanda",
+  "opensLater": "opens later",
+  "testModeNote": "Test mode: this is not real money. Nothing leaves your mobile money account.",
+  "testNumbers": "To test: a number that ends in 0 refuses, in 9 never answers, in 8 answers slowly. Any other number pays after 5 seconds.",
+  "wrongNetwork": "This number belongs to {network}. Choose that network.",
+  "@wrongNetwork": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "minAmount": "From {amount}",
+  "@minAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "canTakeOut": "You can take out {amount} now",
+  "@canTakeOut": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onItsWay": "Your money is on its way",
+  "onItsWaySub": "We are waiting for the network. This screen updates by itself.",
+  "prizeHold": "New prizes can be taken out after 24 hours. This keeps the games fair.",
+  "accountPaused": "Your account is paused while we check something. You can still play for fun.",
+  "tooManyTries": "Too many tries. Please wait an hour.",
+  "networkDown": "The network does not answer now. Nothing was taken. Try again later.",
+  "chooseName": "Choose your player name",
+  "chooseNameWhy": "Everyone sees this name, and friends can find you by it. No two players have the same name.",
+  "nameFree": "This name is free",
+  "nameReserved": "This name is reserved. Choose another.",
+  "nameWait": "You can change your name once every 30 days.",
+  "reportPlayer": "Report player",
+  "reportAsk": "What happened?",
+  "reportCheating": "Cheating (computer help)",
+  "reportAbuse": "Rude or abusive chat",
+  "reportOther": "Something else",
+  "reportThanks": "Thank you. A person will look at this game.",
+  "privacyPolicy": "Privacy policy",
+  "privacyPolicySub": "What we keep, why, and your rights"
 }

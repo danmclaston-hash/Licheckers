@@ -226,6 +226,8 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
     final t = Theme.of(context);
     final tour = widget.tournament;
     final signedIn = ref.watch(accountProvider) != null;
+    // Entering and leaving with a refund stop at the start.
+    final open = tour.status == 'scheduled' && tour.startsAt.isAfter(DateTime.now());
     final entered = ref.watch(myEntriesProvider).maybeWhen(
         data: (s) => s.contains(tour.id), orElse: () => false);
     final client = ref.watch(onlineClientProvider);
@@ -258,7 +260,7 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
                     .push(MaterialPageRoute<void>(builder: (_) => const SignInScreen())),
                 child: Text(l.signInToEnter),
               )
-            else if (!entered && tour.status == 'scheduled')
+            else if (!entered && open)
               FilledButton.icon(
                 onPressed: _busy
                     ? null
@@ -289,7 +291,7 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
                 icon: const Icon(Icons.sports_esports),
                 label: Text(l.readyToPlay),
               ),
-              if (tour.status == 'scheduled')
+              if (open)
                 TextButton(
                   onPressed: _busy
                       ? null

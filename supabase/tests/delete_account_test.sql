@@ -1,4 +1,4 @@
--- Deleting an account: the 30-day wait, what blocks it, and what is erased.
+-- Deleting an account: the 10-day wait, what blocks it, and what is erased.
 \set ON_ERROR_STOP on
 set client_min_messages = warning;
 
@@ -110,7 +110,7 @@ begin
 end $$;
 
 -- Before the date nothing is erased; coming back cancels it.
-select pg_temp.expect(public.erase_due_accounts() = 0, 'nothing erased before 30 days');
+select pg_temp.expect(public.erase_due_accounts() = 0, 'nothing erased before 10 days');
 select public.cancel_account_deletion();
 update public.account_deletions set delete_after = now() - interval '1 hour';
 select pg_temp.expect(public.erase_due_accounts() = 2, 'both due accounts erased');
@@ -134,5 +134,17 @@ select pg_temp.expect((select count(*) = 2 from public.wallet_ledger
   where user_id = '00000000-0000-0000-0000-0000000000d2'), 'money records kept');
 select pg_temp.expect((select white_name = 'deleted' and black_name = 'deleted'
   from public.games where id = 'gdel'), 'names gone from old games');
+
+-- An email waits for each step (sent once the email service is connected).
+select pg_temp.expect((select count(*) = 1 from public.email_outbox
+  where kind = 'account_deleted' and to_email = 'free@x.ug'), 'goodbye email waits');
+select pg_temp.expect((select count(*) = 1 from public.email_outbox
+  where kind = 'deletion_cancelled' and to_email = 'back@x.ug'), 'stay email waits');
+select pg_temp.expect((select bool_and((data ->> 'on')::timestamptz
+    between created_at + interval '9 days' and created_at + interval '11 days')
+  from public.email_outbox where kind = 'deletion_requested' and to_email = 'back@x.ug'), 'the date is in 10 days');
+update public.email_outbox set created_at = now() - interval '31 days';
+select public.erase_due_accounts();
+select pg_temp.expect(not exists (select 1 from public.email_outbox), 'old addresses are not kept');
 
 select 'ALL ACCOUNT DELETION TESTS PASSED' as result;

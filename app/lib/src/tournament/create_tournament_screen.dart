@@ -15,14 +15,12 @@ import '../i18n.dart';
 import '../info_tip.dart';
 import '../screens/home.dart';
 import '../theme.dart';
+import '../owner/owner_api.dart';
 import 'sponsor_logo.dart';
 import 'tournament_detail_screen.dart';
 import 'tournament_rules.dart';
 import 'tournament_store.dart';
 import 'widgets.dart';
-
-/// The developer's own account creates tournaments without the creation fee.
-const kDeveloperAccount = false;
 
 const _defaults = {
   ClockType.bullet: (1, 0),
@@ -235,8 +233,10 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     );
   }
 
+  bool get _owner => ref.read(isOwnerProvider).valueOrNull ?? false;
+
   Future<void> _create() async {
-    final pay = d.totalToPay(isDeveloper: kDeveloperAccount);
+    final pay = d.totalToPay(isOwner: _owner);
     final l = context.l;
     // Signed in with accounts switched on: a real tournament, paid from
     // the wallet. Otherwise a demo on this device.
@@ -248,7 +248,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
         content: Text(
           '${l.confirmPay(ugx(pay))}\n'
           '  ${l.confirmPool(ugx(d.poolUgx))}\n'
-          '  ${l.confirmFee(kDeveloperAccount ? l.free : ugx(creationFeeUgx))}\n'
+          '  ${l.confirmFee(_owner ? l.free : ugx(creationFeeUgx))}\n'
           '${d.sponsorFee > 0 ? '  ${l.confirmSponsor(ugx(d.sponsorFee))}\n' : ''}'
           '\n${l.confirmRules}\n\n${online ? l.paidFromWallet : l.demoNoMoney}',
         ),
@@ -288,8 +288,9 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final l = context.l;
-    final problems = [for (final p in d.problems()) problemText(l, p, d)];
-    final pay = d.totalToPay(isDeveloper: kDeveloperAccount);
+    final owner = ref.watch(isOwnerProvider).valueOrNull ?? false;
+    final problems = [for (final p in d.problems(isOwner: owner)) problemText(l, p, d)];
+    final pay = d.totalToPay(isOwner: owner);
     final board = boardThemeById(d.boardId), piece = pieceStyleById(d.pieceId);
     final range = clockRanges[d.clock]!;
     final skin = d.sponsor == SponsorMode.none ? null : d.sponsorColourA;

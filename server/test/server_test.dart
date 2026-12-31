@@ -110,6 +110,13 @@ void main() {
 
   test('resigning ends a rated game and changes both ratings', () async {
     final (a, b, id) = await pairUp();
+    final (w, bl) = await colours(a, b, id);
+    for (var i = 0; i < 2; i++) {
+      final room = hub.rooms[id]!;
+      final m = room.game.legal.first;
+      await play(room.game.position.turn == 0 ? w : bl, id, m);
+      await b.next(Msg.gameMove);
+    }
     a.send({'t': Msg.resign, 'game': id});
     final end = await b.next(Msg.gameEnd);
     expect(end['reason'], EndReason.resign);
@@ -119,6 +126,8 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(store.games, hasLength(1));
     expect(store.games.single.pdn, contains('[White'));
+    expect([store.games.single.whiteTimes, store.games.single.blackTimes],
+        everyElement(hasLength(1)), reason: 'thinking time of each move is kept');
     await a.close();
     await b.close();
   });
@@ -342,5 +351,102 @@ void main() {
     await a.close();
     await g.close();
   });
-}
 
+  test('a new release in the middle of a tournament loses nothing', () async {
+    TournamentSpec spec(DateTime start) => TournamentSpec(
+        id: 't2', name: 'Long Cup', variant: 'english', format: 'swiss',
+        baseMin: 3, incSec: 0, startsAt: start, durationMin: 30, rounds: 3);
+    final kept = <String, String>{};
+    Hub start(Map<String, dynamic> saved) => Hub(
+        auth: DevAuthenticator(), store: store,
+        keeper: TourKeeper(saved, (id, json) => json == null ? kept.remove(id) : kept[id] = json));
+    store.tournaments.add(spec(DateTime.now().subtract(const Duration(seconds: 1))));
+
+    final one = start({});
+    await one.refreshTournaments();
+    Conn join(Hub h, String who) {
+      final c = Conn((_) {}, () {});
+      h.connected(c);
+      unawaited(() async {
+        await h.receive(c, jsonEncode({'t': Msg.hello, 'token': who}));
+        await h.receive(c, jsonEncode({'t': Msg.tourJoin, 'id': 't2'}));
+      }());
+      return c;
+    }
+    for (final p in ['a:A', 'b:B', 'c:C']) {
+      join(one, p);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await one.tick(); // round 1: one game and one bye
+    final room = one.rooms.values.single;
+    room.resign(room.whiteId.id);
+    final before = one.tours['t2']!;
+    expect(before.round, 1);
+    one.stop();
+
+    // The server starts again with only what was kept.
+    final two = start({for (final e in kept.entries) e.key: jsonDecode(e.value)});
+    await two.refreshTournaments();
+    final after = two.tours['t2']!;
+    expect(after.status, TourStatus.running);
+    expect(after.round, 1);
+    expect({for (final s in after.finalPlaces()) s.entrant.name: s.points},
+        {for (final s in before.finalPlaces()) s.entrant.name: s.points});
+    expect(after.finalPlaces().first.points, 3);
+
+    // The end: the table reaches the database once, then it is forgotten.
+    after.round = 3;
+    await two.tick();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(store.finished['t2']!.map((p) => p.rank), [1, 2, 3]);
+    expect(kept, isEmpty);
+    two.stop();
+  });
+
+  test('tournament: not showing up loses; nobody can dodge an opponent', () async {
+    store.tournaments.add(TournamentSpec(
+      id: 't3', name: 'No Show', variant: 'english', format: 'arena',
+      baseMin: 3, incSec: 0,
+      startsAt: DateTime.now().subtract(const Duration(seconds: 1)), durationMin: 30));
+    await hub.refreshTournaments();
+    final a = await Client.connect(port, token: 'u1:Amina');
+    final b = await Client.connect(port, token: 'u2:Kato');
+    for (final c in [a, b]) {
+      c.send({'t': Msg.tourJoin, 'id': 't3'});
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await hub.tick();
+    final room = hub.rooms.values.single;
+    a.send({'t': Msg.abort, 'game': room.id});
+    expect((await a.next(Msg.error))['code'], ErrorCode.badMessage);
+    // Black moves first in English checkers, and does nothing.
+    final late = room.blackId.id, other = room.whiteId.id;
+    expect((await b.next(Msg.gameEnd))['reason'], EndReason.abandoned);
+    final t = hub.tours['t3']!;
+    expect(t.entrants[other]!.points, 3);
+    expect(t.present, isNot(contains(late)));
+    expect(store.games, isEmpty, reason: 'no moves: not a game, no rating change');
+    await a.close();
+    await b.close();
+  });
+
+  test('bad clocks and floods are refused', () async {
+    final a = await Client.connect(port, token: 'u1:Amina');
+    a.send({'t': Msg.challengeCreate, 'variant': 'english', 'base': -5, 'inc': 0});
+    expect((await a.next(Msg.error))['code'], ErrorCode.badMessage);
+    final codes = <String>[];
+    for (var i = 0; i < 2; i++) {
+      a.send({'t': Msg.challengeCreate, 'variant': 'english', 'base': 3, 'inc': 0});
+      codes.add((await a.next(Msg.challengeMade))['code'] as String);
+    }
+    final b = await Client.connect(port, token: 'u2:Kato');
+    b.send({'t': Msg.challengeAccept, 'code': codes.first});
+    expect((await b.next(Msg.error))['code'], ErrorCode.noSuchChallenge, reason: 'one invitation at a time');
+    for (var i = 0; i < 120; i++) {
+      a.send({'t': Msg.sync, 'game': 'x'});
+    }
+    await a.next(Msg.error, where: (m) => m['code'] == ErrorCode.tooFast);
+    await a.close();
+    await b.close();
+  });
+}

@@ -1,6 +1,7 @@
 -- Money tests. Each block raises an error if something is wrong.
 \set ON_ERROR_STOP on
 set client_min_messages = warning;
+update public.platform set money = 'live'; -- the strict rules
 
 create function pg_temp.as_user(u text) returns void language sql as $$
   select set_config('request.jwt.claim.sub', u, false)
@@ -50,7 +51,7 @@ declare pid uuid; failed boolean := false;
 begin
   perform pg_temp.as_user('00000000-0000-0000-0000-000000000001');
   begin
-    perform public.request_withdrawal(5000, 'k1');
+    perform public.request_withdrawal(auth.uid(), 5000, 'k1');
   exception when others then failed := true;
   end;
   perform pg_temp.expect(failed, 'no withdrawal without payout details');
@@ -59,7 +60,7 @@ begin
   -- New details: withdrawals wait 48 hours (stops a thief who changes the number).
   failed := false;
   begin
-    perform public.request_withdrawal(5000, 'k0');
+    perform public.request_withdrawal(auth.uid(), 5000, 'k0');
   exception when others then failed := sqlerrm like '%changed recently%';
   end;
   perform pg_temp.expect(failed, 'withdrawal held after new payout details');
@@ -73,11 +74,13 @@ begin
     from public.payout_details), 'changing only the date does not move it');
   failed := false;
   begin
-    perform public.request_withdrawal(999999, 'k2');
+    perform public.request_withdrawal(auth.uid(), 999999, 'k2');
   exception when others then failed := true;
   end;
   perform pg_temp.expect(failed, 'cannot withdraw more than the balance');
-  pid := public.request_withdrawal(5000, 'k3');
+  pid := public.request_withdrawal(auth.uid(), 5000, 'k3');
+  perform pg_temp.expect(pid = public.request_withdrawal(auth.uid(), 5000, 'k3'),
+    'the same request twice is one withdrawal');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-000000000001') = 15000,
     'withdrawal leaves the balance at once');
   perform public.fail_payment(pid, 'network down');
@@ -88,7 +91,7 @@ begin
   update public.payout_details set msisdn = '256750000099';
   failed := false;
   begin
-    perform public.request_withdrawal(5000, 'k9');
+    perform public.request_withdrawal(auth.uid(), 5000, 'k9');
   exception when others then failed := sqlerrm like '%changed recently%';
   end;
   perform pg_temp.expect(failed, 'new number starts a new hold');
@@ -139,7 +142,7 @@ end $$;
 
 -- Profit case: 4 entries of 5000 = 20000 against a 10000 pool: profit 10000,
 -- platform cut 15% = 1500, host gets 18500. One prize place unreached
--- (only 1 player finished in the table) goes back to the host.
+-- (only 2 players in the table) goes back to the host.
 do $$
 declare h0 bigint;
 begin
@@ -156,11 +159,12 @@ begin
   perform pg_temp.as_user('00000000-0000-0000-0000-000000000004'); perform public.join_tournament('T2');
   perform pg_temp.as_user('00000000-0000-0000-0000-000000000005'); perform public.join_tournament('T2');
   perform public.finish_tournament('T2', '[
-    {"user_id": "00000000-0000-0000-0000-000000000004", "rank": 1, "points": 12}]');
+    {"user_id": "00000000-0000-0000-0000-000000000004", "rank": 1, "points": 12},
+    {"user_id": "00000000-0000-0000-0000-000000000005", "rank": 2, "points": 3}]');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-000000000004') = 5000,
     'winner gets 50% of the pool');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
-    = h0 + 5000 + 18500, 'host: unreached prizes back + entries minus 15% of profit');
+    = h0 + 2000 + 18500, 'host: unreached prizes back + entries minus 15% of profit');
   perform pg_temp.expect((select sum(amount) from public.wallet_ledger
     where user_id is null and kind = 'platform_fee') = 1500, 'platform cut 15% of profit');
 end $$;
@@ -188,24 +192,106 @@ begin
     = h0 - 3700 - 18000, 'cancel returns the pool');
 end $$;
 
--- Test money can never be withdrawn.
+-- ---- Attacks ----
+create function pg_temp.fails(cmd text, why text) returns boolean language plpgsql as $$
+begin execute cmd; return false;
+exception when others then
+  if sqlerrm like '%' || why || '%' then return true; end if;
+  raise exception 'wrong reason: %', sqlerrm;
+end $$;
 do $$
-declare failed boolean := false; pid uuid;
+declare
+  h text := '00000000-0000-0000-0000-00000000000a';
+  k text := '00000000-0000-0000-0000-000000000002';
+  make text := $q$select public.create_tournament('%s', 'Attack', 'english', 'arena', 3, 2,
+    now() + interval '1 hour', 60, 5, 50, 5000, 10000, '%s', null)$q$;
+  p text; k0 bigint; h0 bigint;
 begin
-  insert into auth.users (id) values ('00000000-0000-0000-0000-000000000006');
-  perform pg_temp.deposit('00000000-0000-0000-0000-000000000006', 9000, 'sandbox');
-  insert into public.payout_details (user_id, legal_name, provider, msisdn)
-  values ('00000000-0000-0000-0000-000000000006', 'Test Person', 'mtn', '256770000006');
+  perform pg_temp.as_user(h);
+  foreach p in array array['{300,-200}', '{100,0}', '{30,70}', '{50,49}', '{}', '{100,null}'] loop
+    perform pg_temp.expect(pg_temp.fails(format(make, 'A1', p), 'prize shares'), 'prizes refused: ' || p);
+  end loop;
+  perform pg_temp.expect(pg_temp.fails(format(make, 'A%', '{100}'), 'good_id'), 'strange id refused');
+  execute format(make, 'A2', '{100}');
+  perform pg_temp.as_user(k);
+  perform public.join_tournament('A2');
+  update public.tournaments set starts_at = now() - interval '10 minutes' where id = 'A2';
+  perform pg_temp.expect(pg_temp.fails($q$select public.leave_tournament('A2')$q$, 'too late'), 'no refund after the start');
+  perform pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+  perform pg_temp.expect(pg_temp.fails($q$select public.join_tournament('A2')$q$, 'not open'), 'no entry after the start');
+  perform pg_temp.as_user(h);
+  perform pg_temp.expect(pg_temp.fails($q$select public.cancel_tournament('A2')$q$, 'before the start'), 'host cannot cancel after the start');
+  perform pg_temp.expect(pg_temp.fails($q$select public.finish_tournament('A2', '[
+    {"user_id": "00000000-0000-0000-0000-000000000001", "rank": 1, "points": 3},
+    {"user_id": "00000000-0000-0000-0000-000000000002", "rank": 1, "points": 3}]')$q$, 'one player each'), 'no shared first place');
+  -- The game server lost the table: the players get their fees back.
+  k0 := pg_temp.bal(k); h0 := pg_temp.bal(h);
+  perform public.finish_tournament('A2', '[]');
+  perform pg_temp.expect(pg_temp.bal(k) = k0 + 5000 and pg_temp.bal(h) = h0 + 10000, 'lost table: everyone refunded');
+  -- Nobody ever finished it.
+  execute format(make, 'A3', '{100}');
+  perform pg_temp.as_user(k); perform public.join_tournament('A3');
+  update public.tournaments set starts_at = now() - interval '4 hours' where id = 'A3';
+  k0 := pg_temp.bal(k);
+  perform pg_temp.expect(public.refund_lost_tournaments() = 1, 'forgotten tournament found');
+  perform pg_temp.expect(pg_temp.bal(k) = k0 + 5000, 'forgotten tournament refunded');
+  perform pg_temp.expect(public.refund_lost_tournaments() = 0, 'only once');
+end $$;
+
+-- New prizes wait 24 hours; a paused account cannot take money out.
+do $$
+declare w text := '00000000-0000-0000-0000-000000000004'; pid uuid;
+begin
+  insert into public.payout_details (user_id, legal_name, provider, msisdn) values (w::uuid, 'Four Test', 'mtn', '256770000004');
   alter table public.payout_details disable trigger payout_details_touch;
-  update public.payout_details set changed_at = now() - interval '3 days'
-   where user_id = '00000000-0000-0000-0000-000000000006';
+  update public.payout_details set changed_at = now() - interval '3 days' where user_id = w::uuid;
   alter table public.payout_details enable trigger payout_details_touch;
-  perform pg_temp.as_user('00000000-0000-0000-0000-000000000006');
-  begin
-    pid := public.request_withdrawal(5000, 'k-test');
-  exception when others then failed := sqlerrm like '%test money%';
-  end;
-  perform pg_temp.expect(failed, 'test money cannot be withdrawn');
+  perform pg_temp.expect(pg_temp.fails(format('select public.request_withdrawal(%L, 2000, %L)', w, 'w1'), 'wait 24 hours'), 'fresh prize waits');
+  update public.wallet_ledger set created_at = now() - interval '2 days' where user_id = w::uuid;
+  insert into public.paused_accounts values (w::uuid, 'under review');
+  perform pg_temp.expect(pg_temp.fails(format('select public.request_withdrawal(%L, 2000, %L)', w, 'w2'), 'paused'), 'paused account cannot withdraw');
+  delete from public.paused_accounts;
+  pid := public.request_withdrawal(w::uuid, 2000, 'w3');
+  perform pg_temp.expect(pg_temp.bal(w) = 3000, 'after a day the prize can be taken out');
+end $$;
+
+-- A payment the network first called failed, and then paid, is credited.
+do $$
+declare pid uuid; b bigint := pg_temp.bal('00000000-0000-0000-0000-000000000002');
+begin
+  insert into public.payments (user_id, direction, provider, msisdn, amount)
+  values ('00000000-0000-0000-0000-000000000002', 'in', 'mtn', '256770000002', 700) returning id into pid;
+  perform public.fail_payment(pid, 'timeout');
+  perform public.confirm_deposit(pid, 'late'); perform public.confirm_deposit(pid, 'late');
+  perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-000000000002') = b + 700, 'late payment credited once');
+end $$;
+
+-- The owner: free tournaments, paid by the platform's own account.
+do $$
+declare o text := '00000000-0000-0000-0000-000000000009'; e0 bigint;
+begin
+  insert into auth.users (id) values (o::uuid);
+  insert into public.owner (user_id) values (o::uuid);
+  perform pg_temp.as_user(o);
+  perform pg_temp.expect(public.is_owner(), 'owner known');
+  perform public.create_tournament('O1', 'Free Cup', 'english', 'arena', 3, 2,
+    now() + interval '7 hours', 60, 5, 50, 0, 20000, '{60,40}', '{"mode": "single"}');
+  perform pg_temp.expect(pg_temp.bal(o) = 0, 'the owner pays nothing');
+  e0 := (select sum(amount) from public.wallet_ledger where user_id is null);
+  perform public.finish_tournament('O1', '[
+    {"user_id": "00000000-0000-0000-0000-000000000001", "rank": 1, "points": 3},
+    {"user_id": "00000000-0000-0000-0000-000000000002", "rank": 2, "points": 0}]');
+  perform pg_temp.expect((select sum(amount) from public.wallet_ledger where user_id is null) = e0, 'the platform paid the 20000 at creation');
+  perform pg_temp.expect((public.owner_overview() ->> 'players')::int > 5, 'owner sees the overview');
+  -- The overview must match the ledger: owed + earned = in - out.
+  perform pg_temp.expect((select (v ->> 'owed')::bigint + (v ->> 'earned')::bigint
+      = (v ->> 'deposits')::bigint - (v ->> 'withdrawals')::bigint
+        - (select coalesce(sum(amount), 0) from public.payments where direction = 'out' and status = 'pending')
+      from public.owner_overview() v), 'the books balance');
+  perform pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+  perform pg_temp.expect(pg_temp.fails('select public.owner_overview()', 'owner only'), 'players cannot see owner pages');
+  perform pg_temp.expect(pg_temp.fails('select public.owner_fair_play()', 'owner only'), 'nor fair play');
+  perform pg_temp.expect(pg_temp.fails(format('select public.owner_pause(%L, %L)', o, 'xxx'), 'owner only'), 'nor pause anyone');
 end $$;
 
 -- The app cannot write money directly.
@@ -226,14 +312,35 @@ begin
   exception when insufficient_privilege then failed := true;
   end;
   perform pg_temp.expect(failed, 'app cannot confirm deposits');
+  failed := false;
+  begin
+    perform public.request_withdrawal(auth.uid(), 1000, 'direct');
+  exception when insufficient_privilege then failed := true;
+  end;
+  perform pg_temp.expect(failed, 'app cannot start a withdrawal by itself');
+  failed := false;
+  begin
+    insert into public.owner (user_id) values (auth.uid());
+  exception when insufficient_privilege then failed := true;
+  end;
+  perform pg_temp.expect(failed, 'nobody can make themselves the owner');
   perform pg_temp.expect((select count(*) from public.payout_details) = 1,
     'owner sees own payout details');
   perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
   perform pg_temp.expect((select count(*) from public.payout_details) = 0,
     'others cannot see payout details');
-  perform pg_temp.expect((select count(*) from public.payments) = 1,
+  perform pg_temp.expect((select bool_and(user_id = auth.uid()) from public.payments),
     'only own payments visible');
   reset role;
+end $$;
+
+-- Going live wipes the test money, once.
+do $$
+begin
+  perform pg_temp.expect(pg_temp.fails('select public.go_live()', 'already live'), 'go live only once');
+  update public.platform set money = 'test';
+  perform public.go_live();
+  perform pg_temp.expect(not exists (select 1 from public.wallet_ledger), 'no test money left');
 end $$;
 
 select 'ALL MONEY TESTS PASSED' as result;

@@ -32,6 +32,17 @@ class _Challenge {
       this.colour, this.created);
 }
 
+/// Keeps live tournaments outside the server's memory, so a restart does not
+/// lose them. On Cloudflare this is the Durable Object's own storage.
+class TourKeeper {
+  /// What was saved before this start: tournament id -> [LiveTournament.save].
+  final Map<String, dynamic> saved;
+
+  /// Save (or with null, forget) one tournament.
+  final void Function(String id, String? json) keep;
+  const TourKeeper(this.saved, this.keep);
+}
+
 /// The heart of the server: who is connected, the lobby, every game and
 /// every live tournament. One instance per server process.
 class Hub {
@@ -39,6 +50,7 @@ class Hub {
   final Store store;
   final RoomTimes times;
   final bool allowGuests;
+  final TourKeeper? keeper;
   final _rng = Random.secure();
 
   final _conns = <Conn>{};
@@ -56,6 +68,7 @@ class Hub {
     required this.store,
     this.times = const RoomTimes(),
     this.allowGuests = true,
+    this.keeper,
   });
 
   /// Start the once-a-second housekeeping (pairing, tournaments).
@@ -116,6 +129,7 @@ class Hub {
 
   /// Handle one text message from [c].
   Future<void> receive(Conn c, String text) async {
+    if (!c.allow()) return c.send({'t': Msg.error, 'code': ErrorCode.tooFast});
     Map<String, dynamic> m;
     try {
       m = jsonDecode(text) as Map<String, dynamic>;
@@ -272,14 +286,15 @@ class Hub {
   // Lobby: quick pairing
   // ---------------------------------------------------------------------
 
+  static bool _goodClock(int base, int inc) =>
+      base >= 0 && base <= 180 && inc >= 0 && inc <= 180 && base + inc > 0;
+
   Future<String?> _seek(Identity who, Map<String, dynamic> m) async {
     final variant = m['variant'] as String? ?? 'english';
     if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
     final base = (m['base'] as num?)?.toInt() ?? 3;
     final inc = (m['inc'] as num?)?.toInt() ?? 2;
-    if (base < 0 || base > 180 || inc < 0 || inc > 180 || base + inc == 0) {
-      return ErrorCode.badMessage;
-    }
+    if (!_goodClock(base, inc)) return ErrorCode.badMessage;
     final rated = m['rated'] == true && !who.guest;
     final key = '$variant|$base+$inc|${rated ? 'r' : 'c'}';
     final perf = ratingKey(variant, speedOf(base, inc));
@@ -333,13 +348,18 @@ class Hub {
   String? _challenge(Conn c, Identity who, Map<String, dynamic> m) {
     final variant = m['variant'] as String? ?? 'english';
     if (!Variants.all.any((v) => v.id == variant)) return ErrorCode.badMessage;
+    final base = (m['base'] as num?)?.toInt() ?? 5;
+    final inc = (m['inc'] as num?)?.toInt() ?? 3;
+    if (!_goodClock(base, inc)) return ErrorCode.badMessage;
+    // One open invitation per player.
+    _challenges.removeWhere((_, ch) => ch.by.id == who.id);
     final code = _newId(8);
     _challenges[code] = _Challenge(
       code,
       who,
       variant,
-      (m['base'] as num?)?.toInt() ?? 5,
-      (m['inc'] as num?)?.toInt() ?? 3,
+      base,
+      inc,
       m['rated'] == true && !who.guest,
       const {'white', 'black'}.contains(m['colour']) ? m['colour'] as String : 'random',
       DateTime.now(),
@@ -420,7 +440,7 @@ class Hub {
     };
     final aborted = r.reason == EndReason.aborted;
     final rr = _roomRatings[r.id];
-    if (r.rated && !aborted && rr != null) {
+    if (r.rated && r.started && !aborted && rr != null) {
       final (w, b) = rateGame(rr.$1, rr.$2, score);
       r.ratingChange = {
         'white': [rr.$1.shown, w.shown],
@@ -429,7 +449,7 @@ class Hub {
       unawaited(_safe(() => store.saveRating(r.whiteId.id, rr.$3, w)));
       unawaited(_safe(() => store.saveRating(r.blackId.id, rr.$3, b)));
     }
-    if (!aborted && !(r.whiteId.guest && r.blackId.guest)) {
+    if (!aborted && r.started && !(r.whiteId.guest && r.blackId.guest)) {
       unawaited(_safe(() => store.saveGame(GameRecord(
             id: r.id,
             variant: r.rules.id,
@@ -454,11 +474,17 @@ class Hub {
             blackRatingBefore: r.black.rating,
             whiteRatingAfter: (r.ratingChange?['white'] as List?)?[1] as int?,
             blackRatingAfter: (r.ratingChange?['black'] as List?)?[1] as int?,
+            whiteTimes: r.thinking[0],
+            blackTimes: r.thinking[1],
           ))));
     }
     final t = tours[r.tournament];
     if (t != null && !aborted) {
       t.gameEnded(r.whiteId.id, r.blackId.id, score, r.endedAt);
+      // Did not show up: no more games until they come back themselves.
+      if (!r.started && r.reason == EndReason.abandoned) {
+        t.leave(score == 0 ? r.whiteId.id : r.blackId.id);
+      }
       _sendTour(t);
     } else if (t != null) {
       t.playing.remove(r.whiteId.id);
@@ -531,7 +557,12 @@ class Hub {
   Future<void> refreshTournaments() async {
     try {
       for (final s in await store.upcomingTournaments()) {
-        tours.putIfAbsent(s.id, () => LiveTournament(s));
+        tours.putIfAbsent(s.id, () {
+          final t = LiveTournament(s);
+          final before = keeper?.saved.remove(s.id);
+          if (before is Map<String, dynamic>) t.restore(before);
+          return t;
+        });
       }
     } catch (e) {
       print('tournament refresh failed: $e');
@@ -557,11 +588,22 @@ class Hub {
   }
 
   void _sendTour(LiveTournament t) {
+    if (!t.recorded) keeper?.keep(t.spec.id, jsonEncode(t.save()));
     final msg = {'t': Msg.tourState, 'tour': t.toJson()};
     for (final c in _conns) {
       if (c.watchingTours.contains(t.spec.id)) c.send(msg);
     }
   }
+
+  /// Give the final table to the database, which pays the prizes. Safe to
+  /// repeat: it pays once.
+  Future<void> _record(LiveTournament t) => _safe(() async {
+        await store.finishTournament(t.spec.id, [
+          for (final s in t.finalPlaces()) TournamentPlace(s.entrant.id, s.rank, s.points)
+        ]);
+        t.recorded = true;
+        keeper?.keep(t.spec.id, null);
+      });
 
   /// Once a second: pair seekers whose allowed gap has grown, start
   /// tournament games, finish tournaments, and refresh the event list.
@@ -596,11 +638,11 @@ class Hub {
       }
       if (t.shouldFinish(now)) {
         t.status = TourStatus.finished;
-        final table = standings(t.entrants.values.toList());
-        unawaited(_safe(() => store.finishTournament(t.spec.id, [
-              for (final s in table)
-                TournamentPlace(s.entrant.id, s.rank, s.points)
-            ])));
+        unawaited(_record(t));
+      } else if (t.status == TourStatus.finished && !t.recorded && _ticks % 30 == 0) {
+        unawaited(_record(t)); // the database did not answer before
+      } else if (t.recorded && now.difference(t.spec.endsAt) > const Duration(hours: 1)) {
+        tours.remove(t.spec.id);
       }
       if (before != t.status || pairs.isNotEmpty) _sendTour(t);
     }

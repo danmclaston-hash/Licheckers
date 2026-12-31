@@ -49,6 +49,10 @@ class Room {
   final chat = <Map<String, Object?>>[];
   final _limit = [ChatLimiter(), ChatLimiter()];
 
+  /// Thinking time of each side's moves, in tenths of a second, by the
+  /// server's own clock (for the fair play checks).
+  final thinking = [<int>[], <int>[]];
+
   final List<int> left; // ms on each clock at the start of the current turn
   DateTime? _turnStart;
   Timer? _flag, _firstMove;
@@ -83,6 +87,9 @@ class Room {
   }
 
   bool get over => result != GameResult.ongoing;
+
+  /// Both players made at least one move.
+  bool get started => game.moves.length >= 2;
   String idOf(int side) => side == white_ ? whiteId.id : blackId.id;
   int? sideOf(String userId) => userId == whiteId.id
       ? white_
@@ -149,6 +156,8 @@ class Room {
     final m = findMove(game.legal, from, path);
     if (m == null || !game.play(m)) return ErrorCode.illegalMove;
 
+    final since = _turnStart;
+    thinking[side].add(since == null ? 0 : now.difference(since).inMilliseconds ~/ 100);
     if (game.moves.length > 2 && _turnStart != null) {
       final spent = now.difference(_turnStart!).inMilliseconds;
       final credit = min(min(lagMs, maxLagCredit), spent ~/ 2);
@@ -184,9 +193,11 @@ class Room {
     _firstMove?.cancel();
     if (game.moves.length >= 2 || over) return;
     _firstMove = Timer(times.firstMove, () {
-      if (!over && game.moves.length < 2) {
-        _end(GameResult.draw, EndReason.aborted);
-      }
+      if (over || game.moves.length >= 2) return;
+      if (tournament == null) return _end(GameResult.draw, EndReason.aborted);
+      // In a tournament the one who is not there loses.
+      _end(game.position.turn == white_ ? GameResult.blackWins : GameResult.whiteWins,
+          EndReason.abandoned);
     });
   }
 
@@ -222,7 +233,8 @@ class Room {
   /// Cancel before both players have moved: nobody wins or loses rating.
   String? abort(String userId) {
     if (sideOf(userId) == null || over) return ErrorCode.noSuchGame;
-    if (game.moves.length >= 2) return ErrorCode.badMessage;
+    // Not in a tournament: it would let players dodge a strong opponent.
+    if (game.moves.length >= 2 || tournament != null) return ErrorCode.badMessage;
     _end(GameResult.draw, EndReason.aborted);
     return null;
   }
@@ -275,6 +287,9 @@ class Room {
     // two if the asker already has to move again.
     final undo = game.position.turn == by ? 2 : 1;
     final keep = game.moves.take(max(0, game.moves.length - undo)).toList();
+    for (var i = 0, side = 1 - game.position.turn; i < undo; i++, side = 1 - side) {
+      if (thinking[side].isNotEmpty) thinking[side].removeLast();
+    }
     // Replaying from the start rebuilds everything exactly (repetition
     // counts, draw counters), so the game is simply replaced.
     final fresh = Game(rules);

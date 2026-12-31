@@ -12,7 +12,7 @@ import '../theme.dart';
 const platformCutPercent = 15; // of the HOST'S PROFIT (entries minus prize pool)
 const themeFeeUgx = 15000; // sponsor look for one tournament (one sponsor)
 const piecesAddOnUgx = 3000; // sponsor name on that sponsor's pieces
-const creationFeeUgx = 3700; // about USD 1; the developer pays nothing
+const creationFeeUgx = 3700; // about USD 1; the owner pays nothing
 const minDurationMin = 30;
 const minPoolUgx = 10000;
 const maxDurationMin = 240; // tournaments never run longer than 4 hours
@@ -255,12 +255,13 @@ class TournamentDraft {
       sponsorFeeUgx(sponsor, piecesA: piecesA, piecesB: piecesB);
 
   /// What the host pays now: creation fee + the whole prize pool (locked)
-  /// + the sponsor fee. [isDeveloper] skips the creation fee.
-  int totalToPay({bool isDeveloper = false}) =>
-      (isDeveloper ? 0 : creationFeeUgx) + poolUgx + sponsorFee;
+  /// + the sponsor fee. The owner of Licheckers pays nothing: the platform
+  /// itself pays the prizes of those tournaments.
+  int totalToPay({bool isOwner = false}) =>
+      isOwner ? 0 : creationFeeUgx + poolUgx + sponsorFee;
 
   /// Why this draft cannot be created yet. Empty = good to go.
-  List<Problem> problems({DateTime? now}) {
+  List<Problem> problems({DateTime? now, bool isOwner = false}) {
     final t = now ?? DateTime.now();
     final p = <Problem>[];
     void add(ProblemCode c, {int n = 0, LabelIssue? label}) =>
@@ -291,7 +292,7 @@ class TournamentDraft {
     }
     if (minPlayers < 2) add(ProblemCode.minPlayers);
     if (maxPlayers < minPlayers) add(ProblemCode.maxBelowMin);
-    if (poolUgx < minPoolUgx) add(ProblemCode.poolTooSmall, n: minPoolUgx);
+    if (poolUgx < minPoolUgx && !isOwner) add(ProblemCode.poolTooSmall, n: minPoolUgx);
     if (percents.length > minPlayers) {
       add(ProblemCode.prizesNeedPlayers, n: percents.length);
     }

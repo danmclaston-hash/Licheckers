@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n.dart';
 import '../online/account.dart';
@@ -31,6 +32,12 @@ class PrivacyPage extends ConsumerWidget {
           value: s.chat,
           onChanged: (v) =>
               ref.read(settingsProvider.notifier).change((x) => x.copyWith(chat: v)),
+        ),
+        SettingsRow(
+          icon: Icons.policy_outlined,
+          title: l.privacyPolicy,
+          sub: l.privacyPolicySub,
+          onTap: () => launchUrl(Uri.parse(OnlineConfig.siteUrl).resolve('privacy.html')),
         ),
       ]),
       if (OnlineConfig.accounts && a == null)

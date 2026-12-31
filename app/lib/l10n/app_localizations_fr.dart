@@ -2045,10 +2045,6 @@ class LFr extends L {
       'Par sécurité : après un ajout ou un changement, les retraits attendent 48 heures.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'Ce compte a utilisé de l\'argent de test, il ne peut donc rien retirer. L\'argent de test sert seulement à essayer l\'application.';
-
-  @override
   String get appColours => 'Couleurs de l\'app';
 
   @override
@@ -2182,7 +2178,7 @@ class LFr extends L {
   String get deleteAccount => 'Supprimer mon compte';
 
   @override
-  String get deleteAccountSub => 'Vous avez 30 jours pour changer d\'avis';
+  String get deleteAccountSub => 'Vous avez 10 jours pour changer d\'avis';
 
   @override
   String deleteOn(String date) {
@@ -2190,11 +2186,11 @@ class LFr extends L {
   }
 
   @override
-  String get deleteStep1 => 'D\'abord, 30 jours d\'attente';
+  String get deleteStep1 => 'D\'abord, 10 jours d\'attente';
 
   @override
   String get deleteStep1Sub =>
-      'Vous êtes déconnecté maintenant. Reconnectez-vous sous 30 jours pour garder le compte.';
+      'Vous êtes déconnecté maintenant. Reconnectez-vous sous 10 jours pour garder le compte.';
 
   @override
   String get deleteStep2 => 'Ensuite, vous êtes effacé';
@@ -2297,4 +2293,111 @@ class LFr extends L {
 
   @override
   String get licencesSub => 'Logiciels libres utilisés dans l\'application';
+
+  @override
+  String get country => 'Pays';
+
+  @override
+  String get network => 'Réseau';
+
+  @override
+  String get countryUG => 'Ouganda';
+
+  @override
+  String get countryKE => 'Kenya';
+
+  @override
+  String get countryTZ => 'Tanzanie';
+
+  @override
+  String get countryRW => 'Rwanda';
+
+  @override
+  String get opensLater => 'ouvre plus tard';
+
+  @override
+  String get testModeNote =>
+      'Mode test : ce n\'est pas de l\'argent réel. Rien ne quitte votre compte mobile money.';
+
+  @override
+  String get testNumbers =>
+      'Pour tester : un numéro qui finit par 0 refuse, par 9 ne répond jamais, par 8 répond lentement. Tout autre numéro paie après 5 secondes.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'Ce numéro appartient à $network. Choisissez ce réseau.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'À partir de $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'Vous pouvez retirer $amount maintenant';
+  }
+
+  @override
+  String get onItsWay => 'Votre argent est en route';
+
+  @override
+  String get onItsWaySub =>
+      'Nous attendons le réseau. Cet écran se met à jour tout seul.';
+
+  @override
+  String get prizeHold =>
+      'Les nouveaux prix peuvent être retirés après 24 heures. Cela garde les parties équitables.';
+
+  @override
+  String get accountPaused =>
+      'Votre compte est en pause pendant une vérification. Vous pouvez toujours jouer pour le plaisir.';
+
+  @override
+  String get tooManyTries => 'Trop d\'essais. Attendez une heure.';
+
+  @override
+  String get networkDown =>
+      'Le réseau ne répond pas. Rien n\'a été pris. Réessayez plus tard.';
+
+  @override
+  String get chooseName => 'Choisissez votre nom de joueur';
+
+  @override
+  String get chooseNameWhy =>
+      'Tout le monde voit ce nom et vos amis peuvent vous trouver avec. Deux joueurs n\'ont jamais le même nom.';
+
+  @override
+  String get nameFree => 'Ce nom est libre';
+
+  @override
+  String get nameReserved => 'Ce nom est réservé. Choisissez-en un autre.';
+
+  @override
+  String get nameWait =>
+      'Vous pouvez changer de nom une fois tous les 30 jours.';
+
+  @override
+  String get reportPlayer => 'Signaler le joueur';
+
+  @override
+  String get reportAsk => 'Que s\'est-il passé ?';
+
+  @override
+  String get reportCheating => 'Triche (aide d\'un ordinateur)';
+
+  @override
+  String get reportAbuse => 'Messages grossiers ou insultants';
+
+  @override
+  String get reportOther => 'Autre chose';
+
+  @override
+  String get reportThanks => 'Merci. Une personne va regarder cette partie.';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get privacyPolicySub => 'Ce que nous gardons, pourquoi, et vos droits';
 }

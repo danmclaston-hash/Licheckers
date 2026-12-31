@@ -4,11 +4,14 @@
 //   status   - ask the network what happened to a payment
 //   disburse - send money to a player (prizes, withdrawals)
 //
-// A network is only switched on when its secrets are set in the Supabase
-// dashboard (Edge Functions > Secrets). Until then it answers
-// "not connected", and the app shows that clearly.
+// The most important rule: only say "failed" when the network clearly said
+// no. After a timeout or a server error nobody knows whether the money moved;
+// then the answer is "pending", and we ask again later. Calling that a
+// failure would pay a withdrawal twice, or lose a deposit.
+import { simulatedEnv, simulator, type Lookup } from "./simulator.ts";
 
-export type PayStatus = "pending" | "success" | "failed";
+/** "unknown": the network has never heard of this payment. */
+export type PayStatus = "pending" | "success" | "failed" | "unknown";
 
 export interface CollectRequest {
   /** Our payment id; the network echoes it back. */
@@ -52,28 +55,14 @@ export class NotConnectedProvider implements PaymentProvider {
   disburse(): Promise<ProviderResult> { throw new NotConnectedError(this.id); }
 }
 
-/** Pretend network for testing the whole flow with no real money. Only
- * on when PAYMENTS_SANDBOX=true. Numbers ending in 0 fail, others pass. */
-export class SandboxProvider implements PaymentProvider {
-  readonly id = "sandbox";
-  readonly connected = true;
-  private seen = new Map<string, string>();
-  collect(r: CollectRequest): Promise<ProviderResult> {
-    this.seen.set(r.id, r.msisdn);
-    return Promise.resolve({ status: "pending", providerRef: "sbx-" + r.id });
-  }
-  status(id: string): Promise<ProviderResult> {
-    const msisdn = this.seen.get(id) ?? "1";
-    return Promise.resolve({
-      status: msisdn.endsWith("0") ? "failed" : "success",
-      providerRef: "sbx-" + id,
-    });
-  }
-  disburse(r: CollectRequest): Promise<ProviderResult> {
-    return Promise.resolve({
-      status: r.msisdn.endsWith("0") ? "failed" : "success",
-      providerRef: "sbx-out-" + r.id,
-    });
+/** Send a request that moves money. Null when nobody knows if it arrived
+ * (no answer, or the network's own server broke). */
+async function send(http: Fetch, url: string, init: RequestInit): Promise<Response | null> {
+  try {
+    const res = await http(url, { ...init, signal: AbortSignal.timeout(25_000) });
+    return res.status >= 500 || res.status === 408 || res.status === 429 ? null : res;
+  } catch {
+    return null;
   }
 }
 
@@ -122,7 +111,20 @@ export class AirtelProvider implements PaymentProvider {
   }
 
   /** Airtel wants the number WITHOUT the country code. */
-  private local(msisdn: string) { return msisdn.replace(/^256/, ""); }
+  private local(msisdn: string) { return msisdn.slice(-9); }
+
+  /** Did Airtel take the request? Codes ending in 1000 (ambiguous) and 1006
+   * (in process) are not a no. */
+  private async taken(res: Response | null): Promise<{ no?: string; ref?: string }> {
+    if (!res) return {};
+    // deno-lint-ignore no-explicit-any
+    const j: any = await res.json().catch(() => ({}));
+    const code = String(j?.status?.response_code ?? j?.status?.result_code ?? "");
+    if ((!res.ok || j?.status?.success === false) && !/(1000|1006)$/.test(code)) {
+      return { no: j?.status?.message ?? `airtel ${res.status}` };
+    }
+    return { ref: j?.data?.transaction?.reference_id };
+  }
 
   private map(code: string | undefined): PayStatus {
     switch (code) {
@@ -133,20 +135,17 @@ export class AirtelProvider implements PaymentProvider {
   }
 
   async collect(r: CollectRequest): Promise<ProviderResult> {
-    const res = await this.http(`${this.base}/merchant/v2/payments/`, {
+    const headers = await this.headers(); // no token: nothing was sent
+    const answer = await this.taken(await send(this.http, `${this.base}/merchant/v2/payments/`, {
       method: "POST",
-      headers: await this.headers(),
+      headers,
       body: JSON.stringify({
         reference: r.note.slice(0, 64),
         subscriber: { country: this.country, currency: this.currency, msisdn: this.local(r.msisdn) },
         transaction: { amount: r.amount, country: this.country, currency: this.currency, id: r.id },
       }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || j?.status?.success === false) {
-      return { status: "failed", message: j?.status?.message ?? `airtel ${res.status}` };
-    }
-    return { status: "pending", providerRef: j?.data?.transaction?.id ?? r.id };
+    }));
+    return answer.no ? { status: "failed", message: answer.no } : { status: "pending" };
   }
 
   async status(id: string, direction: "in" | "out"): Promise<ProviderResult> {
@@ -154,30 +153,28 @@ export class AirtelProvider implements PaymentProvider {
       ? `/standard/v1/payments/${id}`
       : `/standard/v1/disbursements/${id}`;
     const res = await this.http(this.base + path, { headers: await this.headers() });
+    if (res.status === 404) return { status: "unknown" };
     if (!res.ok) return { status: "pending", message: `airtel ${res.status}` };
     const j = await res.json();
     const t = j?.data?.transaction ?? {};
-    return { status: this.map(t.status), providerRef: t.airtel_money_id ?? t.id };
+    return { status: this.map(t.status), providerRef: t.airtel_money_id };
   }
 
   async disburse(r: CollectRequest): Promise<ProviderResult> {
     const pin = this.env.AIRTEL_DISBURSE_PIN;
     if (!pin) throw new NotConnectedError("airtel payouts");
-    const res = await this.http(`${this.base}/standard/v1/disbursements/`, {
+    const headers = await this.headers();
+    const answer = await this.taken(await send(this.http, `${this.base}/standard/v1/disbursements/`, {
       method: "POST",
-      headers: await this.headers(),
+      headers,
       body: JSON.stringify({
         payee: { msisdn: this.local(r.msisdn) },
         reference: r.note.slice(0, 64),
         pin,
         transaction: { amount: r.amount, id: r.id },
       }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || j?.status?.success === false) {
-      return { status: "failed", message: j?.status?.message ?? `airtel ${res.status}` };
-    }
-    return { status: this.map(j?.data?.transaction?.status), providerRef: j?.data?.transaction?.reference_id };
+    }));
+    return answer.no ? { status: "failed", message: answer.no } : { status: "pending", providerRef: answer.ref };
   }
 }
 
@@ -247,13 +244,17 @@ export class MtnProvider implements PaymentProvider {
     });
   }
 
+  /** 202: accepted, the request is on its way. 409: we sent this id before. */
+  private async ask(url: string, init: RequestInit): Promise<ProviderResult> {
+    const res = await send(this.http, url, init);
+    if (!res || res.status === 202 || res.status === 409) return { status: "pending" };
+    return { status: "failed", message: `mtn ${res.status}` };
+  }
+
   async collect(r: CollectRequest): Promise<ProviderResult> {
-    const res = await this.http(`${this.base}/collection/v1_0/requesttopay`, {
+    return await this.ask(`${this.base}/collection/v1_0/requesttopay`, {
       method: "POST", headers: await this.headers("collection", r.id), body: this.body(r, "payer"),
     });
-    // 202 Accepted: the request is on the player's phone.
-    if (res.status !== 202) return { status: "failed", message: `mtn ${res.status}` };
-    return { status: "pending", providerRef: r.id };
   }
 
   async status(id: string, direction: "in" | "out"): Promise<ProviderResult> {
@@ -262,31 +263,40 @@ export class MtnProvider implements PaymentProvider {
     const res = await this.http(`${this.base}/${product}/v1_0/${path}/${id}`, {
       headers: await this.headers(product),
     });
+    if (res.status === 404) return { status: "unknown" };
     if (!res.ok) return { status: "pending", message: `mtn ${res.status}` };
     const j = await res.json();
-    return { status: this.map(j.status), providerRef: j.financialTransactionId };
+    return { status: this.map(j.status), providerRef: j.financialTransactionId, message: j.reason?.code ?? j.reason };
   }
 
   async disburse(r: CollectRequest): Promise<ProviderResult> {
-    const res = await this.http(`${this.base}/disbursement/v1_0/transfer`, {
+    return await this.ask(`${this.base}/disbursement/v1_0/transfer`, {
       method: "POST", headers: await this.headers("disbursement", r.id), body: this.body(r, "payee"),
     });
-    if (res.status !== 202) return { status: "failed", message: `mtn ${res.status}` };
-    return { status: "pending", providerRef: r.id };
   }
 }
 
-/** The networks available now. Orange Money and M-Pesa have their place
- * ready; their adapters are added when Licheckers opens in those
- * countries (the rest of the system needs no change). */
-export function providersFromEnv(env: Env, http: Fetch = fetch): Map<string, PaymentProvider> {
+/** Test money or real money (the platform table in the database). */
+export type Money = "test" | "live";
+
+/** The networks for this mode. The two worlds never mix:
+ *   test - MTN's and Airtel's own sandbox when sandbox keys are set,
+ *          otherwise the built-in simulator. Real keys are refused.
+ *   live - real keys only.
+ * M-Pesa and Orange get an adapter when their countries open. */
+export function providersFor(
+  money: Money, env: Env, lookup: Lookup, http: Fetch = fetch,
+): Map<string, PaymentProvider> {
+  const live = money === "live";
+  const pretend = simulator(lookup);
   const m = new Map<string, PaymentProvider>();
-  m.set("airtel", env.AIRTEL_CLIENT_ID && env.AIRTEL_CLIENT_SECRET
-    ? new AirtelProvider(env, http) : new NotConnectedProvider("airtel"));
-  m.set("mtn", env.MTN_COLLECTION_KEY && env.MTN_COLLECTION_USER && env.MTN_COLLECTION_SECRET
-    ? new MtnProvider(env, http) : new NotConnectedProvider("mtn"));
-  m.set("orange", new NotConnectedProvider("orange"));
-  m.set("mpesa", new NotConnectedProvider("mpesa"));
-  if (env.PAYMENTS_SANDBOX === "true") m.set("sandbox", new SandboxProvider());
+  const add = (id: string, hasKeys: boolean, realKeys: boolean, make: (e: Env, f: Fetch) => PaymentProvider) =>
+    m.set(id, hasKeys && realKeys === live ? make(env, http)
+      : live || hasKeys ? new NotConnectedProvider(id)
+      : make(simulatedEnv, pretend));
+  add("mtn", !!(env.MTN_COLLECTION_KEY && env.MTN_COLLECTION_USER && env.MTN_COLLECTION_SECRET),
+    (env.MTN_TARGET_ENV ?? "sandbox") !== "sandbox", (e, f) => new MtnProvider(e, f));
+  add("airtel", !!(env.AIRTEL_CLIENT_ID && env.AIRTEL_CLIENT_SECRET),
+    env.AIRTEL_BASE_URL === "https://openapi.airtel.africa", (e, f) => new AirtelProvider(e, f));
   return m;
 }

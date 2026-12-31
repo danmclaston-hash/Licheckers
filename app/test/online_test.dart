@@ -105,6 +105,15 @@ void main() {
 
     test('resigning a rated game shows the rating change', () async {
       final (ga, gb) = await startGame();
+      // A game counts once both players have moved.
+      for (var ply = 0; ply < 2; ply++) {
+        final g = ga.game.position.turn == ga.mySide ? ga : gb;
+        final m = g.game.legal.first;
+        g
+          ..tap(m.from)
+          ..tap(m.to);
+        await until(() => ga.game.moves.length > ply && gb.game.moves.length > ply);
+      }
       ga.resign();
       await until(() => ga.result != GameResult.ongoing && gb.myRating != null);
       expect(gb.myRating!.$2, greaterThan(gb.myRating!.$1));
