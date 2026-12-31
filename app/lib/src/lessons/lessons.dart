@@ -62,48 +62,52 @@ class Lesson {
 
 int _sq(int size, int row, int col) => row * size + col;
 
-const _e = Variants.english;
+final _r = Variants.standard;
 const _i = Variants.international;
 
 /// The course, from the first move to the first tactic. Every position is
 /// checked by a test, so a lesson can never ask for something impossible.
 final List<Lesson> lessons = [
   Lesson('move', (l) => l.lsMoveTitle, [
-    LessonStep((l) => l.lsMove1, _e, const [
+    LessonStep((l) => l.lsMove1, _r, const [
       '........', '........', '........', '........',
       '........', '..w.....', '........', '........',
     ], Goal.anyMove),
-    LessonStep((l) => l.lsMove2, _e, const [
+    LessonStep((l) => l.lsMove2, _r, const [
       '........', '........', '........', '........',
       '........', '....w...', '........', '........',
     ], Goal.reach, squares: {_sq(8, 4, 5)}),
   ]),
   Lesson('capture', (l) => l.lsCaptureTitle, [
-    LessonStep((l) => l.lsCapture1, _e, const [
+    LessonStep((l) => l.lsCapture1, _r, const [
       '........', '......b.', '........', '........',
       '...b....', '..w.....', '........', '........',
     ], Goal.capture),
-    LessonStep((l) => l.lsCapture2, _e, const [
+    LessonStep((l) => l.lsCapture2, _r, const [
       '........', '........', '........', '........',
       '...b....', '..w.....', '.....w..', '........',
     ], Goal.capture),
+    LessonStep((l) => l.lsCapture3, _r, const [
+      '........', '........', '........', '..w.....',
+      '...b....', '........', '........', '........',
+    ], Goal.capture),
   ]),
   Lesson('multi', (l) => l.lsMultiTitle, [
-    LessonStep((l) => l.lsMulti1, _e, const [
+    LessonStep((l) => l.lsMulti1, _r, const [
       '........', '........', '........', '........',
       '...b....', '........', '.b......', 'w.......',
     ], Goal.capture, minCaptures: 2),
-    LessonStep((l) => l.lsMulti2, _e, const [
+    LessonStep((l) => l.lsMulti2, _r, const [
       '........', '........', '...b....', '........',
       '...b....', '........', '.b......', 'w.......',
     ], Goal.capture, minCaptures: 3),
   ]),
   Lesson('king', (l) => l.lsKingTitle, [
-    LessonStep((l) => l.lsKing1, _e, const [
+    LessonStep((l) => l.lsKing1, _r, const [
       '........', '..w.....', '.......b', '........',
       '........', '........', '........', '........',
     ], Goal.promote),
-    LessonStep((l) => l.lsKing2, _e, const [
+    LessonStep((l) => l.lsKing2, _r, const [
       '........', '........', '...W....', '....b...',
       '........', '........', '........', '........',
     ], Goal.capture),
@@ -121,9 +125,9 @@ final List<Lesson> lessons = [
     ], Goal.capture, minCaptures: 2),
   ]),
   Lesson('shot', (l) => l.lsShotTitle, [
-    LessonStep((l) => l.lsShot1, _e, const [
-      '........', '........', '...b....', 'w.b.....',
-      '.b......', 'w...w...', '........', '........',
+    LessonStep((l) => l.lsShot1, _r, const [
+      '........', '........', '...b....', '..b.....',
+      '.b......', 'w...w...', '.......w', '........',
     ], Goal.line, line: const [
       [44, 35], // give a man...
       [26, 44], // ...black must take it...
@@ -131,7 +135,7 @@ final List<Lesson> lessons = [
     ]),
   ]),
   Lesson('win', (l) => l.lsWinTitle, [
-    LessonStep((l) => l.lsWin1, _e, const [
+    LessonStep((l) => l.lsWin1, _r, const [
       '........', '........', '........', '........',
       '...b....', '..w.....', '........', '........',
     ], Goal.capture),

@@ -518,4 +518,5 @@ T.update({
 "sponsorWaiting": "El patrocinador espera aprobación. Los jugadores aún no lo ven.",
 "sponsorRefused": "El patrocinador fue rechazado: {why}. La tarifa volvió a tu cartera.",
 "sponsorNumbers": "Visto por {seen} jugadores, abierto por {tapped}",
+"lsCapture3": "Una ficha solo avanza hacia delante, pero también puede capturar hacia atrás. Captura la pieza que está detrás de tu ficha.",
 })

@@ -2593,4 +2593,8 @@ class LPt extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'Visto por $seen jogadores, aberto por $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'Uma pedra anda só para a frente, mas também pode capturar para trás. Capture a peça atrás da sua pedra.';
 }

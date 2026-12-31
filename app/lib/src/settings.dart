@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,7 +79,7 @@ class AppSettings {
     this.textScale = 1.0,
     this.locale,
     this.sound = true,
-    this.variant = 'english',
+    this.variant = Variants.standardId,
     this.premove = true,
     this.autoCapture = false,
     this.highContrast = false,
@@ -88,6 +89,9 @@ class AppSettings {
     this.chat = true,
     this.voice = true,
   });
+
+  /// Saves of version 1 come from the time when English was the start game.
+  static const _version = 2;
 
   // What the boards really use, after the accessibility choices.
   BoardTheme get shownBoard => boardThemeById(highContrast ? 'contrast' : boardTheme);
@@ -143,6 +147,7 @@ class AppSettings {
       );
 
   Map<String, dynamic> toJson() => {
+        'version': _version,
         'themeMode': themeMode.name,
         'appStyle': appStyle,
         'boardTheme': boardTheme,
@@ -168,7 +173,7 @@ class AppSettings {
 
   /// Choices that belong to this phone or computer, not to the player: a
   /// muted laptop must not mute the phone, and screens differ in size.
-  static const deviceOnly = {'sound', 'vibration', 'textScale', 'variant'};
+  static const deviceOnly = {'version', 'sound', 'vibration', 'textScale', 'variant'};
 
   /// The part that follows the player to other devices.
   Map<String, dynamic> toAccount() =>
@@ -202,7 +207,13 @@ class AppSettings {
       textScale: (j['textScale'] as num?)?.toDouble() ?? d.textScale,
       locale: j['locale'] as String?,
       sound: j['sound'] as bool? ?? d.sound,
-      variant: j['variant'] as String? ?? d.variant,
+      // A version 1 save always holds a game, chosen or not. English there
+      // was nearly always just the old start game, so it moves along once.
+      variant: switch (j['variant']) {
+        'english' when j['version'] == null => d.variant,
+        final String v => v,
+        _ => d.variant,
+      },
       premove: j['premove'] as bool? ?? d.premove,
       autoCapture: j['autoCapture'] as bool? ?? d.autoCapture,
       highContrast: j['highContrast'] as bool? ?? d.highContrast,

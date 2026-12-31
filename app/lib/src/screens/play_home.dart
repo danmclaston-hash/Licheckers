@@ -36,7 +36,7 @@ class PlayHome extends ConsumerWidget {
   static const easy = 3, medium = 8, hard = 13;
 
   static VariantRules variantOf(String id) =>
-      Variants.all.firstWhere((v) => v.id == id, orElse: () => Variants.english);
+      Variants.all.firstWhere((v) => v.id == id, orElse: () => Variants.standard);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

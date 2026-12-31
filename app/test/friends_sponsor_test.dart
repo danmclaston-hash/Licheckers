@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
-    expect(api.did, ['game u1 english 3+2 true now']);
+    expect(api.did, ['game u1 russian 3+2 true now']);
 
     api.fail = const PostgrestException(message: 'too many planned games');
     await tester.pump(const Duration(seconds: 5));

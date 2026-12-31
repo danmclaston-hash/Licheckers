@@ -518,4 +518,5 @@ T.update({
 "sponsorWaiting": "Mdhamini anasubiri kuidhinishwa. Wachezaji hawamwoni bado.",
 "sponsorRefused": "Mdhamini amekataliwa: {why}. Ada imerudi kwenye pochi yako.",
 "sponsorNumbers": "Ameonwa na wachezaji {seen}, amefunguliwa na {tapped}",
+"lsCapture3": "Kipande husogea mbele tu, lakini kinaweza kula hata nyuma. Kula kipande kilicho nyuma ya kipande chako.",
 })

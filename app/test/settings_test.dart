@@ -81,6 +81,20 @@ void main() {
         (true, false, false, true));
   });
 
+  test('everybody starts with Russian; an old save moves along once', () async {
+    expect(const AppSettings().variant, 'russian');
+    expect(Variants.standard.id, 'russian');
+    // English in a save from before was the start game of that time.
+    expect(AppSettings.fromJson(const {'variant': 'english'}).variant, 'russian');
+    expect(AppSettings.fromJson(const {'variant': 'turkish'}).variant, 'turkish');
+    // Chosen from now on, English stays.
+    final english = const AppSettings().copyWith(variant: 'english');
+    expect(AppSettings.fromJson(english.toJson()).variant, 'english');
+    // The account of another device does not change it.
+    expect(english.withAccount(const {'sound': false}).variant, 'english');
+    expect(english.toAccount().containsKey('version'), isFalse);
+  });
+
   test('the version shown in About is the real one', () {
     final spec = File('pubspec.yaml').readAsStringSync();
     expect(spec, contains('version: $appVersion+'));

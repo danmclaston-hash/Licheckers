@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:checkers_core/checkers_core.dart';
 
 import 'book_english.dart';
+import 'book_russian.dart';
 
-/// The opening book: moves that strong players chose in real games, already
-/// checked by the engine. It gives the club and master bots real openings,
+/// The opening books. English: moves that strong players chose in real
+/// games, checked by the engine. Russian: moves the engine itself finds
+/// good. A book gives the club and master bots real openings,
 /// a different one each time (see bookFrom in bots.dart).
 
 /// A short, stable name for a position with men only (openings have no
@@ -32,7 +34,11 @@ String? bookKey(Position p) {
 final Map<String, Map<String, String>> _books = {};
 
 Map<String, String> _book(String variant) => _books.putIfAbsent(variant, () {
-      final text = variant == 'english' ? englishBook : '';
+      final text = switch (variant) {
+        'english' => englishBook,
+        'russian' => russianBook,
+        _ => '',
+      };
       return {
         for (final e in text.split(';'))
           if (e.isNotEmpty) e.substring(0, e.indexOf('=')): e.substring(e.indexOf('=') + 1)

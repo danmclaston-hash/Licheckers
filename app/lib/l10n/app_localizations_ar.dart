@@ -2563,4 +2563,8 @@ class LAr extends L {
   String sponsorNumbers(String seen, String tapped) {
     return 'شاهده $seen لاعبًا، وفتحه $tapped';
   }
+
+  @override
+  String get lsCapture3 =>
+      'القطعة تتحرك إلى الأمام فقط، لكنها تستطيع الأكل إلى الخلف أيضًا. كُل القطعة التي خلف قطعتك.';
 }
