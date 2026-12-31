@@ -73,6 +73,10 @@ void main() {
     expect(find.text('Continue with Google'), findsNothing);
     await _show(tester, const SignInScreen(), google: true);
     expect(find.text('Continue with Google'), findsOneWidget);
+    expect(
+        find.descendant(of: find.byType(GoogleButton), matching: find.image(const AssetImage('assets/google/g.png'))),
+        findsOneWidget);
+    expect(tester.takeException(), isNull); // the picture is in the app
   });
 
   testWidgets('delete stays locked until you type your own name', (tester) async {

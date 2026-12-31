@@ -75,6 +75,32 @@ class _Initial extends StatelessWidget {
   }
 }
 
+/// "Continue with Google", drawn by Google's rules for this button: its own
+/// logo at 18 px and fixed colours, one set for light and one for dark. The
+/// app's colour themes must not change it.
+/// https://developers.google.com/identity/branding-guidelines
+class GoogleButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const GoogleButton({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final (fill, line, text) = Theme.of(context).brightness == Brightness.light
+        ? (const Color(0xFFFFFFFF), const Color(0xFF747775), const Color(0xFF1F1F1F))
+        : (const Color(0xFF131314), const Color(0xFF8E918F), const Color(0xFFE3E3E3));
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: fill,
+        foregroundColor: text,
+        side: BorderSide(color: line),
+      ),
+      icon: const Image(image: AssetImage('assets/google/g.png'), width: 18, height: 18),
+      label: Text(context.l.continueGoogle),
+    );
+  }
+}
+
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -166,11 +192,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 20),
                 if (google) ...[
-                  FilledButton.icon(
-                    onPressed: _busy ? null : _google,
-                    icon: const Icon(Icons.account_circle_outlined),
-                    label: Text(l.continueGoogle),
-                  ),
+                  GoogleButton(onPressed: _busy ? null : _google),
                   const SizedBox(height: 16),
                   Row(children: [
                     const Expanded(child: Divider()),
@@ -231,7 +253,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 if (_error != null)
                   SettingsNote(icon: Icons.error_outline, text: _error!, danger: true),
                 if (_info != null) SettingsNote(icon: Icons.mark_email_read_outlined, text: _info!),
-                (google ? OutlinedButton.new : FilledButton.new)(
+                FilledButton(
                   onPressed: _busy ? null : _go,
                   child: _busy
                       ? const SizedBox(
