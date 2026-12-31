@@ -2026,10 +2026,6 @@ class LEn extends L {
       'For your safety: after you add or change these details, withdrawals wait 48 hours.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'This account used test money, so it cannot take money out. Test money is only for trying the app.';
-
-  @override
   String get appColours => 'App colours';
 
   @override
@@ -2162,7 +2158,7 @@ class LEn extends L {
   String get deleteAccount => 'Delete my account';
 
   @override
-  String get deleteAccountSub => 'You have 30 days to change your mind';
+  String get deleteAccountSub => 'You have 10 days to change your mind';
 
   @override
   String deleteOn(String date) {
@@ -2170,11 +2166,11 @@ class LEn extends L {
   }
 
   @override
-  String get deleteStep1 => 'First, 30 days of waiting';
+  String get deleteStep1 => 'First, 10 days of waiting';
 
   @override
   String get deleteStep1Sub =>
-      'You are signed out now. Sign in within 30 days to keep the account.';
+      'You are signed out now. Sign in within 10 days to keep the account.';
 
   @override
   String get deleteStep2 => 'Then, you are erased';
@@ -2277,4 +2273,110 @@ class LEn extends L {
 
   @override
   String get licencesSub => 'Free software used in this app';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get network => 'Network';
+
+  @override
+  String get countryUG => 'Uganda';
+
+  @override
+  String get countryKE => 'Kenya';
+
+  @override
+  String get countryTZ => 'Tanzania';
+
+  @override
+  String get countryRW => 'Rwanda';
+
+  @override
+  String get opensLater => 'opens later';
+
+  @override
+  String get testModeNote =>
+      'Test mode: this is not real money. Nothing leaves your mobile money account.';
+
+  @override
+  String get testNumbers =>
+      'To test: a number that ends in 0 refuses, in 9 never answers, in 8 answers slowly. Any other number pays after 5 seconds.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'This number belongs to $network. Choose that network.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'From $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'You can take out $amount now';
+  }
+
+  @override
+  String get onItsWay => 'Your money is on its way';
+
+  @override
+  String get onItsWaySub =>
+      'We are waiting for the network. This screen updates by itself.';
+
+  @override
+  String get prizeHold =>
+      'New prizes can be taken out after 24 hours. This keeps the games fair.';
+
+  @override
+  String get accountPaused =>
+      'Your account is paused while we check something. You can still play for fun.';
+
+  @override
+  String get tooManyTries => 'Too many tries. Please wait an hour.';
+
+  @override
+  String get networkDown =>
+      'The network does not answer now. Nothing was taken. Try again later.';
+
+  @override
+  String get chooseName => 'Choose your player name';
+
+  @override
+  String get chooseNameWhy =>
+      'Everyone sees this name, and friends can find you by it. No two players have the same name.';
+
+  @override
+  String get nameFree => 'This name is free';
+
+  @override
+  String get nameReserved => 'This name is reserved. Choose another.';
+
+  @override
+  String get nameWait => 'You can change your name once every 30 days.';
+
+  @override
+  String get reportPlayer => 'Report player';
+
+  @override
+  String get reportAsk => 'What happened?';
+
+  @override
+  String get reportCheating => 'Cheating (computer help)';
+
+  @override
+  String get reportAbuse => 'Rude or abusive chat';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportThanks => 'Thank you. A person will look at this game.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicySub => 'What we keep, why, and your rights';
 }

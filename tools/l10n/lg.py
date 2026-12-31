@@ -346,7 +346,6 @@ T.update({
 "payoutHoldNote": "Olw'obukuumi bwo: bw'oteekamu oba bw'okyusa bino, okuggyayo ssente kulinda essaawa 48.",
 })
 
-T.update({"testMoneyNoWithdraw": "Akawunti eno yakozesa ssente z'okugezesa, kale tesobola kuggyayo ssente. Ssente z'okugezesa za kugezesa app yokka."})
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -396,10 +395,10 @@ T.update({
 "downloadData": "Wanula ebinkwatako",
 "downloadDataSub": "Fayiro erimu ebikukwatako, emizannyo n'ebyafaayo by'ensawo",
 "deleteAccount": "Sazaamu akawunti yange",
-"deleteAccountSub": "Olina ennaku 30 okukyusa endowooza",
+"deleteAccountSub": "Olina ennaku 10 okukyusa endowooza",
 "deleteOn": "Akawunti yo ejja kusazibwamu nga {date}.",
-"deleteStep1": "Okusooka, ennaku 30 ez'okulinda",
-"deleteStep1Sub": "Oggyibwamu kati. Yingira mu nnaku 30 okusigaza akawunti.",
+"deleteStep1": "Okusooka, ennaku 10 ez'okulinda",
+"deleteStep1Sub": "Oggyibwamu kati. Yingira mu nnaku 10 okusigaza akawunti.",
 "deleteStep2": "Oluvannyuma, osangulwa",
 "deleteStep2Sub": "Erinnya, email, obubonero n'ennamba y'okusasulirwako bisangulwa. Erinnya lyo liva ku mizannyo emikadde.",
 "deleteStep3": "Ebiwandiiko bya ssente bisigala",
@@ -428,4 +427,39 @@ T.update({
 "aboutBookSub": "Bbotti za kiraabu n'eza bamasita zitandika ng'abazannyi bennyini: entambula zaazo ezisooka ziva mu mizannyo 22,621 egya Open Checkers Archive",
 "licences": "Layisinsi",
 "licencesSub": "Pulogulaamu ez'obwereere ezikozeseddwa mu app eno"
+})
+
+# Wallet by country, player names, reports, privacy policy
+T.update({
+"country": "Eggwanga",
+"network": "Omukutu",
+"countryUG": "Uganda",
+"countryKE": "Kenya",
+"countryTZ": "Tanzania",
+"countryRW": "Rwanda",
+"opensLater": "lijja kuggulwa oluvannyuma",
+"testModeNote": "Okugezesa: zino si ssente za ddala. Tewali kiva ku akawunti yo eya mobile money.",
+"testNumbers": "Okugezesa: ennamba ekoma ku 0 egaana, ku 9 teddamu, ku 8 eddamu mpola. Endala yonna esasula oluvannyuma lwa sekonda 5.",
+"wrongNetwork": "Ennamba eno ya {network}. Londa omukutu ogwo.",
+"minAmount": "Okuva ku {amount}",
+"canTakeOut": "Osobola okuggyayo {amount} kati",
+"onItsWay": "Ssente zo ziri mu kkubo",
+"onItsWaySub": "Tulinda omukutu. Essirini eno yeekyusa yokka.",
+"prizeHold": "Ebirabo ebipya biggyibwayo oluvannyuma lw'essaawa 24. Kino kikuuma emizannyo nga gya bwenkanya.",
+"accountPaused": "Akawunti yo eyimiriziddwa nga tukebera ekintu. Okyasobola okuzannya olw'essanyu.",
+"tooManyTries": "Ogezezzaako emirundi mingi. Linda essaawa emu.",
+"networkDown": "Omukutu teguddamu kati. Tewali kitwaliddwa. Gezaako oluvannyuma.",
+"chooseName": "Londa erinnya lyo ery'omuzannyi",
+"chooseNameWhy": "Buli muntu alaba erinnya lino, era mikwano gyo basobola okukuzuula nalyo. Tewali bazannyi babiri balina erinnya limu.",
+"nameFree": "Erinnya lino lya ddembe",
+"nameReserved": "Erinnya lino lyaterekebwa. Londa eddala.",
+"nameWait": "Osobola okukyusa erinnya omulundi gumu buli nnaku 30.",
+"reportPlayer": "Loopa omuzannyi",
+"reportAsk": "Kiki ekibaddewo?",
+"reportCheating": "Okubba (obuyambi bwa kompyuta)",
+"reportAbuse": "Ebigambo eby'obuvumi",
+"reportOther": "Ekirala",
+"reportThanks": "Webale. Omuntu ajja kutunuulira omuzannyo guno.",
+"privacyPolicy": "Enkola y'ebyama",
+"privacyPolicySub": "Bye tutereka, lwaki, n'eddembe lyo",
 })

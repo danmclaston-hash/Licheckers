@@ -2037,10 +2037,6 @@ class LPt extends L {
       'Por segurança: depois de adicionar ou mudar estes dados, os levantamentos esperam 48 horas.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'Esta conta usou dinheiro de teste, por isso não pode levantar dinheiro. O dinheiro de teste serve só para experimentar a app.';
-
-  @override
   String get appColours => 'Cores da app';
 
   @override
@@ -2174,7 +2170,7 @@ class LPt extends L {
   String get deleteAccount => 'Apagar a minha conta';
 
   @override
-  String get deleteAccountSub => 'Tem 30 dias para mudar de ideia';
+  String get deleteAccountSub => 'Tem 10 dias para mudar de ideia';
 
   @override
   String deleteOn(String date) {
@@ -2182,11 +2178,11 @@ class LPt extends L {
   }
 
   @override
-  String get deleteStep1 => 'Primeiro, 30 dias de espera';
+  String get deleteStep1 => 'Primeiro, 10 dias de espera';
 
   @override
   String get deleteStep1Sub =>
-      'A sessão termina agora. Entre dentro de 30 dias para manter a conta.';
+      'A sessão termina agora. Entre dentro de 10 dias para manter a conta.';
 
   @override
   String get deleteStep2 => 'Depois, é apagado';
@@ -2289,4 +2285,110 @@ class LPt extends L {
 
   @override
   String get licencesSub => 'Software livre usado nesta app';
+
+  @override
+  String get country => 'País';
+
+  @override
+  String get network => 'Rede';
+
+  @override
+  String get countryUG => 'Uganda';
+
+  @override
+  String get countryKE => 'Quénia';
+
+  @override
+  String get countryTZ => 'Tanzânia';
+
+  @override
+  String get countryRW => 'Ruanda';
+
+  @override
+  String get opensLater => 'abre mais tarde';
+
+  @override
+  String get testModeNote =>
+      'Modo de teste: isto não é dinheiro real. Nada sai da sua conta de dinheiro móvel.';
+
+  @override
+  String get testNumbers =>
+      'Para testar: um número que termina em 0 recusa, em 9 nunca responde, em 8 responde devagar. Qualquer outro paga após 5 segundos.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'Este número pertence à $network. Escolha essa rede.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'A partir de $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'Pode levantar $amount agora';
+  }
+
+  @override
+  String get onItsWay => 'O seu dinheiro está a caminho';
+
+  @override
+  String get onItsWaySub =>
+      'Estamos à espera da rede. Este ecrã atualiza-se sozinho.';
+
+  @override
+  String get prizeHold =>
+      'Os novos prémios podem ser levantados após 24 horas. Isto mantém os jogos justos.';
+
+  @override
+  String get accountPaused =>
+      'A sua conta está em pausa enquanto verificamos algo. Ainda pode jogar por diversão.';
+
+  @override
+  String get tooManyTries => 'Demasiadas tentativas. Espere uma hora.';
+
+  @override
+  String get networkDown =>
+      'A rede não responde agora. Nada foi retirado. Tente mais tarde.';
+
+  @override
+  String get chooseName => 'Escolha o seu nome de jogador';
+
+  @override
+  String get chooseNameWhy =>
+      'Todos veem este nome e os amigos podem encontrá-lo por ele. Dois jogadores nunca têm o mesmo nome.';
+
+  @override
+  String get nameFree => 'Este nome está livre';
+
+  @override
+  String get nameReserved => 'Este nome está reservado. Escolha outro.';
+
+  @override
+  String get nameWait => 'Pode mudar de nome uma vez a cada 30 dias.';
+
+  @override
+  String get reportPlayer => 'Denunciar jogador';
+
+  @override
+  String get reportAsk => 'O que aconteceu?';
+
+  @override
+  String get reportCheating => 'Batota (ajuda de computador)';
+
+  @override
+  String get reportAbuse => 'Mensagens ofensivas';
+
+  @override
+  String get reportOther => 'Outra coisa';
+
+  @override
+  String get reportThanks => 'Obrigado. Uma pessoa vai ver este jogo.';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get privacyPolicySub => 'O que guardamos, porquê, e os seus direitos';
 }

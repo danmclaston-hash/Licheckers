@@ -37,6 +37,20 @@ class Conn {
   /// One-way delay, for giving clock time back on moves.
   int get lagMs => ((rttMs ?? 0) / 2).round();
 
+  int _count = 0;
+  DateTime _from = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// At most 100 messages in 10 seconds: far more than any player needs,
+  /// and one broken or hostile app cannot slow the games of the others.
+  bool allow([DateTime? at]) {
+    final now = at ?? DateTime.now();
+    if (now.difference(_from) > const Duration(seconds: 10)) {
+      _from = now;
+      _count = 0;
+    }
+    return ++_count <= 100;
+  }
+
   void send(Map<String, Object?> msg) {
     if (closed) return;
     try {

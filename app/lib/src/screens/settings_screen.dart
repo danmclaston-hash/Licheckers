@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n.dart';
 import '../online/account_screen.dart';
+import '../owner/owner_api.dart';
+import '../owner/owner_screen.dart';
 import '../settings.dart';
 import '../settings_pages/about_page.dart';
 import '../settings_pages/look_pages.dart';
@@ -81,6 +83,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final list = <Widget>[
         const AccountCard(),
         const SizedBox(height: 20),
+        if (ref.watch(isOwnerProvider).valueOrNull ?? false)
+          SettingsGroup(children: [
+            SettingsRow(
+              icon: Icons.admin_panel_settings_outlined,
+              title: 'Owner',
+              sub: 'Overview, fair play and payments',
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => const OwnerScreen())),
+            ),
+          ]),
         for (final (title, entries) in menu)
           SettingsGroup(title: title, children: [
             for (final e in entries) _row(context, e, i++, wide),

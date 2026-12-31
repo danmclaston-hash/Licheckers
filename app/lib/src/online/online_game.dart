@@ -278,7 +278,12 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   // ---- actions ----
 
-  bool get canAbort => mySide != null && result == GameResult.ongoing && game.moves.length < 2;
+  /// The server allows it only outside tournaments, before both have moved.
+  bool get canAbort =>
+      mySide != null &&
+      snap.tournament == null &&
+      result == GameResult.ongoing &&
+      game.moves.length < 2;
   bool get canClaim =>
       claimAt != null && result == GameResult.ongoing && DateTime.now().isAfter(claimAt!);
 

@@ -8,8 +8,9 @@ import 'package:crypto/crypto.dart';
 void main() {
   final root = Directory('build/web');
   final sw = File('${root.path}/sw.js');
-  // Not part of the running app: maps for debugging, and the workers.
-  final skip = RegExp(r'\.(map|deps|symbols)$|^\.|^sw\.js$|^flutter_service_worker\.js$');
+  // Not part of the running app: maps for debugging, the workers, and the
+  // privacy policy (always read fresh).
+  final skip = RegExp(r'\.(map|deps|symbols)$|^\.|^sw\.js$|^flutter_service_worker\.js$|^privacy\.html$');
   final files = <String, String>{};
   for (final f in root.listSync(recursive: true).whereType<File>()) {
     final path = f.path.substring(root.path.length + 1).replaceAll(r'\', '/');

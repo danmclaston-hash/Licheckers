@@ -2021,10 +2021,6 @@ class LAr extends L {
       'حفاظًا على أمانك: بعد إضافة هذه البيانات أو تغييرها ينتظر السحب 48 ساعة.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'استخدم هذا الحساب مالًا تجريبيًا، لذا لا يمكنه السحب. المال التجريبي لتجربة التطبيق فقط.';
-
-  @override
   String get appColours => 'ألوان التطبيق';
 
   @override
@@ -2153,7 +2149,7 @@ class LAr extends L {
   String get deleteAccount => 'حذف حسابي';
 
   @override
-  String get deleteAccountSub => 'لديك 30 يومًا لتغيير رأيك';
+  String get deleteAccountSub => 'لديك 10 أيام لتغيير رأيك';
 
   @override
   String deleteOn(String date) {
@@ -2161,11 +2157,11 @@ class LAr extends L {
   }
 
   @override
-  String get deleteStep1 => 'أولًا، انتظار 30 يومًا';
+  String get deleteStep1 => 'أولًا، انتظار 10 أيام';
 
   @override
   String get deleteStep1Sub =>
-      'يتم تسجيل خروجك الآن. سجّل الدخول خلال 30 يومًا للاحتفاظ بالحساب.';
+      'يتم تسجيل خروجك الآن. سجّل الدخول خلال 10 أيام للاحتفاظ بالحساب.';
 
   @override
   String get deleteStep2 => 'ثم تُمحى بياناتك';
@@ -2264,4 +2260,108 @@ class LAr extends L {
 
   @override
   String get licencesSub => 'البرامج الحرة المستخدمة في التطبيق';
+
+  @override
+  String get country => 'البلد';
+
+  @override
+  String get network => 'الشبكة';
+
+  @override
+  String get countryUG => 'أوغندا';
+
+  @override
+  String get countryKE => 'كينيا';
+
+  @override
+  String get countryTZ => 'تنزانيا';
+
+  @override
+  String get countryRW => 'رواندا';
+
+  @override
+  String get opensLater => 'يُفتح لاحقًا';
+
+  @override
+  String get testModeNote =>
+      'وضع التجربة: هذا ليس مالًا حقيقيًا. لا يخرج شيء من حساب المال المحمول.';
+
+  @override
+  String get testNumbers =>
+      'للتجربة: الرقم المنتهي بـ 0 يرفض، وبـ 9 لا يجيب أبدًا، وبـ 8 يجيب ببطء. أي رقم آخر يدفع بعد 5 ثوانٍ.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'هذا الرقم يتبع $network. اختر تلك الشبكة.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'ابتداءً من $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'يمكنك سحب $amount الآن';
+  }
+
+  @override
+  String get onItsWay => 'أموالك في الطريق';
+
+  @override
+  String get onItsWaySub => 'ننتظر الشبكة. تتحدث هذه الشاشة تلقائيًا.';
+
+  @override
+  String get prizeHold =>
+      'يمكن سحب الجوائز الجديدة بعد 24 ساعة. هذا يحافظ على عدالة المباريات.';
+
+  @override
+  String get accountPaused =>
+      'حسابك متوقف مؤقتًا بينما نتحقق من أمر ما. ما زال بإمكانك اللعب للمتعة.';
+
+  @override
+  String get tooManyTries => 'محاولات كثيرة. انتظر ساعة من فضلك.';
+
+  @override
+  String get networkDown => 'الشبكة لا تجيب الآن. لم يُؤخذ شيء. حاول لاحقًا.';
+
+  @override
+  String get chooseName => 'اختر اسم اللاعب';
+
+  @override
+  String get chooseNameWhy =>
+      'يرى الجميع هذا الاسم ويمكن لأصدقائك العثور عليك به. لا يوجد لاعبان بالاسم نفسه.';
+
+  @override
+  String get nameFree => 'هذا الاسم متاح';
+
+  @override
+  String get nameReserved => 'هذا الاسم محجوز. اختر اسمًا آخر.';
+
+  @override
+  String get nameWait => 'يمكنك تغيير اسمك مرة كل 30 يومًا.';
+
+  @override
+  String get reportPlayer => 'الإبلاغ عن اللاعب';
+
+  @override
+  String get reportAsk => 'ماذا حدث؟';
+
+  @override
+  String get reportCheating => 'غش (مساعدة حاسوب)';
+
+  @override
+  String get reportAbuse => 'رسائل مسيئة';
+
+  @override
+  String get reportOther => 'شيء آخر';
+
+  @override
+  String get reportThanks => 'شكرًا لك. سينظر شخص في هذه المباراة.';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicySub => 'ما نحتفظ به ولماذا، وحقوقك';
 }

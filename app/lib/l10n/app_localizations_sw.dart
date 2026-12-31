@@ -2035,10 +2035,6 @@ class LSw extends L {
       'Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'Akaunti hii imetumia pesa za majaribio, kwa hiyo haiwezi kutoa pesa. Pesa za majaribio ni za kujaribu programu tu.';
-
-  @override
   String get appColours => 'Rangi za programu';
 
   @override
@@ -2171,7 +2167,7 @@ class LSw extends L {
   String get deleteAccount => 'Futa akaunti yangu';
 
   @override
-  String get deleteAccountSub => 'Una siku 30 za kubadili nia';
+  String get deleteAccountSub => 'Una siku 10 za kubadili nia';
 
   @override
   String deleteOn(String date) {
@@ -2179,11 +2175,11 @@ class LSw extends L {
   }
 
   @override
-  String get deleteStep1 => 'Kwanza, siku 30 za kusubiri';
+  String get deleteStep1 => 'Kwanza, siku 10 za kusubiri';
 
   @override
   String get deleteStep1Sub =>
-      'Unatolewa sasa. Ingia ndani ya siku 30 ili kubaki na akaunti.';
+      'Unatolewa sasa. Ingia ndani ya siku 10 ili kubaki na akaunti.';
 
   @override
   String get deleteStep2 => 'Kisha, unafutwa';
@@ -2286,4 +2282,110 @@ class LSw extends L {
 
   @override
   String get licencesSub => 'Programu huria zilizotumika katika programu hii';
+
+  @override
+  String get country => 'Nchi';
+
+  @override
+  String get network => 'Mtandao';
+
+  @override
+  String get countryUG => 'Uganda';
+
+  @override
+  String get countryKE => 'Kenya';
+
+  @override
+  String get countryTZ => 'Tanzania';
+
+  @override
+  String get countryRW => 'Rwanda';
+
+  @override
+  String get opensLater => 'itafunguliwa baadaye';
+
+  @override
+  String get testModeNote =>
+      'Hali ya majaribio: hizi si pesa halisi. Hakuna kinachotoka kwenye akaunti yako ya pesa za simu.';
+
+  @override
+  String get testNumbers =>
+      'Kujaribu: namba inayoishia na 0 inakataa, 9 haijibu kamwe, 8 inajibu polepole. Namba nyingine yoyote inalipa baada ya sekunde 5.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'Namba hii ni ya $network. Chagua mtandao huo.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'Kuanzia $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'Unaweza kutoa $amount sasa';
+  }
+
+  @override
+  String get onItsWay => 'Pesa zako ziko njiani';
+
+  @override
+  String get onItsWaySub =>
+      'Tunasubiri mtandao. Skrini hii inajisasisha yenyewe.';
+
+  @override
+  String get prizeHold =>
+      'Zawadi mpya zinaweza kutolewa baada ya saa 24. Hii inalinda michezo iwe ya haki.';
+
+  @override
+  String get accountPaused =>
+      'Akaunti yako imesimamishwa kwa muda tunapokagua jambo. Bado unaweza kucheza kwa burudani.';
+
+  @override
+  String get tooManyTries => 'Umejaribu mara nyingi mno. Subiri saa moja.';
+
+  @override
+  String get networkDown =>
+      'Mtandao haujibu sasa. Hakuna kilichochukuliwa. Jaribu tena baadaye.';
+
+  @override
+  String get chooseName => 'Chagua jina lako la mchezaji';
+
+  @override
+  String get chooseNameWhy =>
+      'Kila mtu anaona jina hili, na marafiki wanaweza kukupata kwa jina hilo. Hakuna wachezaji wawili wenye jina moja.';
+
+  @override
+  String get nameFree => 'Jina hili liko huru';
+
+  @override
+  String get nameReserved => 'Jina hili limehifadhiwa. Chagua lingine.';
+
+  @override
+  String get nameWait => 'Unaweza kubadilisha jina mara moja kila siku 30.';
+
+  @override
+  String get reportPlayer => 'Ripoti mchezaji';
+
+  @override
+  String get reportAsk => 'Nini kilitokea?';
+
+  @override
+  String get reportCheating => 'Udanganyifu (msaada wa kompyuta)';
+
+  @override
+  String get reportAbuse => 'Ujumbe wa matusi';
+
+  @override
+  String get reportOther => 'Jambo lingine';
+
+  @override
+  String get reportThanks => 'Asante. Mtu ataangalia mchezo huu.';
+
+  @override
+  String get privacyPolicy => 'Sera ya faragha';
+
+  @override
+  String get privacyPolicySub => 'Tunachohifadhi, kwa nini, na haki zako';
 }

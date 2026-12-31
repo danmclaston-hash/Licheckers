@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n.dart';
 import '../install/install_banner.dart';
 import '../layout.dart';
+import '../online/account.dart';
 import '../online/account_screen.dart';
+import '../online/choose_name_screen.dart';
 import '../top_bar.dart';
 import '../tournament/tournaments_screen.dart';
 import 'learn_screen.dart';
@@ -12,19 +15,23 @@ import 'settings_screen.dart';
 
 /// The shell: a slim rail on wide screens, a bottom bar on phones.
 /// Only finished sections are shown, so nothing here is a dead end.
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    // A new player chooses a public name before anything else.
+    if (ref.watch(accountProvider.select((a) => a?.nameChosen)) == false) {
+      return const ChooseNameScreen();
+    }
     final items = [
       (Icons.sports_esports_outlined, Icons.sports_esports, l.navPlay),
       (Icons.emoji_events_outlined, Icons.emoji_events, l.navTournaments),

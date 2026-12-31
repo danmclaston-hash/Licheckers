@@ -3602,12 +3602,6 @@ abstract class L {
   /// **'For your safety: after you add or change these details, withdrawals wait 48 hours.'**
   String get payoutHoldNote;
 
-  /// No description provided for @testMoneyNoWithdraw.
-  ///
-  /// In en, this message translates to:
-  /// **'This account used test money, so it cannot take money out. Test money is only for trying the app.'**
-  String get testMoneyNoWithdraw;
-
   /// No description provided for @appColours.
   ///
   /// In en, this message translates to:
@@ -3863,7 +3857,7 @@ abstract class L {
   /// No description provided for @deleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'You have 30 days to change your mind'**
+  /// **'You have 10 days to change your mind'**
   String get deleteAccountSub;
 
   /// No description provided for @deleteOn.
@@ -3875,13 +3869,13 @@ abstract class L {
   /// No description provided for @deleteStep1.
   ///
   /// In en, this message translates to:
-  /// **'First, 30 days of waiting'**
+  /// **'First, 10 days of waiting'**
   String get deleteStep1;
 
   /// No description provided for @deleteStep1Sub.
   ///
   /// In en, this message translates to:
-  /// **'You are signed out now. Sign in within 30 days to keep the account.'**
+  /// **'You are signed out now. Sign in within 10 days to keep the account.'**
   String get deleteStep1Sub;
 
   /// No description provided for @deleteStep2.
@@ -4051,6 +4045,192 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Free software used in this app'**
   String get licencesSub;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network;
+
+  /// No description provided for @countryUG.
+  ///
+  /// In en, this message translates to:
+  /// **'Uganda'**
+  String get countryUG;
+
+  /// No description provided for @countryKE.
+  ///
+  /// In en, this message translates to:
+  /// **'Kenya'**
+  String get countryKE;
+
+  /// No description provided for @countryTZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanzania'**
+  String get countryTZ;
+
+  /// No description provided for @countryRW.
+  ///
+  /// In en, this message translates to:
+  /// **'Rwanda'**
+  String get countryRW;
+
+  /// No description provided for @opensLater.
+  ///
+  /// In en, this message translates to:
+  /// **'opens later'**
+  String get opensLater;
+
+  /// No description provided for @testModeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode: this is not real money. Nothing leaves your mobile money account.'**
+  String get testModeNote;
+
+  /// No description provided for @testNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'To test: a number that ends in 0 refuses, in 9 never answers, in 8 answers slowly. Any other number pays after 5 seconds.'**
+  String get testNumbers;
+
+  /// No description provided for @wrongNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This number belongs to {network}. Choose that network.'**
+  String wrongNetwork(String network);
+
+  /// No description provided for @minAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'From {amount}'**
+  String minAmount(String amount);
+
+  /// No description provided for @canTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take out {amount} now'**
+  String canTakeOut(String amount);
+
+  /// No description provided for @onItsWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money is on its way'**
+  String get onItsWay;
+
+  /// No description provided for @onItsWaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'We are waiting for the network. This screen updates by itself.'**
+  String get onItsWaySub;
+
+  /// No description provided for @prizeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'New prizes can be taken out after 24 hours. This keeps the games fair.'**
+  String get prizeHold;
+
+  /// No description provided for @accountPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is paused while we check something. You can still play for fun.'**
+  String get accountPaused;
+
+  /// No description provided for @tooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please wait an hour.'**
+  String get tooManyTries;
+
+  /// No description provided for @networkDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The network does not answer now. Nothing was taken. Try again later.'**
+  String get networkDown;
+
+  /// No description provided for @chooseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your player name'**
+  String get chooseName;
+
+  /// No description provided for @chooseNameWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees this name, and friends can find you by it. No two players have the same name.'**
+  String get chooseNameWhy;
+
+  /// No description provided for @nameFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is free'**
+  String get nameFree;
+
+  /// No description provided for @nameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is reserved. Choose another.'**
+  String get nameReserved;
+
+  /// No description provided for @nameWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your name once every 30 days.'**
+  String get nameWait;
+
+  /// No description provided for @reportPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Report player'**
+  String get reportPlayer;
+
+  /// No description provided for @reportAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get reportAsk;
+
+  /// No description provided for @reportCheating.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheating (computer help)'**
+  String get reportCheating;
+
+  /// No description provided for @reportAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rude or abusive chat'**
+  String get reportAbuse;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportOther;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. A person will look at this game.'**
+  String get reportThanks;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What we keep, why, and your rights'**
+  String get privacyPolicySub;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

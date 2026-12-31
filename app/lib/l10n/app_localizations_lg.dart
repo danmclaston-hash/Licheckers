@@ -2044,10 +2044,6 @@ class LLg extends L {
       'Olw\'obukuumi bwo: bw\'oteekamu oba bw\'okyusa bino, okuggyayo ssente kulinda essaawa 48.';
 
   @override
-  String get testMoneyNoWithdraw =>
-      'Akawunti eno yakozesa ssente z\'okugezesa, kale tesobola kuggyayo ssente. Ssente z\'okugezesa za kugezesa app yokka.';
-
-  @override
   String get appColours => 'Langi za app';
 
   @override
@@ -2182,7 +2178,7 @@ class LLg extends L {
   String get deleteAccount => 'Sazaamu akawunti yange';
 
   @override
-  String get deleteAccountSub => 'Olina ennaku 30 okukyusa endowooza';
+  String get deleteAccountSub => 'Olina ennaku 10 okukyusa endowooza';
 
   @override
   String deleteOn(String date) {
@@ -2190,11 +2186,11 @@ class LLg extends L {
   }
 
   @override
-  String get deleteStep1 => 'Okusooka, ennaku 30 ez\'okulinda';
+  String get deleteStep1 => 'Okusooka, ennaku 10 ez\'okulinda';
 
   @override
   String get deleteStep1Sub =>
-      'Oggyibwamu kati. Yingira mu nnaku 30 okusigaza akawunti.';
+      'Oggyibwamu kati. Yingira mu nnaku 10 okusigaza akawunti.';
 
   @override
   String get deleteStep2 => 'Oluvannyuma, osangulwa';
@@ -2297,4 +2293,110 @@ class LLg extends L {
   @override
   String get licencesSub =>
       'Pulogulaamu ez\'obwereere ezikozeseddwa mu app eno';
+
+  @override
+  String get country => 'Eggwanga';
+
+  @override
+  String get network => 'Omukutu';
+
+  @override
+  String get countryUG => 'Uganda';
+
+  @override
+  String get countryKE => 'Kenya';
+
+  @override
+  String get countryTZ => 'Tanzania';
+
+  @override
+  String get countryRW => 'Rwanda';
+
+  @override
+  String get opensLater => 'lijja kuggulwa oluvannyuma';
+
+  @override
+  String get testModeNote =>
+      'Okugezesa: zino si ssente za ddala. Tewali kiva ku akawunti yo eya mobile money.';
+
+  @override
+  String get testNumbers =>
+      'Okugezesa: ennamba ekoma ku 0 egaana, ku 9 teddamu, ku 8 eddamu mpola. Endala yonna esasula oluvannyuma lwa sekonda 5.';
+
+  @override
+  String wrongNetwork(String network) {
+    return 'Ennamba eno ya $network. Londa omukutu ogwo.';
+  }
+
+  @override
+  String minAmount(String amount) {
+    return 'Okuva ku $amount';
+  }
+
+  @override
+  String canTakeOut(String amount) {
+    return 'Osobola okuggyayo $amount kati';
+  }
+
+  @override
+  String get onItsWay => 'Ssente zo ziri mu kkubo';
+
+  @override
+  String get onItsWaySub => 'Tulinda omukutu. Essirini eno yeekyusa yokka.';
+
+  @override
+  String get prizeHold =>
+      'Ebirabo ebipya biggyibwayo oluvannyuma lw\'essaawa 24. Kino kikuuma emizannyo nga gya bwenkanya.';
+
+  @override
+  String get accountPaused =>
+      'Akawunti yo eyimiriziddwa nga tukebera ekintu. Okyasobola okuzannya olw\'essanyu.';
+
+  @override
+  String get tooManyTries => 'Ogezezzaako emirundi mingi. Linda essaawa emu.';
+
+  @override
+  String get networkDown =>
+      'Omukutu teguddamu kati. Tewali kitwaliddwa. Gezaako oluvannyuma.';
+
+  @override
+  String get chooseName => 'Londa erinnya lyo ery\'omuzannyi';
+
+  @override
+  String get chooseNameWhy =>
+      'Buli muntu alaba erinnya lino, era mikwano gyo basobola okukuzuula nalyo. Tewali bazannyi babiri balina erinnya limu.';
+
+  @override
+  String get nameFree => 'Erinnya lino lya ddembe';
+
+  @override
+  String get nameReserved => 'Erinnya lino lyaterekebwa. Londa eddala.';
+
+  @override
+  String get nameWait =>
+      'Osobola okukyusa erinnya omulundi gumu buli nnaku 30.';
+
+  @override
+  String get reportPlayer => 'Loopa omuzannyi';
+
+  @override
+  String get reportAsk => 'Kiki ekibaddewo?';
+
+  @override
+  String get reportCheating => 'Okubba (obuyambi bwa kompyuta)';
+
+  @override
+  String get reportAbuse => 'Ebigambo eby\'obuvumi';
+
+  @override
+  String get reportOther => 'Ekirala';
+
+  @override
+  String get reportThanks => 'Webale. Omuntu ajja kutunuulira omuzannyo guno.';
+
+  @override
+  String get privacyPolicy => 'Enkola y\'ebyama';
+
+  @override
+  String get privacyPolicySub => 'Bye tutereka, lwaki, n\'eddembe lyo';
 }

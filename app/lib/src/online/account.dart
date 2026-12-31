@@ -16,7 +16,11 @@ class Account {
   /// The player asked to delete the account: it is erased on this day,
   /// unless they choose to keep it before then.
   final DateTime? deleteAfter;
-  const Account(this.id, this.email, this.username, {this.deleteAfter});
+
+  /// False until a new player has chosen a public name.
+  final bool nameChosen;
+  const Account(this.id, this.email, this.username,
+      {this.deleteAfter, this.nameChosen = true});
 }
 
 /// Sign up, sign in and out with Supabase. When accounts are not switched
@@ -48,10 +52,12 @@ class AccountNotifier extends Notifier<Account?> {
       return;
     }
     var name = _nameFrom(u);
+    var nameChosen = true;
     DateTime? deleteAfter;
     try {
-      final row = await sb.from('profiles').select('username').eq('id', u.id).maybeSingle();
+      final row = await sb.from('profiles').select('username, name_chosen').eq('id', u.id).maybeSingle();
       name = (row?['username'] as String?) ?? name;
+      nameChosen = row?['name_chosen'] != false;
     } catch (_) {
       // Offline: keep the name from the sign-in.
     }
@@ -62,7 +68,7 @@ class AccountNotifier extends Notifier<Account?> {
     } catch (_) {
       // Offline, or the database does not have this part yet.
     }
-    state = Account(u.id, u.email ?? '', name, deleteAfter: deleteAfter);
+    state = Account(u.id, u.email ?? '', name, deleteAfter: deleteAfter, nameChosen: nameChosen);
   }
 
   /// The token the game server and payment functions check.
@@ -93,7 +99,7 @@ class AccountNotifier extends Notifier<Account?> {
     state = null;
   }
 
-  /// Ask for the account to be deleted in 30 days, and sign out on every
+  /// Ask for the account to be deleted in 10 days, and sign out on every
   /// device. The database refuses while there is money or a tournament.
   Future<DateTime> requestDeletion() async {
     final at = await _sb!.rpc('request_account_deletion') as String;
@@ -136,13 +142,20 @@ class AccountNotifier extends Notifier<Account?> {
     };
   }
 
-  /// Change the public name. Throws if the name is taken.
+  /// Why this name cannot be used, or null when it is free.
+  Future<String?> nameProblem(String username) async =>
+      await _sb!.rpc('name_problem', params: {'p_name': username.trim()}) as String?;
+
+  /// Choose or change the public name. Throws with the reason when the
+  /// database refuses it.
   Future<void> rename(String username) async {
-    final a = state;
-    if (a == null) return;
-    await _sb!.from('profiles').update({'username': username.trim()}).eq('id', a.id);
+    await _sb!.rpc('set_username', params: {'p_name': username.trim()});
     await _refresh();
   }
+
+  /// Tell the owner about the opponent of a finished game.
+  Future<void> report(String game, String reason) =>
+      _sb!.rpc('report_player', params: {'p_game': game, 'p_reason': reason});
 }
 
 /// Is "Continue with Google" switched on in Supabase? Asked from the server,

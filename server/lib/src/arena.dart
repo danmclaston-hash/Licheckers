@@ -68,7 +68,41 @@ class LiveTournament {
   int round = 0;
   DateTime _lastPairing = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// The final table is safely in the database.
+  bool recorded = false;
+
   LiveTournament(this.spec);
+
+  /// Everything needed to go on after the server restarts (every new
+  /// release restarts it). Games being played at that moment are lost; those
+  /// players are simply paired again.
+  Map<String, Object?> save() => {
+        'status': status.name,
+        'round': round,
+        'entrants': [
+          for (final e in entrants.values)
+            [e.id, e.name, e.rating, e.joinedAt,
+              [for (final g in e.games) [g.opponent, g.outcome.index, g.asWhite, g.endedAt]]]
+        ],
+      };
+
+  void restore(Map<String, dynamic> m) {
+    status = TourStatus.values.byName(m['status'] as String);
+    round = m['round'] as int;
+    for (final e in (m['entrants'] as List).cast<List<dynamic>>()) {
+      entrants[e[0] as String] = Entrant(e[0] as String, e[1] as String, e[2] as int,
+          joinedAt: e[3] as int,
+          games: [
+            for (final g in (e[4] as List).cast<List<dynamic>>())
+              PlayedGame(g[0] as String?, Outcome.values[g[1] as int],
+                  asWhite: g[2] as bool, endedAt: g[3] as int)
+          ]);
+    }
+  }
+
+  /// The final places: only players who really played (or had a bye).
+  List<Standing> finalPlaces() =>
+      standings([for (final e in entrants.values) if (e.games.isNotEmpty) e]);
 
   bool join(String id, String name, int rating, DateTime now) {
     if (status == TourStatus.finished) return false;

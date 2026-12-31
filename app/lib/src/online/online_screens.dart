@@ -544,10 +544,51 @@ class OnlineActions extends ConsumerWidget {
         ),
       ]);
     }
+    final opponent = me == white ? g.snap.black : g.snap.white;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [...banners, row]),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ...banners,
+        row,
+        if (over && g.game.moves.length >= 2 && !opponent.guest && ref.watch(accountProvider) != null)
+          TextButton.icon(
+            onPressed: () => _report(context, ref),
+            icon: const Icon(Icons.outlined_flag, size: 18),
+            label: Text(l.reportPlayer),
+          ),
+      ]),
     );
+  }
+
+  Future<void> _report(BuildContext context, WidgetRef ref) async {
+    final l = context.l;
+    final say = ScaffoldMessenger.of(context);
+    final why = await showModalBottomSheet<String>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 480),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(l.reportAsk, style: Theme.of(c).textTheme.titleLarge),
+          ),
+          for (final (id, icon, text) in [
+            ('cheating', Icons.memory, l.reportCheating),
+            ('abuse', Icons.sentiment_very_dissatisfied_outlined, l.reportAbuse),
+            ('other', Icons.more_horiz, l.reportOther),
+          ])
+            ListTile(leading: Icon(icon), title: Text(text), onTap: () => Navigator.pop(c, id)),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (why == null) return;
+    try {
+      await ref.read(accountProvider.notifier).report(game.id, why);
+      say.showSnackBar(SnackBar(content: Text(l.reportThanks)));
+    } catch (_) {
+      say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    }
   }
 
   static String _signed(int d) => d > 0 ? '+$d' : '$d';

@@ -16,6 +16,7 @@ class GameRecord {
   final String? tournament;
   final int? whiteRatingBefore, blackRatingBefore;
   final int? whiteRatingAfter, blackRatingAfter;
+  final List<int> whiteTimes, blackTimes;
   final DateTime endedAt;
   const GameRecord({
     required this.id,
@@ -36,6 +37,8 @@ class GameRecord {
     this.blackRatingBefore,
     this.whiteRatingAfter,
     this.blackRatingAfter,
+    this.whiteTimes = const [],
+    this.blackTimes = const [],
   });
 
   Map<String, Object?> toRow() => {
@@ -56,6 +59,8 @@ class GameRecord {
         'black_rating_before': blackRatingBefore,
         'white_rating_after': whiteRatingAfter,
         'black_rating_after': blackRatingAfter,
+        'white_times': whiteTimes,
+        'black_times': blackTimes,
         'ended_at': endedAt.toUtc().toIso8601String(),
       };
 }
