@@ -2402,4 +2402,31 @@ class LAr extends L {
   @override
   String get voiceSettingSub =>
       'يجب أن يوافق اللاعبان في كل مباراة. لا يُحفظ الصوت أبدًا.';
+
+  @override
+  String get board_timber => 'خشب طبيعي';
+
+  @override
+  String get board_marble => 'رخام';
+
+  @override
+  String get board_barkcloth => 'قماش اللحاء';
+
+  @override
+  String get piece_marble => 'رخام';
+
+  @override
+  String get piece_beads => 'خرز';
+
+  @override
+  String get piece_caps => 'أغطية زجاجات';
+
+  @override
+  String get boardView => 'عرض اللوحة';
+
+  @override
+  String get viewFlat => 'من الأعلى';
+
+  @override
+  String get view3d => 'ثلاثي الأبعاد';
 }

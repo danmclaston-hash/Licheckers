@@ -470,4 +470,13 @@ T.update({
 "voiceTalking": "{name} يتحدث",
 "voiceSetting": "الصوت مع الأصدقاء وفي البطولات",
 "voiceSettingSub": "يجب أن يوافق اللاعبان في كل مباراة. لا يُحفظ الصوت أبدًا.",
+"board_timber": "خشب طبيعي",
+"board_marble": "رخام",
+"board_barkcloth": "قماش اللحاء",
+"piece_marble": "رخام",
+"piece_beads": "خرز",
+"piece_caps": "أغطية زجاجات",
+"boardView": "عرض اللوحة",
+"viewFlat": "من الأعلى",
+"view3d": "ثلاثي الأبعاد",
 })

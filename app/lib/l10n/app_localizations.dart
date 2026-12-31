@@ -4291,6 +4291,60 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Both players must say yes in each game. Sound is never kept.'**
   String get voiceSettingSub;
+
+  /// No description provided for @board_timber.
+  ///
+  /// In en, this message translates to:
+  /// **'Real wood'**
+  String get board_timber;
+
+  /// No description provided for @board_marble.
+  ///
+  /// In en, this message translates to:
+  /// **'Marble'**
+  String get board_marble;
+
+  /// No description provided for @board_barkcloth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bark cloth'**
+  String get board_barkcloth;
+
+  /// No description provided for @piece_marble.
+  ///
+  /// In en, this message translates to:
+  /// **'Marble'**
+  String get piece_marble;
+
+  /// No description provided for @piece_beads.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads'**
+  String get piece_beads;
+
+  /// No description provided for @piece_caps.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle tops'**
+  String get piece_caps;
+
+  /// No description provided for @boardView.
+  ///
+  /// In en, this message translates to:
+  /// **'Board view'**
+  String get boardView;
+
+  /// No description provided for @viewFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'From above'**
+  String get viewFlat;
+
+  /// No description provided for @view3d.
+  ///
+  /// In en, this message translates to:
+  /// **'3D'**
+  String get view3d;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

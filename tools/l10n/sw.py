@@ -470,4 +470,13 @@ T.update({
 "voiceTalking": "{name} anaongea",
 "voiceSetting": "Sauti na marafiki na kwenye mashindano",
 "voiceSettingSub": "Wachezaji wote wawili lazima wakubali kila mchezo. Sauti haihifadhiwi.",
+"board_timber": "Mbao halisi",
+"board_marble": "Marumaru",
+"board_barkcloth": "Kitambaa cha gome",
+"piece_marble": "Marumaru",
+"piece_beads": "Shanga",
+"piece_caps": "Vifuniko vya chupa",
+"boardView": "Mwonekano wa ubao",
+"viewFlat": "Kutoka juu",
+"view3d": "3D",
 })

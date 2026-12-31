@@ -2433,4 +2433,31 @@ class LEs extends L {
   @override
   String get voiceSettingSub =>
       'Los dos jugadores deben aceptar en cada partida. El sonido nunca se guarda.';
+
+  @override
+  String get board_timber => 'Madera real';
+
+  @override
+  String get board_marble => 'Mármol';
+
+  @override
+  String get board_barkcloth => 'Tela de corteza';
+
+  @override
+  String get piece_marble => 'Mármol';
+
+  @override
+  String get piece_beads => 'Cuentas';
+
+  @override
+  String get piece_caps => 'Chapas';
+
+  @override
+  String get boardView => 'Vista del tablero';
+
+  @override
+  String get viewFlat => 'Desde arriba';
+
+  @override
+  String get view3d => '3D';
 }

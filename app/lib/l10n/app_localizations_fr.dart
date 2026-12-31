@@ -2438,4 +2438,31 @@ class LFr extends L {
   @override
   String get voiceSettingSub =>
       'Les deux joueurs doivent accepter à chaque partie. Le son n\'est jamais gardé.';
+
+  @override
+  String get board_timber => 'Vrai bois';
+
+  @override
+  String get board_marble => 'Marbre';
+
+  @override
+  String get board_barkcloth => 'Tissu d\'écorce';
+
+  @override
+  String get piece_marble => 'Marbre';
+
+  @override
+  String get piece_beads => 'Perles';
+
+  @override
+  String get piece_caps => 'Capsules';
+
+  @override
+  String get boardView => 'Vue du plateau';
+
+  @override
+  String get viewFlat => 'De dessus';
+
+  @override
+  String get view3d => '3D';
 }

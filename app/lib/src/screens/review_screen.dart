@@ -174,7 +174,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       return BoardView(
           position: Position.initial(g.rules),
           theme: s.shownBoard,
-          style: s.shownPieces);
+          style: s.shownPieces, view3d: s.shown3d);
     }
     final i = c.selected;
     final r = c.reviews[i];
@@ -186,7 +186,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       lastMove: best ? null : g.moves[i],
       arrow: best ? r.best : null,
       theme: s.shownBoard,
-      style: s.shownPieces,
+      style: s.shownPieces, view3d: s.shown3d,
       squareNames: s.squareNames,
       animMs: 0,
     );

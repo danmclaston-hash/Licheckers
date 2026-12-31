@@ -502,4 +502,13 @@ T.update({
 "voiceTalking": "{name} is talking",
 "voiceSetting": "Voice with friends and in tournaments",
 "voiceSettingSub": "Both players must say yes in each game. Sound is never kept.",
+"board_timber": "Real wood",
+"board_marble": "Marble",
+"board_barkcloth": "Bark cloth",
+"piece_marble": "Marble",
+"piece_beads": "Beads",
+"piece_caps": "Bottle tops",
+"boardView": "Board view",
+"viewFlat": "From above",
+"view3d": "3D",
 })

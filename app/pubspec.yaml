@@ -87,6 +87,8 @@ flutter:
     # Icons and logo pictures are made by tools/make_icons.py.
     - assets/icon-64.png
     - assets/logo/
+    # Rendered pieces and boards: tools/pieces3d/build.py.
+    - assets/art/
     # Google's "G" for the sign-in button, unchanged from Google's own library
     # (github.com/google/GoogleSignIn-iOS, Apache 2.0). Never redraw or recolour.
     - assets/google/g.png

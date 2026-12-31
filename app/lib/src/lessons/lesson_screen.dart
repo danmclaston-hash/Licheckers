@@ -151,7 +151,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   lastMove: _t.lastMove,
                   moveSerial: _t.moveSerial,
                   theme: s.shownBoard,
-                  style: s.shownPieces,
+                  style: s.shownPieces, view3d: s.shown3d,
                   animMs: s.shownAnimMs,
                   squareNames: s.squareNames,
                   selected: _t.selected,

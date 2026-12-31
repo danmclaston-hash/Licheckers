@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
 import '../board_session.dart';
+import '../art.dart';
 import '../board_view.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
@@ -82,8 +83,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           clock: c.hasClock ? _ClockFace(session: c, side: side) : null,
         );
 
-    Widget board(double side) => SizedBox.square(
-          dimension: side,
+    Widget board(double side) => SizedBox(
+          width: side,
+          height: side * (s.shown3d ? BoardCamera.height : 1),
           child: BoardView(
             // While looking back at an old move the board shows that moment.
             position: c.shownPosition!,
@@ -95,6 +97,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             flipped: bottom == black,
             theme: s.shownBoard,
             style: style,
+            view3d: s.shown3d,
             animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: c.selected,
