@@ -41,15 +41,22 @@ class SupabaseAuthenticator implements Authenticator {
       'Authorization': 'Bearer $token',
     });
     if (res.statusCode != 200) return null;
-    final j = jsonDecode(res.body) as Map<String, dynamic>;
-    final meta = (j['user_metadata'] as Map?) ?? const {};
-    final name = (meta['username'] ?? meta['name'] ?? j['email'] ?? 'player')
-        .toString()
-        .split('@')
-        .first;
-    final id = Identity(j['id'] as String, name);
+    final userId = (jsonDecode(res.body) as Map<String, dynamic>)['id'] as String;
+    final id = Identity(userId, await _username(userId));
     _cache[token] = (id, DateTime.now().add(const Duration(minutes: 5)));
     return id;
+  }
+
+  /// The public name, from the profile only. The sign-in itself also has a
+  /// name, but it can be the real name (Google) and players can change it
+  /// to somebody else's; usernames in profiles are unique.
+  Future<String> _username(String userId) async {
+    final res = await _http.get(
+        base.resolve('/rest/v1/profiles').replace(
+            queryParameters: {'id': 'eq.$userId', 'select': 'username'}),
+        headers: {'apikey': anonKey});
+    final rows = res.statusCode == 200 ? jsonDecode(res.body) as List : const [];
+    return rows.isEmpty ? 'player' : (rows.first as Map)['username'] as String;
   }
 }
 
