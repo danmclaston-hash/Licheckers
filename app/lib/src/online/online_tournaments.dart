@@ -6,12 +6,14 @@ import 'package:licheckers_shared/licheckers_shared.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n.dart';
+import '../settings_pages/parts.dart' show SettingsNote;
 import '../tournament/tournament_rules.dart';
 import '../tournament/widgets.dart' show Countdown;
 import 'account.dart';
 import 'account_screen.dart';
 import 'config.dart';
 import 'online_providers.dart';
+import 'sponsor.dart';
 import 'wallet.dart';
 
 /// A tournament stored online (real entries, real prizes).
@@ -20,6 +22,7 @@ class OnlineTournament {
   final int base, inc, durationMin, fee, pool;
   final DateTime startsAt;
   final List<int> prizes;
+  final String? hostId;
   const OnlineTournament({
     required this.id,
     required this.name,
@@ -33,6 +36,7 @@ class OnlineTournament {
     required this.pool,
     required this.startsAt,
     required this.prizes,
+    this.hostId,
   });
 
   factory OnlineTournament.fromRow(Map<String, dynamic> r) => OnlineTournament(
@@ -48,10 +52,13 @@ class OnlineTournament {
         pool: (r['pool_ugx'] as num).toInt(),
         startsAt: DateTime.parse(r['starts_at'] as String).toLocal(),
         prizes: [for (final p in (r['prize_percents'] as List)) (p as num).toInt()],
+        hostId: r['host_id'] as String?,
       );
 }
 
 class TournamentApi {
+  final SponsorApi _sponsors;
+  const TournamentApi(this._sponsors);
   SupabaseClient get _sb => Supabase.instance.client;
 
   Future<List<OnlineTournament>> upcoming() async {
@@ -89,36 +96,31 @@ class TournamentApi {
 
   /// Create from the form. The database charges the host's wallet (pool,
   /// creation fee and sponsor fee, worked out there).
-  Future<void> create(String id, TournamentDraft d) => _sb.rpc('create_tournament', params: {
-        'p_id': id,
-        'p_name': d.name.trim(),
-        'p_variant': d.variantId,
-        'p_format': d.format == TFormat.swiss ? 'swiss' : 'arena',
-        'p_base': d.baseMin,
-        'p_inc': d.incSec,
-        'p_starts': d.start.toUtc().toIso8601String(),
-        'p_duration': d.durationMin,
-        'p_rounds': d.rounds,
-        'p_max': d.maxPlayers,
-        'p_fee': d.feeUgx,
-        'p_pool': d.poolUgx,
-        'p_prizes': d.percents,
-        'p_sponsor': d.sponsor == SponsorMode.none
-            ? null
-            : {
-                'mode': d.sponsor.name,
-                'nameA': d.sponsorA,
-                'nameB': d.sponsorB,
-                'colourA': d.colourA,
-                'colourB': d.colourB,
-                'piecesA': d.piecesA,
-                'piecesB': d.piecesB,
-                'board': d.boardId,
-              },
-      });
+  Future<void> create(String id, TournamentDraft d) async {
+    final sponsor = await _sponsors.prepare(d);
+    await _sb.rpc('create_tournament', params: {
+      'p_id': id,
+      'p_name': d.name.trim(),
+      'p_variant': d.variantId,
+      'p_format': d.format == TFormat.swiss ? 'swiss' : 'arena',
+      'p_base': d.baseMin,
+      'p_inc': d.incSec,
+      'p_starts': d.start.toUtc().toIso8601String(),
+      'p_duration': d.durationMin,
+      'p_rounds': d.rounds,
+      'p_max': d.maxPlayers,
+      'p_fee': d.feeUgx,
+      'p_pool': d.poolUgx,
+      'p_prizes': d.percents,
+      'p_sponsor': sponsor,
+    });
+    if (!d.voiceAllowed) {
+      await _sb.rpc('set_tournament_voice', params: {'p_tournament': id, 'p_on': false});
+    }
+  }
 }
 
-final tournamentApiProvider = Provider<TournamentApi>((_) => TournamentApi());
+final tournamentApiProvider = Provider<TournamentApi>((ref) => TournamentApi(ref.read(sponsorApiProvider)));
 
 final onlineTournamentsProvider = FutureProvider.autoDispose<List<OnlineTournament>>((ref) {
   if (!OnlineConfig.accounts) return const [];
@@ -233,13 +235,15 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
     final client = ref.watch(onlineClientProvider);
     final standings = (_live?['standings'] as List?) ?? const [];
     final prizes = prizeAmounts(tour.pool, tour.prizes);
-    return Scaffold(
+    final host = tour.hostId != null && ref.watch(accountProvider)?.id == tour.hostId;
+    return SponsorLook(tournament: tour.id, child: Scaffold(
       appBar: AppBar(title: Text(tour.name)),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            if (host) _SponsorForHost(tour.id),
             Text('${variantName(l, tour.variant)} · ${tour.base}+${tour.inc} · '
                 '${tour.format == 'swiss' ? l.swiss : l.arena}'),
             const SizedBox(height: 6),
@@ -317,6 +321,32 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
           ]),
         ),
       ),
-    );
+    ));
+  }
+}
+
+/// What the host needs to know about the sponsor: still waiting, refused and
+/// why, or how many players saw it.
+class _SponsorForHost extends ConsumerWidget {
+  final String id;
+  const _SponsorForHost(this.id);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final s = ref.watch(sponsorProvider(id)).valueOrNull;
+    if (s == null) return const SizedBox.shrink();
+    final numbers = s.approved ? ref.watch(sponsorReportProvider(id)).valueOrNull : null;
+    return switch (s.state) {
+      SponsorState.waiting =>
+        SettingsNote(icon: Icons.hourglass_top, text: l.sponsorWaiting),
+      SponsorState.refused =>
+        SettingsNote(icon: Icons.block, text: l.sponsorRefused(s.note ?? '')),
+      SponsorState.approved => numbers == null
+          ? const SizedBox.shrink()
+          : SettingsNote(
+              icon: Icons.visibility_outlined,
+              text: l.sponsorNumbers('${numbers.seen}', '${numbers.tapped}')),
+    };
   }
 }

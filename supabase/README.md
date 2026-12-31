@@ -8,6 +8,7 @@ touches the SACCO Ledger, FoodFlow or any other project.
 | Folder | What it does |
 |---|---|
 | `migrations/` | The tables: accounts, ratings, games, wallet, payments, tournaments. Also the money functions (deposit, withdraw, join, prizes). |
+| `functions/notify/` | Sends notifications (friend requests, planned games, sponsors). It makes its own key pair the first time; no key to set. |
 | `functions/payments/` | One Edge Function with the payment routes: `options`, `deposit`, `status`, `withdraw`, `callback/<network>`, `reconcile`. |
 | `functions/_shared/` | `networks.ts`: countries, networks and number prefixes. `providers.ts`: the MTN and Airtel adapters. `simulator.ts`: a pretend MTN and Airtel for testing. `handlers.ts`: the rules. |
 | `tests/` | Tests for the database: money, names, owner pages, deletion. |
@@ -25,6 +26,7 @@ touches the SACCO Ledger, FoodFlow or any other project.
 3. Deploy the payment function:
 
        supabase functions deploy payments --no-verify-jwt
+       supabase functions deploy notify --no-verify-jwt
 
    *Why `--no-verify-jwt`:* the networks' callbacks have no Supabase token.
    Every other route checks the player's token itself.

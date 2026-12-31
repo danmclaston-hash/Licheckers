@@ -91,6 +91,7 @@ String problemText(L l, Problem p, TournamentDraft d) => switch (p.code) {
       ProblemCode.boardUnclear => l.p_boardUnclear,
       ProblemCode.sponsorName => l.p_sponsorName,
       ProblemCode.sponsor2Name => l.p_sponsor2Name,
+      ProblemCode.sponsorLink => l.sponsorLinkBad,
       ProblemCode.whiteLabel => l.p_whiteLabel(labelIssueText(l, p.label!)),
       ProblemCode.blackLabel => l.p_blackLabel(labelIssueText(l, p.label!)),
     };
@@ -229,7 +230,10 @@ class SponsorStrip extends StatelessWidget {
   final String text;
   final Color colour;
   final Uint8List? logo;
-  const SponsorStrip(this.text, this.colour, {super.key, this.logo});
+
+  /// Or the picture from the sponsor store.
+  final String? logoUrl;
+  const SponsorStrip(this.text, this.colour, {super.key, this.logo, this.logoUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -240,12 +244,18 @@ class SponsorStrip extends StatelessWidget {
       decoration: BoxDecoration(
           color: colour, borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (logo != null) ...[
+        if (logo != null || logoUrl != null) ...[
           Container(
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
                 color: Colors.white, borderRadius: BorderRadius.circular(4)),
-            child: Image.memory(logo!, height: 26, fit: BoxFit.contain),
+            child: logo != null
+                ? Image.memory(logo!, height: 26, fit: BoxFit.contain)
+                : Image.network(logoUrl!,
+                    height: 26,
+                    cacheHeight: 104,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
           ),
           const SizedBox(width: 8),
         ],

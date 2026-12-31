@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../push/push.dart';
 import 'config.dart';
 
 /// The signed-in player, or nobody.
@@ -95,6 +96,7 @@ class AccountNotifier extends Notifier<Account?> {
       _sb!.auth.resetPasswordForEmail(email.trim(), redirectTo: OnlineConfig.authRedirect);
 
   Future<void> signOut() async {
+    await ref.read(pushProvider.notifier).forget(); // while still signed in
     await _sb?.auth.signOut();
     state = null;
   }
@@ -133,11 +135,13 @@ class AccountNotifier extends Notifier<Account?> {
           .order('ended_at', ascending: false)
           .limit(1000),
       sb.from('player_data').select('key, value'),
+      sb.rpc('my_friends'),
+      sb.rpc('my_matches'),
     ]);
     return {
       'email': a.email,
       'made_at': DateTime.now().toUtc().toIso8601String(),
-      for (final (i, k) in const ['profile', 'ratings', 'payout_details', 'wallet', 'payments', 'games', 'settings_and_progress'].indexed)
+      for (final (i, k) in const ['profile', 'ratings', 'payout_details', 'wallet', 'payments', 'games', 'settings_and_progress', 'friends', 'planned_games'].indexed)
         k: parts[i],
     };
   }

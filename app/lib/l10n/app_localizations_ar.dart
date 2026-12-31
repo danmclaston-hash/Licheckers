@@ -2429,4 +2429,138 @@ class LAr extends L {
 
   @override
   String get view3d => 'ثلاثي الأبعاد';
+
+  @override
+  String get friends => 'الأصدقاء';
+
+  @override
+  String get findPlayer => 'ابحث عن لاعب بالاسم';
+
+  @override
+  String get askFriend => 'طلب صداقة';
+
+  @override
+  String get wantsFriend => 'يريد أن يكون صديقك';
+
+  @override
+  String get waitingAnswer => 'في انتظار الرد';
+
+  @override
+  String get noFriends => 'لا أصدقاء بعد. ابحث عن لاعب بالاسم أعلاه.';
+
+  @override
+  String get noPlayerFound => 'لا أحد يبدأ اسمه هكذا';
+
+  @override
+  String get playNow => 'العب الآن';
+
+  @override
+  String get planGame => 'خطط لمباراة';
+
+  @override
+  String get unfriend => 'إزالة الصديق';
+
+  @override
+  String get blockPlayer => 'حظر';
+
+  @override
+  String get blockWhy =>
+      'لن يستطيع هذا اللاعب أن يطلب منك شيئًا. ولن يُخبَر بذلك.';
+
+  @override
+  String get unblock => 'إلغاء الحظر';
+
+  @override
+  String get blockedPlayers => 'اللاعبون المحظورون';
+
+  @override
+  String get plannedGames => 'المباريات المخططة';
+
+  @override
+  String wantsPlayNow(String name) {
+    return '$name يريد اللعب الآن';
+  }
+
+  @override
+  String gameWith(String name) {
+    return 'مباراة مع $name';
+  }
+
+  @override
+  String get dayAndTime => 'اليوم والوقت';
+
+  @override
+  String localTime(String name) {
+    return 'توقيتك المحلي. يراه $name بتوقيته المحلي.';
+  }
+
+  @override
+  String get requestSent => 'أُرسل. سترى الرد هنا.';
+
+  @override
+  String get goPlay => 'اذهب إلى المباراة';
+
+  @override
+  String waitingFor(String name) {
+    return 'في انتظار $name. تبدأ المباراة عندما تكونان هنا معًا.';
+  }
+
+  @override
+  String get cancelGame => 'إلغاء هذه المباراة';
+
+  @override
+  String get notifyOn => 'أخبرني بالطلبات والمباريات';
+
+  @override
+  String get notifySub => 'رسالة قبل المباراة بعشر دقائق وعند بدايتها';
+
+  @override
+  String get notifyActive => 'الإشعارات مفعّلة على هذا الجهاز';
+
+  @override
+  String get notifyBlocked =>
+      'الإشعارات محظورة. اسمح بها لهذا الموقع في إعدادات المتصفح.';
+
+  @override
+  String get notifyInstall =>
+      'للإشعارات على iPhone أضف Licheckers إلى الشاشة الرئيسية أولًا';
+
+  @override
+  String get errTimeWindow => 'اختر وقتًا بين 5 دقائق و60 يومًا من الآن';
+
+  @override
+  String get errTooManyAsks => 'لديك طلبات مفتوحة كثيرة';
+
+  @override
+  String get ratedGame => 'مباراة مصنفة';
+
+  @override
+  String get leaderboard => 'المتصدرون';
+
+  @override
+  String get noLeaders =>
+      'لا أحد لديه تصنيف ثابت هنا بعد. العب مباريات مصنفة لتكون الأول.';
+
+  @override
+  String get tooEarly => 'عُد قبل الموعد بعشر دقائق';
+
+  @override
+  String get sponsorLink => 'موقع الراعي (اختياري)';
+
+  @override
+  String get sponsorLinkBad => 'اكتب عنوان الموقع كاملًا. يبدأ بـ https://';
+
+  @override
+  String get sponsorWaiting =>
+      'الراعي في انتظار الموافقة. لا يراه اللاعبون بعد.';
+
+  @override
+  String sponsorRefused(String why) {
+    return 'رُفض الراعي: $why. عادت الرسوم إلى محفظتك.';
+  }
+
+  @override
+  String sponsorNumbers(String seen, String tapped) {
+    return 'شاهده $seen لاعبًا، وفتحه $tapped';
+  }
 }

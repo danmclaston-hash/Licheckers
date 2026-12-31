@@ -6,9 +6,8 @@ import 'package:http/http.dart' as http;
 
 /// Sponsor logos: checks, loading from a link, and finding the main colour.
 ///
-/// The real safety check (adult content, fake brands) needs the server and a
-/// person. Until then a logo is marked "waiting for check" and only the host
-/// sees it.
+/// The real safety check (adult content, fake brands) is done by a person: the
+/// owner approves every sponsor before players see it (online/sponsor.dart).
 
 const maxLogoBytes = 2 * 1024 * 1024; // 2 MB
 const _okExt = {'png', 'jpg', 'jpeg', 'webp'};
@@ -32,6 +31,22 @@ LogoIssue? logoFileProblem(String name, int size) {
   if (ext.isNotEmpty && !_okExt.contains(ext)) return LogoIssue.type;
   if (size > maxLogoBytes) return LogoIssue.big;
   if (size == 0) return LogoIssue.empty;
+  return null;
+}
+
+/// What kind of picture this really is, from its first bytes (a name can
+/// lie): png, jpg, webp, or null.
+String? pictureType(Uint8List b) {
+  bool at(int i, List<int> x) {
+    for (var k = 0; k < x.length; k++) {
+      if (b.length <= i + k || b[i + k] != x[k]) return false;
+    }
+    return true;
+  }
+
+  if (at(0, [0x89, 0x50, 0x4E, 0x47])) return 'png';
+  if (at(0, [0xFF, 0xD8, 0xFF])) return 'jpg';
+  if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return 'webp';
   return null;
 }
 
@@ -63,6 +78,7 @@ Future<Uint8List> fetchLogo(String link) async {
 /// The main colour of a picture, ignoring see-through, near-white,
 /// near-black and grey parts. Throws [LogoError] if it is not a picture.
 Future<Color> logoColour(Uint8List bytes) async {
+  if (pictureType(bytes) == null) throw const LogoError(LogoIssue.type);
   ui.Image img;
   try {
     final codec = await ui.instantiateImageCodec(bytes, targetWidth: 48);

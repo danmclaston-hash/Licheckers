@@ -15,6 +15,9 @@ class TournamentSpec {
   final int rounds;
   final int maxPlayers;
 
+  /// May the players use voice (after both allow it)?
+  final bool voice;
+
   /// Entry fee in UGX (0 = free). Paid events need a paid entry row.
   final int feeUgx;
   const TournamentSpec({
@@ -30,6 +33,7 @@ class TournamentSpec {
     this.rounds = 5,
     this.maxPlayers = 500,
     this.feeUgx = 0,
+    this.voice = true,
   });
 
   DateTime get endsAt => startsAt.add(Duration(minutes: durationMin));
@@ -48,6 +52,7 @@ class TournamentSpec {
         rounds: (r['rounds'] as num?)?.toInt() ?? 5,
         maxPlayers: (r['max_players'] as num?)?.toInt() ?? 500,
         feeUgx: (r['fee_ugx'] as num?)?.toInt() ?? 0,
+        voice: r['voice'] != false,
       );
 }
 

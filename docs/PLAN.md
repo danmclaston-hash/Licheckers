@@ -1,6 +1,6 @@
 # Licheckers: what is done and what comes next
 
-31 December 2026. Work from top to bottom. One phase is finished when its
+Updated 31 December 2026. Work from top to bottom. One phase is finished when its
 "Done when" line is true. Then tick it and start the next one.
 
 ## 1. Where we are
@@ -12,8 +12,12 @@
 | Wallet: country code, network, add money, take money out | Works with **pretend money**. Only the network keys are missing |
 | Owner pages, free tournaments for the owner, reports, cheating hints | Works |
 | Unique player names, delete account after 10 days | Works. The emails wait in the database until Brevo is connected |
-| Drag and drop together with tapping | Works |
-| Sponsor theme in online tournaments, friends, planned games, notifications, voice, new pieces | **Not built** |
+| Hold to talk, only after both players say yes | Works |
+| Live games and tournaments survive a new release or a crash | Works |
+| 8 piece sets, 13 boards, view from above and 3D view | Works |
+| Friends, games now or at a time, browser notifications, leaderboard | Built. Goes live with the two database changes named 20270101 |
+| Sponsor look, approved by the owner, with a count of views and taps | Built. Needs the same database changes |
+| Notifications in the Android app | **Not built.** Needs a Firebase project |
 
 ### Bugs found and fixed on 31 December
 
@@ -31,38 +35,30 @@
 
 ### Phase A: prove it (this week, no new features)
 - [ ] Two people play one full online game. Then a tournament with 4 people.
-- [ ] Install the signed Android app on a real phone.
-- [ ] Run the `break-it` skill on sign-up, wallet and tournaments.
-- [ ] Live games survive a new release (today only tournaments do).
+- [ ] Install the signed Android app on a real phone. Try hold to talk between two phones.
+- [ ] Run the `break-it` skill on sign-up, wallet, friends and tournaments.
 
 *Done when:* the game is in both histories, and nothing on the break-it list is red.
 
-### Phase B: friends and planned games
-- [ ] Find a player by name (the search in the database is ready). Send, accept, refuse, block.
-- [ ] Ask a friend for a game now, or at a time. Both see their own local time.
-- [ ] Notifications: 10 minutes before, and at the start. Web Push for the site, Firebase for Android. The player must allow them.
+### Phase B: the Android app
+- [ ] Firebase project, so a closed Android app also gets notifications.
+- [ ] Public download page, then the Play Store.
 
-*Done when:* a friend with a closed app gets the notification and opens the game with one tap.
-
-### Phase C: sponsors (choose from section 4 first)
-- [ ] Sponsor sends name, link, logo and colour. **The owner approves it** before anybody sees it.
-- [ ] Inside that tournament the whole app takes the sponsor's colour and picture. Outside, the app is normal. Text must stay readable.
-- [ ] Count views and taps, and give the sponsor a report.
-
-### Phase D: pieces and boards
-- [ ] Skill: `make-3d`, with the renderer in `tools/logo3d`. First a picture with 4 piece sets and 4 boards. The owner chooses. Then build.
-- [ ] 2D (flat, very clear) and 3D-looking (rendered once, used as pictures, so cheap phones stay fast).
-- [ ] A king must be clear from its shape, not only from its colour.
-
-### Phase E: hold to talk
-- [ ] Only in tournaments and games between friends, never on one shared phone.
-- [ ] The other player must say yes first, and can mute, block and report. Off for players under 18.
-- [ ] WebRTC, with a paid relay (TURN) for networks that block direct calls. Sound is never recorded.
-
-### Phase F: growth
+### Phase C: growth
 - [ ] Brevo with your own domain: confirm email, new password, the deletion emails. Then switch "Confirm email" on.
-- [ ] Leaderboards, a public download page, Play Store.
-- [ ] Load test on a copy (100, 500, 1,000 players). **No load test was done yet.**
+- [ ] The server compares every prize winner with the engine before the prize is free.
+- [ ] More than about 500 players at the same moment: give each game its own room object on Cloudflare (see the load test).
+
+### Load test, 31 December 2026
+`server/tool/load_test.dart`, the real Worker on one small computer, never the live site:
+
+| Players at once | Moves a second | 95% of moves passed on in | Errors |
+|---|---|---|---|
+| 100 | 40 | 2 ms | 0 |
+| 1,000 | 399 | 1 ms | 0 |
+| 2,000 | 799 | 22 ms | 0 |
+
+Speed is not the limit. **Memory is:** it grew by about 0.25 MB for each player, and Cloudflare gives one object 128 MB. The database was not part of this test.
 
 ## 3. Payments
 
@@ -99,7 +95,8 @@ Every player has an own account book. A balance is always the sum of its lines, 
 
 Rules: a sponsor never sees names, numbers or games. No betting, alcohol or tobacco where children play. Sell with proof: views, taps, players.
 
-Decide: which of 1 to 4 do we build, and is UGX 15,000 for a sponsor right? For a title sponsor it is far too low. Sell the event, not the logo.
+Built: the title sponsor (1). The same look works for the campus cup (2).
+Decide: is UGX 15,000 for a sponsor right? For a title sponsor it is far too low. Sell the event, not the logo.
 
 ## 5. Cheating
 
@@ -117,7 +114,8 @@ Same points: no two players share a place. Order: points, strength of opponents,
 
 ## 6. Waiting for you
 
-- [ ] Section 4: choose the advertising ideas
+- [ ] Section 4: the price for a sponsor
+- [ ] A Firebase project for Android notifications
 - [ ] Play one online game with a friend, and test the Android app
 - [ ] MTN (momodeveloper.mtn.com) and Airtel test keys: type them in Supabase, never in a chat
 - [ ] Company, lawyer, data protection office

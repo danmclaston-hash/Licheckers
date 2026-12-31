@@ -504,6 +504,43 @@ void main() {
     }
   });
 
+  test('a planned game starts when both friends are there, once', () async {
+    PlannedMatch at(String id, Duration from) => PlannedMatch(id, 'u1', 'u2', 'russian', 5, 3, true,
+        DateTime.now().add(from));
+    store.matches.addAll({
+      'm1': at('m1', const Duration(minutes: 5)),
+      'early': at('early', const Duration(hours: 2)),
+      'late': at('late', const Duration(hours: -2)),
+    });
+    final a = await Client.connect(port, token: 'u1:Amina');
+    final b = await Client.connect(port, token: 'u2:Kato');
+    final x = await Client.connect(port, token: 'u3:Stranger');
+    x.send({'t': Msg.matchReady, 'id': 'm1'});
+    expect((await x.next(Msg.error))['code'], ErrorCode.noSuchMatch);
+    a.send({'t': Msg.matchReady, 'id': 'early'});
+    expect((await a.next(Msg.error))['code'], ErrorCode.matchTooEarly);
+    a.send({'t': Msg.matchReady, 'id': 'late'});
+    expect((await a.next(Msg.error))['code'], ErrorCode.noSuchMatch);
+
+    a.send({'t': Msg.matchReady, 'id': 'm1'});
+    expect((await a.next(Msg.matchWaiting))['id'], 'm1');
+    a.send({'t': Msg.matchLeave, 'id': 'm1'}); // went away again
+    b.send({'t': Msg.matchReady, 'id': 'm1'});
+    await b.next(Msg.matchWaiting);
+    a.send({'t': Msg.matchReady, 'id': 'm1'});
+    final g = GameSnapshot.fromJson((await a.next(Msg.gameState))['game'] as Map<String, dynamic>);
+    await b.next(Msg.gameState);
+    expect((g.variant, g.baseMin, g.rated), ('russian', 5, true));
+    expect(g.voice, [false, false]);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(store.played['m1'], g.id);
+    b.send({'t': Msg.matchReady, 'id': 'm1'});
+    expect((await b.next(Msg.error))['code'], ErrorCode.noSuchMatch, reason: 'played once');
+    for (final c in [a, b, x]) {
+      await c.close();
+    }
+  });
+
   test('tournament: not showing up loses; nobody can dodge an opponent', () async {
     store.tournaments.add(TournamentSpec(
       id: 't3', name: 'No Show', variant: 'english', format: 'arena',

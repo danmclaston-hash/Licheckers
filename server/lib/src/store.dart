@@ -72,6 +72,21 @@ class TournamentPlace {
   const TournamentPlace(this.userId, this.rank, this.points);
 }
 
+/// A game two friends agreed to play (table matches).
+class PlannedMatch {
+  final String id, from, to, variant;
+  final int baseMin, incSec;
+  final bool rated;
+  final DateTime startsAt;
+  const PlannedMatch(this.id, this.from, this.to, this.variant, this.baseMin,
+      this.incSec, this.rated, this.startsAt);
+
+  factory PlannedMatch.fromRow(Map<String, dynamic> r) => PlannedMatch(
+      r['id'] as String, r['from_user'] as String, r['to_user'] as String,
+      r['variant'] as String, (r['base_min'] as num).toInt(), (r['inc_sec'] as num).toInt(),
+      r['rated'] == true, DateTime.parse(r['starts_at'] as String));
+}
+
 /// Where the server keeps ratings and finished games.
 abstract interface class Store {
   Future<Rating> rating(String userId, String key);
@@ -84,6 +99,10 @@ abstract interface class Store {
   /// Final standings: the database pays prizes from these places.
   Future<void> finishTournament(String tournamentId, List<TournamentPlace> places);
 
+  /// A planned game both friends said yes to, not played yet.
+  Future<PlannedMatch?> match(String id);
+  Future<void> matchPlayed(String id, String gameId);
+
   /// Tournaments starting within a day, or running now.
   Future<List<TournamentSpec>> upcomingTournaments();
 }
@@ -95,6 +114,14 @@ class MemoryStore implements Store {
   final entries = <String, Set<String>>{};
   final finished = <String, List<TournamentPlace>>{};
   final tournaments = <TournamentSpec>[];
+  final matches = <String, PlannedMatch>{};
+  final played = <String, String>{};
+
+  @override
+  Future<PlannedMatch?> match(String id) async => played.containsKey(id) ? null : matches[id];
+
+  @override
+  Future<void> matchPlayed(String id, String gameId) async => played[id] = gameId;
 
   @override
   Future<List<TournamentSpec>> upcomingTournaments() async => tournaments;
@@ -186,6 +213,24 @@ class SupabaseStore implements Store {
     final res = await _http.post(_rest('games'),
         headers: _h, body: jsonEncode(g.toRow()));
     _check(res, 'save game');
+  }
+
+  @override
+  Future<PlannedMatch?> match(String id) async {
+    if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) return null;
+    final r = await _http.get(
+        _rest('matches', {'id': 'eq.$id', 'status': 'eq.accepted', 'select': '*'}),
+        headers: _h);
+    _check(r, 'read match');
+    final rows = jsonDecode(r.body) as List;
+    return rows.isEmpty ? null : PlannedMatch.fromRow(rows.first as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> matchPlayed(String id, String gameId) async {
+    final r = await _http.patch(_rest('matches', {'id': 'eq.$id'}),
+        headers: _h, body: jsonEncode({'status': 'played', 'game_id': gameId}));
+    _check(r, 'close match');
   }
 
   @override

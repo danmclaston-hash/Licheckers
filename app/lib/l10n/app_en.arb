@@ -1423,5 +1423,89 @@
   "piece_caps": "Bottle tops",
   "boardView": "Board view",
   "viewFlat": "From above",
-  "view3d": "3D"
+  "view3d": "3D",
+  "friends": "Friends",
+  "findPlayer": "Find a player by name",
+  "askFriend": "Ask to be friends",
+  "wantsFriend": "Wants to be your friend",
+  "waitingAnswer": "Waiting for an answer",
+  "noFriends": "No friends yet. Find a player by name above.",
+  "noPlayerFound": "Nobody has a name that starts like this",
+  "playNow": "Play now",
+  "planGame": "Plan a game",
+  "unfriend": "Remove friend",
+  "blockPlayer": "Block",
+  "blockWhy": "This player can no longer ask you for anything. They are not told.",
+  "unblock": "Unblock",
+  "blockedPlayers": "Blocked players",
+  "plannedGames": "Planned games",
+  "wantsPlayNow": "{name} wants to play now",
+  "@wantsPlayNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameWith": "Game with {name}",
+  "@gameWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAndTime": "Day and time",
+  "localTime": "Your local time. {name} sees it in their own local time.",
+  "@localTime": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestSent": "Sent. You see the answer here.",
+  "goPlay": "Go to the game",
+  "waitingFor": "Waiting for {name}. The game starts as soon as you are both here.",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelGame": "Cancel this game",
+  "notifyOn": "Tell me about requests and games",
+  "notifySub": "A message 10 minutes before a planned game, and when it starts",
+  "notifyActive": "Notifications are on for this device",
+  "notifyBlocked": "Notifications are blocked. Allow them for this site in the settings of your browser.",
+  "notifyInstall": "For notifications on iPhone, add Licheckers to the Home Screen first",
+  "errTimeWindow": "Choose a time from 5 minutes to 60 days from now",
+  "errTooManyAsks": "You have too many open requests",
+  "ratedGame": "Rated game",
+  "leaderboard": "Leaderboard",
+  "noLeaders": "Nobody has a settled rating here yet. Play rated games to be the first.",
+  "tooEarly": "Come back from 10 minutes before the time",
+  "sponsorLink": "Website of the sponsor (optional)",
+  "sponsorLinkBad": "Write the whole website address. It starts with https://",
+  "sponsorWaiting": "The sponsor waits for approval. Players do not see it yet.",
+  "sponsorRefused": "The sponsor was refused: {why}. The sponsor fee is back in your wallet.",
+  "@sponsorRefused": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "sponsorNumbers": "Seen by {seen} players, opened by {tapped}",
+  "@sponsorNumbers": {
+    "placeholders": {
+      "seen": {
+        "type": "String"
+      },
+      "tapped": {
+        "type": "String"
+      }
+    }
+  }
 }

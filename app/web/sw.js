@@ -69,3 +69,33 @@ self.addEventListener('fetch', (event) => {
     return (await cache.match(keyOf(path))) || fetch(request);
   })());
 });
+
+// ---- Notifications (supabase/functions/notify) ----
+
+self.addEventListener('push', (event) => {
+  const m = event.data ? event.data.json() : {};
+  event.waitUntil((async () => {
+    const pages = await self.clients.matchAll({ type: 'window' });
+    for (const page of pages) page.postMessage({ notice: true });
+    await self.registration.showNotification(m.title || 'Licheckers', {
+      body: m.body,
+      tag: m.tag,
+      renotify: Boolean(m.tag),
+      icon: 'icons/Icon-192.png',
+      data: { open: m.open || '' },
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const { open } = event.notification.data;
+  event.waitUntil((async () => {
+    const [page] = await self.clients.matchAll({ type: 'window' });
+    if (page) {
+      page.postMessage({ notice: true, open });
+      return page.focus();
+    }
+    return self.clients.openWindow(open ? `${ROOT}?open=${open}` : ROOT);
+  })());
+});

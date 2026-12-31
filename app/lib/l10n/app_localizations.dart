@@ -4345,6 +4345,240 @@ abstract class L {
   /// In en, this message translates to:
   /// **'3D'**
   String get view3d;
+
+  /// No description provided for @friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friends;
+
+  /// No description provided for @findPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a player by name'**
+  String get findPlayer;
+
+  /// No description provided for @askFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to be friends'**
+  String get askFriend;
+
+  /// No description provided for @wantsFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to be your friend'**
+  String get wantsFriend;
+
+  /// No description provided for @waitingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get waitingAnswer;
+
+  /// No description provided for @noFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Find a player by name above.'**
+  String get noFriends;
+
+  /// No description provided for @noPlayerFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has a name that starts like this'**
+  String get noPlayerFound;
+
+  /// No description provided for @playNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Play now'**
+  String get playNow;
+
+  /// No description provided for @planGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a game'**
+  String get planGame;
+
+  /// No description provided for @unfriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get unfriend;
+
+  /// No description provided for @blockPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockPlayer;
+
+  /// No description provided for @blockWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'This player can no longer ask you for anything. They are not told.'**
+  String get blockWhy;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @blockedPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked players'**
+  String get blockedPlayers;
+
+  /// No description provided for @plannedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned games'**
+  String get plannedGames;
+
+  /// No description provided for @wantsPlayNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to play now'**
+  String wantsPlayNow(String name);
+
+  /// No description provided for @gameWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Game with {name}'**
+  String gameWith(String name);
+
+  /// No description provided for @dayAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Day and time'**
+  String get dayAndTime;
+
+  /// No description provided for @localTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Your local time. {name} sees it in their own local time.'**
+  String localTime(String name);
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. You see the answer here.'**
+  String get requestSent;
+
+  /// No description provided for @goPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the game'**
+  String get goPlay;
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}. The game starts as soon as you are both here.'**
+  String waitingFor(String name);
+
+  /// No description provided for @cancelGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this game'**
+  String get cancelGame;
+
+  /// No description provided for @notifyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about requests and games'**
+  String get notifyOn;
+
+  /// No description provided for @notifySub.
+  ///
+  /// In en, this message translates to:
+  /// **'A message 10 minutes before a planned game, and when it starts'**
+  String get notifySub;
+
+  /// No description provided for @notifyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on for this device'**
+  String get notifyActive;
+
+  /// No description provided for @notifyBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked. Allow them for this site in the settings of your browser.'**
+  String get notifyBlocked;
+
+  /// No description provided for @notifyInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'For notifications on iPhone, add Licheckers to the Home Screen first'**
+  String get notifyInstall;
+
+  /// No description provided for @errTimeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time from 5 minutes to 60 days from now'**
+  String get errTimeWindow;
+
+  /// No description provided for @errTooManyAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open requests'**
+  String get errTooManyAsks;
+
+  /// No description provided for @ratedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated game'**
+  String get ratedGame;
+
+  /// No description provided for @leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboard;
+
+  /// No description provided for @noLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has a settled rating here yet. Play rated games to be the first.'**
+  String get noLeaders;
+
+  /// No description provided for @tooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back from 10 minutes before the time'**
+  String get tooEarly;
+
+  /// No description provided for @sponsorLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Website of the sponsor (optional)'**
+  String get sponsorLink;
+
+  /// No description provided for @sponsorLinkBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the whole website address. It starts with https://'**
+  String get sponsorLinkBad;
+
+  /// No description provided for @sponsorWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The sponsor waits for approval. Players do not see it yet.'**
+  String get sponsorWaiting;
+
+  /// No description provided for @sponsorRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The sponsor was refused: {why}. The sponsor fee is back in your wallet.'**
+  String sponsorRefused(String why);
+
+  /// No description provided for @sponsorNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen by {seen} players, opened by {tapped}'**
+  String sponsorNumbers(String seen, String tapped);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

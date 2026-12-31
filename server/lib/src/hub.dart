@@ -60,6 +60,9 @@ class Hub {
   final _roomRatings = <String, (Rating, Rating, String)>{};
   final _seeks = <String, List<_Seek>>{};
   final _challenges = <String, _Challenge>{};
+
+  /// Planned game -> the players who are here for it.
+  final _ready = <String, Set<String>>{};
   final tours = <String, LiveTournament>{};
   Timer? _tick;
   int _ticks = 0;
@@ -121,6 +124,9 @@ class Hub {
     for (final list in _seeks.values) {
       list.removeWhere((s) => s.who.id == who.id);
     }
+    for (final here in _ready.values) {
+      here.remove(who.id);
+    }
     for (final r in rooms.values) {
       if (!r.over && r.sideOf(who.id) != null) r.playerLeft(who.id);
     }
@@ -181,6 +187,11 @@ class Hub {
       case Msg.challengeCancel:
         final ch = _challenges[m['code']];
         if (ch != null && ch.by.id == who.id) _challenges.remove(ch.code);
+        return null;
+      case Msg.matchReady:
+        return _matchReady(c, who, m['id'] as String? ?? '');
+      case Msg.matchLeave:
+        _ready[m['id']]?.remove(who.id);
         return null;
       case Msg.move:
         final r = room();
@@ -409,6 +420,40 @@ class Hub {
     return null;
   }
 
+  /// A planned game may start from 10 minutes before its time until 30
+  /// minutes after it (the app shows the same window).
+  static const _early = Duration(minutes: 10), _late = Duration(minutes: 30);
+
+  /// "I am here for our game." It starts when both friends have said so.
+  Future<String?> _matchReady(Conn c, Identity who, String id) async {
+    final m = await store.match(id);
+    if (m == null || (who.id != m.from && who.id != m.to)) return ErrorCode.noSuchMatch;
+    if (!Variants.all.any((v) => v.id == m.variant)) return ErrorCode.noSuchMatch;
+    final now = DateTime.now();
+    if (now.isAfter(m.startsAt.add(_late))) return ErrorCode.noSuchMatch;
+    if (now.isBefore(m.startsAt.subtract(_early))) return ErrorCode.matchTooEarly;
+    final here = _ready.putIfAbsent(id, () => {})..add(who.id);
+    final other = who.id == m.from ? m.to : m.from;
+    final them = _byUser[other]?.firstOrNull?.who;
+    if (!here.contains(other) || them == null) {
+      c.send({'t': Msg.matchWaiting, 'id': id});
+      return null;
+    }
+    _ready.remove(id); // from here on nobody can start it a second time
+    final whiteFirst = _rng.nextBool();
+    final room = await _startGame(
+      variant: m.variant,
+      white: whiteFirst ? who : them,
+      black: whiteFirst ? them : who,
+      base: m.baseMin,
+      inc: m.incSec,
+      rated: m.rated,
+      withFriend: true,
+    );
+    unawaited(_safe(() => store.matchPlayed(id, room.id)));
+    return null;
+  }
+
   // ---------------------------------------------------------------------
   // Games
   // ---------------------------------------------------------------------
@@ -442,7 +487,7 @@ class Hub {
       incSec: inc,
       rated: rated && !white.guest && !black.guest,
       tournament: tournament,
-      canTalk: withFriend || tournament != null,
+      canTalk: withFriend || (tours[tournament]?.spec.voice ?? false),
       times: times,
       onEnd: _ended,
       toUser: toUser,

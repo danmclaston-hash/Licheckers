@@ -47,11 +47,12 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   final _pool = TextEditingController(text: '100000');
   final _sa = TextEditingController();
   final _sb = TextEditingController();
+  final _la = TextEditingController(), _lb = TextEditingController();
   double _whatIf = 30;
 
   @override
   void dispose() {
-    for (final c in [_name, _min, _max, _fee, _pool, _sa, _sb]) {
+    for (final c in [_name, _min, _max, _fee, _pool, _sa, _sb, _la, _lb]) {
       c.dispose();
     }
     super.dispose();
@@ -67,6 +68,8 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
         d.poolUgx = _n(_pool);
         d.sponsorA = _sa.text;
         d.sponsorB = _sb.text;
+        d.linkA = _la.text;
+        d.linkB = _lb.text;
         if (d.format == TFormat.swiss) {
           final m = d.maxRounds;
           if (m >= 3 && d.rounds > m) d.rounds = m;
@@ -263,14 +266,16 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     final r = Random.secure();
     final id = List.generate(online ? 8 : 5, (_) => chars[r.nextInt(chars.length)]).join();
     if (online) {
-      try {
-        await ref.read(tournamentApiProvider).create(id, d);
-      } on PostgrestException catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(e.message.contains('not enough money') ? l.notEnoughMoney : e.message)));
-        return;
-      }
+      var done = false;
+      await _run(() async {
+        try {
+          await ref.read(tournamentApiProvider).create(id, d);
+          done = true;
+        } on PostgrestException catch (e) {
+          _say(e.message.contains('not enough money') ? l.notEnoughMoney : e.message);
+        }
+      });
+      if (!done) return;
       if (!mounted) return;
       ref.invalidate(onlineTournamentsProvider);
       Navigator.of(context).pop();
@@ -673,6 +678,18 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     ]);
   }
 
+  Widget _linkField(TextEditingController c) => TextField(
+        controller: c,
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        decoration: InputDecoration(
+            labelText: context.l.sponsorLink,
+            hintText: 'https://',
+            errorText: linkOk(c.text) ? null : context.l.sponsorLinkBad,
+            border: const OutlineInputBorder()),
+        onChanged: (_) => _sync(),
+      );
+
   Widget _sponsor(ThemeData t) {
     final l = context.l;
     Widget colours(String current, Color? logoColour, void Function(String) pick) =>
@@ -740,6 +757,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               border: const OutlineInputBorder()),
           onChanged: (_) => _sync(),
         ),
+        _linkField(_la),
         _logoRow(t, true),
         colours(d.colourA, d.logoColourA, (c) => setState(() => d.colourA = c)),
         SwitchListTile(
@@ -758,6 +776,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
                 labelText: l.sponsor2Name, border: const OutlineInputBorder()),
             onChanged: (_) => _sync(),
           ),
+          _linkField(_lb),
           _logoRow(t, false),
           colours(d.colourB, d.logoColourB, (c) => setState(() => d.colourB = c)),
           SwitchListTile(
