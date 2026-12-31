@@ -49,7 +49,20 @@ jobs:
             echo "::notice::No signing key set: this is a test build."
             exit 0
           fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/owner.jks"
+          # Copying on a phone can add spaces, new lines or hidden characters.
+          text="$(printf %s "$KEYSTORE" | LC_ALL=C tr -cd 'A-Za-z0-9+/=')"
+          if ! printf %s "$text" | base64 -d > "$RUNNER_TEMP/owner.jks"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not complete: it has ${#text} characters. Copy the whole file again."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/owner.jks" -storepass:env PASSWORD -alias licheckers > "$RUNNER_TEMP/key.txt" 2>&1; then
+            if grep -qi "password was incorrect" "$RUNNER_TEMP/key.txt"; then
+              echo "::error::ANDROID_KEYSTORE_PASSWORD does not open the key. Copy the password again."
+            else
+              echo "::error::ANDROID_KEYSTORE_BASE64 is not the key (${#text} characters). Copy the whole file again."
+            fi
+            exit 1
+          fi
           {
             echo "ANDROID_KEYSTORE=$RUNNER_TEMP/owner.jks"
             echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD"
