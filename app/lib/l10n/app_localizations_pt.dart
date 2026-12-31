@@ -2251,6 +2251,10 @@ class LPt extends L {
       'As definições e os jogos offline ficam neste aparelho';
 
   @override
+  String get savedInAccount =>
+      'Definições, lições e problemas ficam guardados na sua conta';
+
+  @override
   String get welcomeBack => 'Bem-vindo de volta';
 
   @override

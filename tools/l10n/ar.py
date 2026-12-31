@@ -414,6 +414,7 @@ T.update({
 "deleteNotReady": "حذف الحسابات غير مفعّل بعد. حاول قريبًا.",
 "signOutAsk": "تسجيل الخروج من {name}؟",
 "signOutKeeps": "تبقى إعداداتك ومبارياتك دون إنترنت على هذا الجهاز",
+"savedInAccount": "تُحفظ الإعدادات والدروس والألغاز في حسابك",
 "welcomeBack": "أهلًا بعودتك",
 "continueGoogle": "المتابعة باستخدام Google",
 "orWithEmail": "أو بالبريد الإلكتروني",

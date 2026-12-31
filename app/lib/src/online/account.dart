@@ -126,11 +126,12 @@ class AccountNotifier extends Notifier<Account?> {
           .or('white_id.eq.${a.id},black_id.eq.${a.id}')
           .order('ended_at', ascending: false)
           .limit(1000),
+      sb.from('player_data').select('key, value'),
     ]);
     return {
       'email': a.email,
       'made_at': DateTime.now().toUtc().toIso8601String(),
-      for (final (i, k) in const ['profile', 'ratings', 'payout_details', 'wallet', 'payments', 'games'].indexed)
+      for (final (i, k) in const ['profile', 'ratings', 'payout_details', 'wallet', 'payments', 'games', 'settings_and_progress'].indexed)
         k: parts[i],
     };
   }

@@ -42,6 +42,7 @@ jobs:
             --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || env.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY }} \
             --dart-define=GAME_SERVER=${{ vars.GAME_SERVER || env.GAME_SERVER }}
+          dart run tool/offline.dart
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/build/web

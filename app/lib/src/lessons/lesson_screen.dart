@@ -14,7 +14,7 @@ import '../sounds.dart';
 import '../trainer.dart';
 import 'lessons.dart';
 
-/// Lessons you have finished, kept on this device.
+/// Lessons you have finished, kept on this device (and in the account).
 class LessonProgress extends Notifier<Set<String>> {
   static const _key = 'lessons.v1';
   @override
@@ -28,8 +28,10 @@ class LessonProgress extends Notifier<Set<String>> {
     }
   }
 
-  void finish(String id) {
-    state = {...state, id};
+  void finish(String id) => replace({...state, id});
+
+  void replace(Set<String> done) {
+    state = done;
     ref.read(prefsProvider).setString(_key, jsonEncode(state.toList()));
   }
 }

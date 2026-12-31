@@ -2248,6 +2248,10 @@ class LSw extends L {
       'Mipangilio na michezo ya nje ya mtandao inabaki kwenye kifaa hiki';
 
   @override
+  String get savedInAccount =>
+      'Mipangilio, masomo na mafumbo vinahifadhiwa kwenye akaunti yako';
+
+  @override
   String get welcomeBack => 'Karibu tena';
 
   @override

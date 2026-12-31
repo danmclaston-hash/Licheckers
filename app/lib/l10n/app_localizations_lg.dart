@@ -2258,6 +2258,10 @@ class LLg extends L {
       'Enteekateeka n\'emizannyo egitali gya mutimbagano bisigala ku kyuma kino';
 
   @override
+  String get savedInAccount =>
+      'Enteekateeka, amasomo n\'ebikokyo biterekebwa ku akawunti yo';
+
+  @override
   String get welcomeBack => 'Tukusanyukidde nate';
 
   @override

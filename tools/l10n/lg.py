@@ -416,6 +416,7 @@ T.update({
 "deleteNotReady": "Okusazaamu akawunti tekunnatandika. Gezaako nate mu bbanga ttono.",
 "signOutAsk": "Okufuluma mu {name}?",
 "signOutKeeps": "Enteekateeka n'emizannyo egitali gya mutimbagano bisigala ku kyuma kino",
+"savedInAccount": "Enteekateeka, amasomo n'ebikokyo biterekebwa ku akawunti yo",
 "welcomeBack": "Tukusanyukidde nate",
 "continueGoogle": "Genda mu maaso ne Google",
 "orWithEmail": "oba ne email",

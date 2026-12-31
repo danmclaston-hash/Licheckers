@@ -82,6 +82,19 @@
       s.style.opacity = '0';
       setTimeout(function () { s.remove(); }, 300);
     });
+    // Keep the app on the device once it runs (sw.js), so it opens without
+    // internet next time. Tell it which files this browser really used.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('flutter-first-frame', async function () {
+        try {
+          await navigator.serviceWorker.register('sw.js');
+          var ready = await navigator.serviceWorker.ready;
+          ready.active.postMessage({
+            used: performance.getEntriesByType('resource').map(function (e) { return e.name; }),
+          });
+        } catch (_) { /* Private mode or a full disk: the app works online. */ }
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

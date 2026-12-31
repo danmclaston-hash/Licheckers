@@ -414,6 +414,7 @@ T.update({
 "deleteNotReady": "Apagar contas ainda não está ligado. Tente de novo em breve.",
 "signOutAsk": "Terminar a sessão de {name}?",
 "signOutKeeps": "As definições e os jogos offline ficam neste aparelho",
+"savedInAccount": "Definições, lições e problemas ficam guardados na sua conta",
 "welcomeBack": "Bem-vindo de volta",
 "continueGoogle": "Continuar com o Google",
 "orWithEmail": "ou com e-mail",

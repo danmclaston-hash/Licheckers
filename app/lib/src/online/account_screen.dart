@@ -303,6 +303,17 @@ class ProfileScreen extends ConsumerWidget {
             Text(a.email,
                 textAlign: TextAlign.center,
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 10),
+            Text.rich(
+              TextSpan(children: [
+                WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(Icons.cloud_done_outlined, size: 16, color: t.colorScheme.primary)),
+                TextSpan(text: '  ${l.savedInAccount}'),
+              ]),
+              textAlign: TextAlign.center,
+              style: t.textTheme.bodySmall,
+            ),
             const SizedBox(height: 20),
             SettingsGroup(children: [
               SettingsRow(

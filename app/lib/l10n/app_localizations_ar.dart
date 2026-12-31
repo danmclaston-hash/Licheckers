@@ -2227,6 +2227,9 @@ class LAr extends L {
       'تبقى إعداداتك ومبارياتك دون إنترنت على هذا الجهاز';
 
   @override
+  String get savedInAccount => 'تُحفظ الإعدادات والدروس والألغاز في حسابك';
+
+  @override
   String get welcomeBack => 'أهلًا بعودتك';
 
   @override
