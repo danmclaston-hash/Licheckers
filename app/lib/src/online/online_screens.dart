@@ -17,6 +17,7 @@ import 'client.dart';
 import 'config.dart';
 import 'online_game.dart';
 import 'online_providers.dart';
+import 'voice.dart';
 
 /// Translated text for a server error code.
 String onlineError(L l, String code) => switch (code) {
@@ -444,14 +445,14 @@ class OnlineActions extends ConsumerWidget {
     final over = g.result != GameResult.ongoing;
     final banners = <Widget>[
       if (!over && g.drawBy == 1 - me)
-        _Banner(text: l.drawOffered, yes: () => g.answerDraw(true), no: () => g.answerDraw(false)),
+        ConsentBanner(text: l.drawOffered, yes: () => g.answerDraw(true), no: () => g.answerDraw(false)),
       if (!over && g.takebackBy == 1 - me)
-        _Banner(
+        ConsentBanner(
             text: l.takebackOffered,
             yes: () => g.answerTakeback(true),
             no: () => g.answerTakeback(false)),
       if (over && g.rematchBy == 1 - me)
-        _Banner(text: l.rematchOffered, yes: () => g.answerRematch(true), no: () => g.answerRematch(false)),
+        ConsentBanner(text: l.rematchOffered, yes: () => g.answerRematch(true), no: () => g.answerRematch(false)),
       if (g.claimAt != null && !over)
         _ClaimBanner(game: g),
       if (over && g.myRating != null)
@@ -549,6 +550,7 @@ class OnlineActions extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ...banners,
+        VoiceBar(game: g),
         row,
         if (over && g.game.moves.length >= 2 && !opponent.guest && ref.watch(accountProvider) != null)
           TextButton.icon(
@@ -594,10 +596,12 @@ class OnlineActions extends ConsumerWidget {
   static String _signed(int d) => d > 0 ? '+$d' : '$d';
 }
 
-class _Banner extends StatelessWidget {
+/// A question from the opponent with yes and no.
+class ConsentBanner extends StatelessWidget {
   final String text;
   final VoidCallback yes, no;
-  const _Banner({required this.text, required this.yes, required this.no});
+  const ConsentBanner(
+      {super.key, required this.text, required this.yes, required this.no});
 
   @override
   Widget build(BuildContext context) {

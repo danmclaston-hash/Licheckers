@@ -24,7 +24,7 @@ Future<HttpServer> serve(Hub hub, {int port = 8080, InternetAddress? address}) {
     hub.connected(c);
     channel.stream.listen(
       (data) {
-        if (data is String && data.length <= 8192) hub.receive(c, data);
+        if (data is String) hub.receive(c, data);
       },
       onDone: () => hub.disconnected(c),
       onError: (_) => hub.disconnected(c),

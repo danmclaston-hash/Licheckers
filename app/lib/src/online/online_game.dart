@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:checkers_core/checkers_core.dart';
@@ -57,6 +58,12 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   void Function(GameSound)? onSound;
 
+  /// Who allowed voice (white, black); null where voice is not possible.
+  List<bool>? voice;
+
+  /// A voice clip from the opponent arrived.
+  void Function(Uint8List clip)? onVoice;
+
   OnlineGame(this.client, GameSnapshot s,
       {List<Map<String, dynamic>> chat = const [], this.spectating = false}) {
     load(s, chat: chat);
@@ -81,6 +88,7 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
     _running = s.clockRunning;
     result = s.result;
     resultReason = s.reason;
+    voice = s.voice;
     resetInput();
     prevPosition = null;
     lastMove = game.moves.lastOrNull;
@@ -162,6 +170,10 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
             .add(Duration(milliseconds: (m['claimInMs'] as num).toInt()));
       case Msg.opponentBack:
         claimAt = null;
+      case Msg.voiceState:
+        voice = (m['on'] as List).cast<bool>();
+      case Msg.voiceClip:
+        onVoice?.call(base64Decode(m['data'] as String));
       case Msg.chatLine:
         chat.add(m);
         if (chat.length > 100) chat.removeAt(0);
@@ -329,6 +341,18 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   void say({String? text, String? preset}) =>
       client.send({'t': Msg.chat, 'game': id, 'text': ?text, 'preset': ?preset});
+
+  void allowVoice(bool on) => client.send({'t': Msg.voiceAllow, 'game': id, 'on': on});
+
+  /// "No" to a request to talk: the line goes away until they ask again.
+  void refuseVoice() {
+    voice = [false, false];
+    client.send({'t': Msg.voiceAllow, 'game': id, 'on': false});
+    notifyListeners();
+  }
+
+  void talk(Uint8List clip, int ms) =>
+      client.send({'t': Msg.voiceClip, 'game': id, 'ms': ms, 'data': base64Encode(clip)});
 
   /// The time control as a pool (for "new opponent" with the same clock).
   Pool get pool => Pool(snap.baseMin, snap.incSec);

@@ -10,12 +10,10 @@ export class GameHub {
   constructor(state, env) {
     this.storage = state.storage;
     this.sockets = new Map();
-    // First bring back the tournaments of before a restart, then open.
+    // First bring back the games and tournaments of before a restart, then open.
     state.blockConcurrencyWhile(async () => {
       const saved = {};
-      for (const [key, json] of await this.storage.list({ prefix: "tour:" })) {
-        saved[key.slice(5)] = JSON.parse(json);
-      }
+      for (const [key, json] of await this.storage.list()) saved[key] = JSON.parse(json);
       this.start(env, saved);
     });
   }
@@ -38,11 +36,13 @@ export class GameHub {
         }
       },
       JSON.stringify(saved),
-      (id, json) => {
-        if (json == null) return void this.storage.delete(`tour:${id}`);
-        this.storage.put(`tour:${id}`, json);
+      (key, json) => {
+        // A game must go on even when saving fails (for example at a limit).
+        const failed = (e) => console.error("keep", key, e);
+        if (json == null) return void this.storage.delete(key).catch(failed);
+        this.storage.put(key, json).catch(failed);
         // Wake up even if every player leaves, so the prizes are paid.
-        this.storage.setAlarm(Date.now() + 60_000);
+        if (key.startsWith("tour:")) this.storage.setAlarm(Date.now() + 60_000).catch(failed);
       },
     );
   }

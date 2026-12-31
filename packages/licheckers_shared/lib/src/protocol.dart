@@ -27,6 +27,8 @@ abstract final class Msg {
   static const rematchAnswer = 'rematch.answer'; // {game, yes}
   static const claimWin = 'claim.win'; // {game} after the opponent left
   static const chat = 'chat'; // {game, text?, preset?}
+  static const voiceAllow = 'voice.allow'; // {game, on}: let us talk, or stop
+  static const voiceClip = 'voice.clip'; // {game, ms, data}; also sent to the opponent
   static const watch = 'watch'; // {game}
   static const unwatch = 'unwatch'; // {game}
   static const tv = 'tv'; // {variant?} -> the best game being played now
@@ -50,6 +52,7 @@ abstract final class Msg {
   static const opponentGone = 'opponent.gone'; // {game, claimInMs}
   static const opponentBack = 'opponent.back'; // {game}
   static const chatLine = 'chat.line'; // {game, from, text?, preset?}
+  static const voiceState = 'voice.state'; // {game, on: [white, black]}
   static const tvGame = 'tv.game'; // {game: GameSnapshot}
   static const tourState = 'tour.state'; // {tour}
   static const lobby = 'lobby'; // {players, games}
@@ -61,6 +64,14 @@ abstract final class Msg {
 /// must not gain time by pretending to be slow.
 const maxLagCredit = 500;
 
+/// The longest message the server reads (characters), and the longest with a
+/// voice clip in it. Longer ones are dropped.
+const maxMessageLength = 8192, maxVoiceMessageLength = 160000;
+
+/// Hold to talk: one clip is at most this long. Sound is passed on to the
+/// opponent and never kept.
+const maxVoiceClip = Duration(seconds: 15);
+
 /// Error codes the server can send. The app translates them.
 abstract final class ErrorCode {
   static const badMessage = 'bad_message';
@@ -71,6 +82,7 @@ abstract final class ErrorCode {
   static const noSuchChallenge = 'no_such_challenge';
   static const ownChallenge = 'own_challenge';
   static const chatMuted = 'chat_muted';
+  static const voiceOff = 'voice_off';
   static const tooFast = 'too_fast';
   static const noSuchTournament = 'no_such_tournament';
   static const tournamentFull = 'tournament_full';
@@ -176,6 +188,10 @@ class GameSnapshot {
   final bool clockRunning;
   final GameResult result;
   final String? reason;
+
+  /// Has white, has black, allowed voice? Null where voice is not possible
+  /// (it is for games with a friend and tournaments, not with strangers).
+  final List<bool>? voice;
   const GameSnapshot({
     required this.id,
     required this.variant,
@@ -191,6 +207,7 @@ class GameSnapshot {
     this.tournament,
     this.result = GameResult.ongoing,
     this.reason,
+    this.voice,
   });
 
   Map<String, Object?> toJson() => {
@@ -208,6 +225,7 @@ class GameSnapshot {
         'running': clockRunning,
         'result': result.name,
         if (reason != null) 'reason': reason,
+        if (voice != null) 'voice': voice,
       };
 
   factory GameSnapshot.fromJson(Map<String, dynamic> j) => GameSnapshot(
@@ -228,6 +246,7 @@ class GameSnapshot {
         clockRunning: j['running'] == true,
         result: GameResult.values.byName(j['result'] as String? ?? 'ongoing'),
         reason: j['reason'] as String?,
+        voice: (j['voice'] as List?)?.cast<bool>(),
       );
 
   /// Rebuild the full game (every move checked by the rules again).

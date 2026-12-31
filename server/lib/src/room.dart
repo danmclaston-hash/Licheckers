@@ -36,6 +36,11 @@ class Room {
   final String? tournament;
   final RoomTimes times;
 
+  /// Voice may be used here, when both players allow it: games with a
+  /// friend and tournaments.
+  final bool canTalk;
+  final voiceOn = [false, false];
+
   /// Called once when the game ends.
   final void Function(Room room) onEnd;
 
@@ -48,6 +53,9 @@ class Room {
   final spectators = <Conn>{};
   final chat = <Map<String, Object?>>[];
   final _limit = [ChatLimiter(), ChatLimiter()];
+  final _voiceLimit = [
+    for (var i = 0; i < 2; i++) ChatLimiter(perWindow: 8, window: const Duration(seconds: 60)),
+  ];
 
   /// Thinking time of each side's moves, in tenths of a second, by the
   /// server's own clock (for the fair play checks).
@@ -80,10 +88,50 @@ class Room {
     required this.toUser,
     required this.isOnline,
     this.tournament,
+    this.canTalk = false,
     this.times = const RoomTimes(),
   })  : game = Game(rules),
         left = [baseMin * 60000, baseMin * 60000] {
     _armFirstMove();
+  }
+
+  /// Everything needed to go on after the server restarts (every new release
+  /// restarts it).
+  Map<String, Object?> save() => {
+        'id': id,
+        'variant': rules.id,
+        'white': white.toJson(),
+        'black': black.toJson(),
+        'base': baseMin,
+        'inc': incSec,
+        'rated': rated,
+        'tour': ?tournament,
+        'talk': canTalk,
+        'voice': voiceOn,
+        'moves': [for (final m in game.moves) encodeMove(m)],
+        'left': left,
+        'thinking': thinking,
+        'at': DateTime.now().millisecondsSinceEpoch,
+      };
+
+  /// Go on with a saved game. The time of the move that was being thought
+  /// about starts again: nobody pays for our restart. Both players count as
+  /// away until they are back.
+  void restore(Map<String, dynamic> m) {
+    for (final e in (m['moves'] as List).cast<List<dynamic>>()) {
+      final mv = [for (final s in e) (s as num).toInt()];
+      final move = findMove(game.legal, mv.first, mv.sublist(1));
+      if (move == null || !game.play(move)) throw const FormatException('saved game');
+    }
+    for (final side in const [white_, black_]) {
+      left[side] = ((m['left'] as List)[side] as num).toInt();
+      thinking[side].addAll([for (final t in (m['thinking'] as List)[side] as List) (t as num).toInt()]);
+      voiceOn[side] = (m['voice'] as List)[side] == true;
+      _goneSince[side] = DateTime.now();
+    }
+    if (clockRunning) _turnStart = DateTime.now();
+    _armFirstMove();
+    _armFlag();
   }
 
   bool get over => result != GameResult.ongoing;
@@ -125,6 +173,7 @@ class Room {
         clockRunning: clockRunning,
         result: result,
         reason: reason,
+        voice: canTalk ? voiceOn : null,
       );
 
   /// Send to both players and everyone watching.
@@ -356,6 +405,28 @@ class Room {
     chat.add(line);
     if (chat.length > 100) chat.removeAt(0);
     broadcast(line);
+    return null;
+  }
+
+  // ---- voice (hold to talk) ----
+
+  /// Say yes to voice, or stop it. It works only while both say yes.
+  String? allowVoice(String userId, bool on) {
+    final side = sideOf(userId);
+    if (side == null || !canTalk) return ErrorCode.voiceOff;
+    voiceOn[side] = on;
+    broadcast({'t': Msg.voiceState, 'game': id, 'on': voiceOn});
+    return null;
+  }
+
+  /// Pass one clip on to the opponent. Watchers never hear it, and it is not
+  /// kept anywhere.
+  String? talk(String userId, String data, int ms) {
+    final side = sideOf(userId);
+    if (side == null || !canTalk || !voiceOn[white_] || !voiceOn[black_]) return ErrorCode.voiceOff;
+    if (data.isEmpty || ms <= 0 || ms > maxVoiceClip.inMilliseconds + 1000) return ErrorCode.badMessage;
+    if (!_voiceLimit[side].allow()) return ErrorCode.tooFast;
+    toUser(idOf(1 - side), {'t': Msg.voiceClip, 'game': id, 'ms': ms, 'data': data});
     return null;
   }
 

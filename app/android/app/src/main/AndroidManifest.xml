@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Online games, accounts and the wallet. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Hold to talk, only after the player says yes. Phones without a
+         microphone can still install the app. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="Licheckers"
         android:name="${applicationName}"

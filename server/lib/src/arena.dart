@@ -74,8 +74,8 @@ class LiveTournament {
   LiveTournament(this.spec);
 
   /// Everything needed to go on after the server restarts (every new
-  /// release restarts it). Games being played at that moment are lost; those
-  /// players are simply paired again.
+  /// release restarts it). The games being played are saved by themselves
+  /// (Room.save).
   Map<String, Object?> save() => {
         'status': status.name,
         'round': round,

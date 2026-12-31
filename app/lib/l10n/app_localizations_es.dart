@@ -2395,4 +2395,42 @@ class LEs extends L {
 
   @override
   String get privacyPolicySub => 'Qué guardamos, por qué y tus derechos';
+
+  @override
+  String get voiceTalk => 'Hablar por voz';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name quiere hablar por voz';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'Esperando a que $name acepte la voz';
+  }
+
+  @override
+  String get voiceHold => 'Mantén para hablar';
+
+  @override
+  String get voiceSpeak => 'Habla. Suelta para enviar.';
+
+  @override
+  String get voiceStop => 'Quitar la voz';
+
+  @override
+  String get voiceNoMic =>
+      'El micrófono está bloqueado. Permítelo en los ajustes del navegador o del teléfono.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name está hablando';
+  }
+
+  @override
+  String get voiceSetting => 'Voz con amigos y en torneos';
+
+  @override
+  String get voiceSettingSub =>
+      'Los dos jugadores deben aceptar en cada partida. El sonido nunca se guarda.';
 }

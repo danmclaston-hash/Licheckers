@@ -4231,6 +4231,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'What we keep, why, and your rights'**
   String get privacyPolicySub;
+
+  /// No description provided for @voiceTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk by voice'**
+  String get voiceTalk;
+
+  /// No description provided for @voiceAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to talk by voice'**
+  String voiceAsks(String name);
+
+  /// No description provided for @voiceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until {name} says yes to voice'**
+  String voiceWaiting(String name);
+
+  /// No description provided for @voiceHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get voiceHold;
+
+  /// No description provided for @voiceSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak. Let go to send.'**
+  String get voiceSpeak;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn voice off'**
+  String get voiceStop;
+
+  /// No description provided for @voiceNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is blocked. Allow it in the settings of your browser or phone.'**
+  String get voiceNoMic;
+
+  /// No description provided for @voiceTalking.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is talking'**
+  String voiceTalking(String name);
+
+  /// No description provided for @voiceSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice with friends and in tournaments'**
+  String get voiceSetting;
+
+  /// No description provided for @voiceSettingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Both players must say yes in each game. Sound is never kept.'**
+  String get voiceSettingSub;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -32,15 +32,16 @@ class _Challenge {
       this.colour, this.created);
 }
 
-/// Keeps live tournaments outside the server's memory, so a restart does not
-/// lose them. On Cloudflare this is the Durable Object's own storage.
-class TourKeeper {
-  /// What was saved before this start: tournament id -> [LiveTournament.save].
+/// Keeps live games and tournaments outside the server's memory, so a restart
+/// does not lose them. On Cloudflare this is the Durable Object's own storage.
+class Keeper {
+  /// What was saved before this start: "tour:id" -> [LiveTournament.save],
+  /// "room:id" -> [Room.save] with the ratings before the game.
   final Map<String, dynamic> saved;
 
-  /// Save (or with null, forget) one tournament.
-  final void Function(String id, String? json) keep;
-  const TourKeeper(this.saved, this.keep);
+  /// Save (or with null, forget) one of them.
+  final void Function(String key, String? json) keep;
+  const Keeper(this.saved, this.keep);
 }
 
 /// The heart of the server: who is connected, the lobby, every game and
@@ -50,7 +51,7 @@ class Hub {
   final Store store;
   final RoomTimes times;
   final bool allowGuests;
-  final TourKeeper? keeper;
+  final Keeper? keeper;
   final _rng = Random.secure();
 
   final _conns = <Conn>{};
@@ -73,6 +74,7 @@ class Hub {
 
   /// Start the once-a-second housekeeping (pairing, tournaments).
   void start() {
+    _restoreRooms();
     _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
     unawaited(refreshTournaments());
   }
@@ -129,6 +131,10 @@ class Hub {
 
   /// Handle one text message from [c].
   Future<void> receive(Conn c, String text) async {
+    if (text.length > maxMessageLength &&
+        (text.length > maxVoiceMessageLength || !text.startsWith('{"t":"${Msg.voiceClip}"'))) {
+      return;
+    }
     if (!c.allow()) return c.send({'t': Msg.error, 'code': ErrorCode.tooFast});
     Map<String, dynamic> m;
     try {
@@ -180,8 +186,10 @@ class Hub {
         final r = room();
         if (r == null) return ErrorCode.noSuchGame;
         final mv = (m['move'] as List).cast<num>().map((e) => e.toInt()).toList();
-        return r.move(who.id, (m['ply'] as num).toInt(), mv.first, mv.sublist(1),
+        final no = r.move(who.id, (m['ply'] as num).toInt(), mv.first, mv.sublist(1),
             lagMs: c.lagMs);
+        if (no == null) _keepRoom(r);
+        return no;
       case Msg.resign:
         return room()?.resign(who.id) ?? ErrorCode.noSuchGame;
       case Msg.abort:
@@ -193,8 +201,11 @@ class Hub {
       case Msg.takebackOffer:
         return room()?.offerTakeback(who.id) ?? ErrorCode.noSuchGame;
       case Msg.takebackAnswer:
-        return room()?.answerTakeback(who.id, m['yes'] == true) ??
-            ErrorCode.noSuchGame;
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        final no = r.answerTakeback(who.id, m['yes'] == true);
+        if (no == null) _keepRoom(r);
+        return no;
       case Msg.rematchOffer:
         return _rematch(who, room(), yes: true);
       case Msg.rematchAnswer:
@@ -205,6 +216,14 @@ class Hub {
         return room()?.say(who.id,
                 text: m['text'] as String?, preset: m['preset'] as String?) ??
             ErrorCode.noSuchGame;
+      case Msg.voiceAllow:
+        final r = room();
+        final no = r == null ? ErrorCode.noSuchGame : r.allowVoice(who.id, m['on'] == true);
+        if (no == null) _keepRoom(r!);
+        return no;
+      case Msg.voiceClip:
+        return room()?.talk(who.id, m['data'] as String, (m['ms'] as num).toInt()) ??
+            (room() == null ? ErrorCode.noSuchGame : null);
       case Msg.watch:
         final r = room();
         if (r == null) return ErrorCode.noSuchGame;
@@ -385,6 +404,7 @@ class Hub {
       base: ch.base,
       inc: ch.inc,
       rated: ch.rated && !who.guest,
+      withFriend: true,
     );
     return null;
   }
@@ -401,6 +421,7 @@ class Hub {
     required int inc,
     required bool rated,
     String? tournament,
+    bool withFriend = false,
   }) async {
     final perf = ratingKey(variant, speedOf(base, inc));
     final wr = white.guest ? const Rating() : await store.rating(white.id, perf);
@@ -421,6 +442,7 @@ class Hub {
       incSec: inc,
       rated: rated && !white.guest && !black.guest,
       tournament: tournament,
+      canTalk: withFriend || tournament != null,
       times: times,
       onEnd: _ended,
       toUser: toUser,
@@ -428,11 +450,70 @@ class Hub {
     );
     rooms[id] = room;
     _roomRatings[id] = (wr, br, perf);
+    _keepRoom(room);
     room.sendState();
     return room;
   }
 
+  void _keepRoom(Room r) {
+    final k = keeper, rr = _roomRatings[r.id];
+    if (k == null || r.over || rr == null) return;
+    k.keep('room:${r.id}', jsonEncode({
+      ...r.save(),
+      'ratings': [for (final x in [rr.$1, rr.$2]) [x.rating, x.deviation, x.volatility, x.games]],
+    }));
+  }
+
+  /// A game saved longer ago than this is not picked up again: the players
+  /// are long gone.
+  static const _tooOld = Duration(minutes: 30);
+
+  /// The games that were being played when the server stopped.
+  void _restoreRooms() {
+    final k = keeper;
+    if (k == null) return;
+    for (final key in k.saved.keys.where((x) => x.startsWith('room:')).toList()) {
+      final m = k.saved.remove(key) as Map<String, dynamic>;
+      try {
+        final age = DateTime.now().millisecondsSinceEpoch - (m['at'] as num).toInt();
+        if (age > _tooOld.inMilliseconds) throw const FormatException('too old');
+        final white = PlayerInfo.fromJson(m['white'] as Map<String, dynamic>);
+        final black = PlayerInfo.fromJson(m['black'] as Map<String, dynamic>);
+        Rating rating(int side) {
+          final r = ((m['ratings'] as List)[side] as List).cast<num>();
+          return Rating(rating: r[0].toDouble(), deviation: r[1].toDouble(),
+              volatility: r[2].toDouble(), games: r[3].toInt());
+        }
+        final base = m['base'] as int, inc = m['inc'] as int;
+        final room = Room(
+          id: m['id'] as String,
+          rules: Variants.byId(m['variant'] as String),
+          whiteId: Identity(white.id, white.name, guest: white.guest),
+          blackId: Identity(black.id, black.name, guest: black.guest),
+          white: white,
+          black: black,
+          baseMin: base,
+          incSec: inc,
+          rated: m['rated'] == true,
+          tournament: m['tour'] as String?,
+          canTalk: m['talk'] == true,
+          times: times,
+          onEnd: _ended,
+          toUser: toUser,
+          isOnline: isOnline,
+        )..restore(m);
+        rooms[room.id] = room;
+        _roomRatings[room.id] =
+            (rating(0), rating(1), ratingKey(room.rules.id, speedOf(base, inc)));
+      } catch (e) {
+        print('saved game $key not restored: $e');
+        k.keep(key, null);
+      }
+    }
+  }
+
   void _ended(Room r) {
+    keeper?.keep('room:${r.id}', null);
     final score = switch (r.result) {
       GameResult.whiteWins => 1.0,
       GameResult.blackWins => 0.0,
@@ -526,6 +607,7 @@ class Hub {
         base: r.baseMin,
         inc: r.incSec,
         rated: r.rated,
+        withFriend: r.canTalk,
       );
       return null;
     }
@@ -559,8 +641,14 @@ class Hub {
       for (final s in await store.upcomingTournaments()) {
         tours.putIfAbsent(s.id, () {
           final t = LiveTournament(s);
-          final before = keeper?.saved.remove(s.id);
+          final before = keeper?.saved.remove('tour:${s.id}');
           if (before is Map<String, dynamic>) t.restore(before);
+          // The restored games of this tournament go on.
+          for (final r in rooms.values) {
+            if (r.tournament != s.id || r.over) continue;
+            t.playing[r.whiteId.id] = r.id;
+            t.playing[r.blackId.id] = r.id;
+          }
           return t;
         });
       }
@@ -588,7 +676,7 @@ class Hub {
   }
 
   void _sendTour(LiveTournament t) {
-    if (!t.recorded) keeper?.keep(t.spec.id, jsonEncode(t.save()));
+    if (!t.recorded) keeper?.keep('tour:${t.spec.id}', jsonEncode(t.save()));
     final msg = {'t': Msg.tourState, 'tour': t.toJson()};
     for (final c in _conns) {
       if (c.watchingTours.contains(t.spec.id)) c.send(msg);
@@ -602,7 +690,7 @@ class Hub {
           for (final s in t.finalPlaces()) TournamentPlace(s.entrant.id, s.rank, s.points)
         ]);
         t.recorded = true;
-        keeper?.keep(t.spec.id, null);
+        keeper?.keep('tour:${t.spec.id}', null);
       });
 
   /// Once a second: pair seekers whose allowed gap has grown, start

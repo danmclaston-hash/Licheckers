@@ -20,8 +20,8 @@ extension type _Env._(JSObject _) implements JSObject {
   external JSString? get SUPABASE_SERVICE_KEY;
 }
 
-/// [saved]: the tournaments kept before a restart, as JSON. [keep] saves one
-/// (or forgets it, with null).
+/// [saved]: the games and tournaments kept before a restart, as JSON. [keep]
+/// saves one (or forgets it, with null).
 void _start(_Env env, JSFunction send, JSFunction close, JSString saved, JSFunction keep) {
   if (_hub != null) return;
   final url = env.SUPABASE_URL?.toDart ?? '';
@@ -33,8 +33,8 @@ void _start(_Env env, JSFunction send, JSFunction close, JSString saved, JSFunct
     // still work; ratings and results are then kept only in memory.
     auth: url.isEmpty ? DevAuthenticator() : SupabaseAuthenticator(url, anon, client: client),
     store: service.isEmpty ? MemoryStore() : SupabaseStore(url, service, client: client),
-    keeper: TourKeeper(jsonDecode(saved.toDart) as Map<String, dynamic>,
-        (id, json) => keep.callAsFunction(null, id.toJS, json?.toJS)),
+    keeper: Keeper(jsonDecode(saved.toDart) as Map<String, dynamic>,
+        (key, json) => keep.callAsFunction(null, key.toJS, json?.toJS)),
   )..start();
   _send = (id, text) => send.callAsFunction(null, id.toJS, text.toJS);
   _close = (id) => close.callAsFunction(null, id.toJS);
@@ -52,8 +52,7 @@ void _open(JSString id) {
 
 void _message(JSString id, JSString text) {
   final c = _conns[id.toDart];
-  final t = text.toDart;
-  if (c != null && t.length <= 8192) _hub!.receive(c, t);
+  if (c != null) _hub!.receive(c, text.toDart);
 }
 
 void _closed(JSString id) {

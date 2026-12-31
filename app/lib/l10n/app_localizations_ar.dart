@@ -2364,4 +2364,42 @@ class LAr extends L {
 
   @override
   String get privacyPolicySub => 'ما نحتفظ به ولماذا، وحقوقك';
+
+  @override
+  String get voiceTalk => 'تحدّث بالصوت';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name يريد التحدث بالصوت';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'في انتظار موافقة $name على الصوت';
+  }
+
+  @override
+  String get voiceHold => 'اضغط مطولًا للتحدث';
+
+  @override
+  String get voiceSpeak => 'تحدّث. ارفع إصبعك للإرسال.';
+
+  @override
+  String get voiceStop => 'إيقاف الصوت';
+
+  @override
+  String get voiceNoMic =>
+      'الميكروفون محظور. اسمح به في إعدادات المتصفح أو الهاتف.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name يتحدث';
+  }
+
+  @override
+  String get voiceSetting => 'الصوت مع الأصدقاء وفي البطولات';
+
+  @override
+  String get voiceSettingSub =>
+      'يجب أن يوافق اللاعبان في كل مباراة. لا يُحفظ الصوت أبدًا.';
 }

@@ -2391,4 +2391,42 @@ class LPt extends L {
 
   @override
   String get privacyPolicySub => 'O que guardamos, porquê, e os seus direitos';
+
+  @override
+  String get voiceTalk => 'Falar por voz';
+
+  @override
+  String voiceAsks(String name) {
+    return '$name quer falar por voz';
+  }
+
+  @override
+  String voiceWaiting(String name) {
+    return 'Esperando $name aceitar a voz';
+  }
+
+  @override
+  String get voiceHold => 'Segure para falar';
+
+  @override
+  String get voiceSpeak => 'Fale. Solte para enviar.';
+
+  @override
+  String get voiceStop => 'Desligar a voz';
+
+  @override
+  String get voiceNoMic =>
+      'O microfone está bloqueado. Permita-o nas configurações do navegador ou do telefone.';
+
+  @override
+  String voiceTalking(String name) {
+    return '$name está falando';
+  }
+
+  @override
+  String get voiceSetting => 'Voz com amigos e em torneios';
+
+  @override
+  String get voiceSettingSub =>
+      'Os dois jogadores precisam aceitar em cada partida. O som nunca é guardado.';
 }

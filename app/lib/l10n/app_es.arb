@@ -687,5 +687,15 @@
   "reportOther": "Otra cosa",
   "reportThanks": "Gracias. Una persona revisará esta partida.",
   "privacyPolicy": "Política de privacidad",
-  "privacyPolicySub": "Qué guardamos, por qué y tus derechos"
+  "privacyPolicySub": "Qué guardamos, por qué y tus derechos",
+  "voiceTalk": "Hablar por voz",
+  "voiceAsks": "{name} quiere hablar por voz",
+  "voiceWaiting": "Esperando a que {name} acepte la voz",
+  "voiceHold": "Mantén para hablar",
+  "voiceSpeak": "Habla. Suelta para enviar.",
+  "voiceStop": "Quitar la voz",
+  "voiceNoMic": "El micrófono está bloqueado. Permítelo en los ajustes del navegador o del teléfono.",
+  "voiceTalking": "{name} está hablando",
+  "voiceSetting": "Voz con amigos y en torneos",
+  "voiceSettingSub": "Los dos jugadores deben aceptar en cada partida. El sonido nunca se guarda."
 }
