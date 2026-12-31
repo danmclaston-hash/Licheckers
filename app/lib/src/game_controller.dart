@@ -5,6 +5,7 @@ import 'package:checkers_core/checkers_core.dart';
 import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:licheckers_shared/licheckers_shared.dart' show PlayerInfo;
 
 import 'board_input.dart';
 import 'board_session.dart';
@@ -136,6 +137,9 @@ class GameController extends ChangeNotifier with BoardInput implements BoardSess
     if (s?.bot != null) return side == s!.humanSide ? l.you : s.bot!.name;
     return side == white ? l.white : l.black;
   }
+
+  @override
+  PlayerInfo? playerAccount(int side) => null;
 
   @override
   String? playerNote(L l, int side) {

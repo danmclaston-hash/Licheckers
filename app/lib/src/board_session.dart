@@ -1,5 +1,6 @@
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:licheckers_shared/licheckers_shared.dart' show PlayerInfo;
 
 import 'i18n.dart';
 
@@ -65,4 +66,7 @@ abstract interface class BoardSession implements Listenable {
 
   /// A line under the name (a rating, or the computer's level), or null.
   String? playerNote(L l, int side);
+
+  /// The account that plays [side] in an online game, or null.
+  PlayerInfo? playerAccount(int side);
 }

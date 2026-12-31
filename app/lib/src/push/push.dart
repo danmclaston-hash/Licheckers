@@ -43,6 +43,12 @@ class PushNotifier extends AsyncNotifier<PushState> {
     state = const AsyncData(PushState.on);
   }
 
+  /// The player switched them off on this device.
+  Future<void> disable() async {
+    await forget();
+    state = AsyncData(await device.state());
+  }
+
   /// This device gets no more messages for this account.
   Future<void> forget() async {
     try {

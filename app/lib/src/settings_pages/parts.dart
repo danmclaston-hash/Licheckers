@@ -75,9 +75,7 @@ class SettingsRow extends StatelessWidget {
       ),
       title: Text(title,
           style: TextStyle(fontWeight: FontWeight.w700, color: danger ? s.error : null)),
-      subtitle: sub == null
-          ? null
-          : Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: sub == null ? null : Text(sub!),
       trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right)),
       onTap: onTap,
     );

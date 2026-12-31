@@ -12,8 +12,9 @@ enum FriendState { friend, askedMe, askedThem, blocked }
 
 class Friend {
   final String id, name;
+  final String? avatar;
   final FriendState state;
-  const Friend(this.id, this.name, this.state);
+  const Friend(this.id, this.name, this.state, {this.avatar});
 }
 
 /// A game planned with a friend, or a request for one.
@@ -74,7 +75,8 @@ class Social {
 class Leader {
   final int place, rating, games;
   final String id, name;
-  const Leader(this.place, this.id, this.name, this.rating, this.games);
+  final String? avatar;
+  const Leader(this.place, this.id, this.name, this.rating, this.games, {this.avatar});
 }
 
 /// Every call is checked by the database (friends_matches_notices.sql).
@@ -93,16 +95,17 @@ class FriendsApi {
               'asked_me' => FriendState.askedMe,
               'asked_them' => FriendState.askedThem,
               _ => FriendState.blocked,
-            }),
+            },
+            avatar: r['avatar'] as String?),
     ], [
       for (final r in (games as List).cast<Map<String, dynamic>>()) PlannedGame.fromRow(r),
     ]);
   }
 
-  Future<List<(String id, String name)>> find(String start) async => [
+  Future<List<(String id, String name, String? avatar)>> find(String start) async => [
         for (final r in (await _sb.rpc('find_players', params: {'p_start': start}) as List)
             .cast<Map<String, dynamic>>())
-          (r['id'] as String, r['username'] as String)
+          (r['id'] as String, r['username'] as String, r['avatar'] as String?)
       ];
 
   Future<void> ask(String user) => _sb.rpc('friend_ask', params: {'p_user': user});
@@ -130,7 +133,8 @@ class FriendsApi {
         for (final r in (await _sb.rpc('leaderboard', params: {'p_perf': perf}) as List)
             .cast<Map<String, dynamic>>())
           Leader((r['place'] as num).toInt(), r['id'] as String, r['username'] as String,
-              (r['rating'] as num).toInt(), (r['games'] as num).toInt())
+              (r['rating'] as num).toInt(), (r['games'] as num).toInt(),
+              avatar: r['avatar'] as String?)
       ];
 }
 

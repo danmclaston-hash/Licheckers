@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +6,8 @@ import '../i18n.dart';
 import '../online/account.dart';
 import '../online/account_screen.dart';
 import '../online/config.dart';
+import '../online/leave_screens.dart';
+import '../online/profile_screen.dart';
 import '../settings.dart';
 import 'parts.dart';
 
@@ -62,42 +61,7 @@ class PrivacyPage extends ConsumerWidget {
               sub: l.privacySignIn,
               onTap: () => open(const SignInScreen())),
         ]),
-      if (a != null) ...[
-        SettingsGroup(title: l.yourData, children: [
-          SettingsRow(
-            icon: Icons.download_outlined,
-            title: l.downloadData,
-            sub: l.downloadDataSub,
-            onTap: () => _download(context, ref),
-          ),
-        ]),
-        SettingsGroup(children: [
-          SettingsRow(
-            icon: Icons.delete_outline,
-            title: l.deleteAccount,
-            sub: a.deleteAfter == null
-                ? l.deleteAccountSub
-                : l.deleteOn(MaterialLocalizations.of(context).formatMediumDate(a.deleteAfter!)),
-            danger: true,
-            onTap: () => open(const DeleteAccountScreen()),
-          ),
-        ]),
-      ],
+      if (a != null) ...const [YourDataGroup(), LeaveGroup()],
     ]);
-  }
-
-  Future<void> _download(BuildContext context, WidgetRef ref) async {
-    final l = context.l;
-    final say = ScaffoldMessenger.of(context);
-    try {
-      final data = await ref.read(accountProvider.notifier).myData();
-      await FilePicker.saveFile(
-        fileName: 'licheckers-my-data.json',
-        mimeType: 'application/json',
-        bytes: utf8.encode(const JsonEncoder.withIndent('  ').convert(data)),
-      );
-    } catch (_) {
-      say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
-    }
   }
 }

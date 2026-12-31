@@ -2243,10 +2243,6 @@ class LLg extends L {
       'Enteekateeka n\'emizannyo egitali gya mutimbagano bisigala ku kyuma kino';
 
   @override
-  String get savedInAccount =>
-      'Enteekateeka, amasomo n\'ebikokyo biterekebwa ku akawunti yo';
-
-  @override
   String get welcomeBack => 'Tukusanyukidde nate';
 
   @override
@@ -2540,9 +2536,6 @@ class LLg extends L {
   String get notifySub => 'Obubaka ng\'ebula eddakiika 10, ne nga gutandika';
 
   @override
-  String get notifyActive => 'Obubaka buteekeddwako ku kyuma kino';
-
-  @override
   String get notifyBlocked =>
       'Obubaka buziyiziddwa. Bukkirize ku mukutu guno mu nteekateeka za browser.';
 
@@ -2761,4 +2754,183 @@ class LLg extends L {
 
   @override
   String get watchLink => 'Koppa linki ey\'okulaba';
+
+  @override
+  String get profile => 'Ebikukwatako';
+
+  @override
+  String get player => 'Omuzannyi';
+
+  @override
+  String get myPage => 'Olupapula lwange olw\'olukale';
+
+  @override
+  String get myPageSub => 'Abazannyi abalala bye balaba ku ggwe';
+
+  @override
+  String get profilePicture => 'Ekifaananyi kyo';
+
+  @override
+  String get choosePicture => 'Londa ekifaananyi';
+
+  @override
+  String get removePicture => 'Ggyawo ekifaananyi kyange';
+
+  @override
+  String get pictureRules =>
+      'Buli muntu asobola okulaba ekifaananyi kyo. Tewali bwereere, bukyayi, wadde ekifaananyi ky\'omuntu omulala.';
+
+  @override
+  String get pictureHint =>
+      'Tambuza ekifaananyi. Kozesa engalo bbiri okukigaziya.';
+
+  @override
+  String get pictureSaved => 'Ekifaananyi kyo kiterekeddwa.';
+
+  @override
+  String get pictureBad =>
+      'Tetusobola kusoma fayiro eno. Londa ekifaananyi kya JPG oba PNG.';
+
+  @override
+  String get pictureWait =>
+      'Ekifaananyi kyo ekyasembayo kyamenya amateeka ne kiggyibwawo. Osobola okuteekawo ekipya oluvannyuma lw\'ennaku 30.';
+
+  @override
+  String get friendsRowSub =>
+      'Okusaba, emizannyo egitegekeddwa n\'abaziyiziddwa';
+
+  @override
+  String get security => 'Okuyingira n\'obukuumi';
+
+  @override
+  String get changeEmail => 'Kyusa email';
+
+  @override
+  String get changePassword => 'Kyusa password';
+
+  @override
+  String get setPassword => 'Londa password';
+
+  @override
+  String get setPasswordSub =>
+      'Olwo osobola n\'okuyingira nga tokozesezza Google';
+
+  @override
+  String get signOutOthers => 'Fuluma ku byuma ebirala byonna';
+
+  @override
+  String get signOutOthersSub => 'Ku ssimu ebuze oba kompyuta ey\'awamu';
+
+  @override
+  String get othersOut => 'Ebyuma ebirala byonna bifulumiziddwa.';
+
+  @override
+  String get currentPassword => 'Password yo eya kati';
+
+  @override
+  String get newPassword => 'Password empya';
+
+  @override
+  String get newPasswordWhy =>
+      'Oyingidde. Kati londa password empya osobole okukomawo omulundi omulala.';
+
+  @override
+  String get passwordChanged =>
+      'Password yo eterekeddwa. Ebyuma ebirala bifulumiziddwa.';
+
+  @override
+  String get wrongPassword => 'Eyo si ye password yo eya kati. Gezaako nate.';
+
+  @override
+  String get newEmail => 'Email empya';
+
+  @override
+  String emailChanged(String address) {
+    return 'Email yo kati ye $address.';
+  }
+
+  @override
+  String emailSent(String address) {
+    return 'Tusindise email ku $address. Ggulawo linki erimu okumaliriza. Linki eyinza n\'okujja ku email yo enkadde.';
+  }
+
+  @override
+  String get leaveTitle => 'Okuvaawo';
+
+  @override
+  String get switchOff => 'Yimiriza akawunti yange';
+
+  @override
+  String get switchOffSub => 'Wummulamu. Tewali kisangulwa.';
+
+  @override
+  String get switchOffNow => 'Yimiriza kati';
+
+  @override
+  String get switchedOff =>
+      'Akawunti yo eyimiriziddwa. Yingira ekiseera kyonna okukomawo.';
+
+  @override
+  String get offStep1 => 'Tewali asobola kukuzuula';
+
+  @override
+  String get offStep1Sub =>
+      'Olupapula, ekifaananyi n\'obubonero bikwekebwa. Emizannyo egitegekeddwa gisazibwamu.';
+
+  @override
+  String get offStep2 => 'Byonna bikuumibwa';
+
+  @override
+  String get offStep2Sub =>
+      'Emizannyo, mikwano, obubonero ne ssente zo bisigala mu akawunti yo.';
+
+  @override
+  String get offStep3 => 'Komawo ekiseera kyonna';
+
+  @override
+  String get offStep3Sub =>
+      'Ojja kufulumizibwa kati. Yingira nate onyige eppeesa limu.';
+
+  @override
+  String get isOff =>
+      'Akawunti yo eyimiriziddwa. Tewali akulaba. Oyagala okuzannya nate?';
+
+  @override
+  String get switchOn => 'Ggulawo akawunti yange';
+
+  @override
+  String get deleteOwner =>
+      'Akawunti eno y\'eddukanya Licheckers, kale tesobola kusangulwa.';
+
+  @override
+  String get playerGone => 'Omuzannyi ono taliiwo kati.';
+
+  @override
+  String memberSince(String date) {
+    return 'Ali wano okuva $date';
+  }
+
+  @override
+  String get gamesWon => 'Awangudde';
+
+  @override
+  String get gamesDrawn => 'Amaliri';
+
+  @override
+  String get gamesLost => 'Awanguddwa';
+
+  @override
+  String get isFriend => 'Muli ba mukwano';
+
+  @override
+  String get done => 'Kiwedde.';
+
+  @override
+  String get reportPicture => 'Loopa ekifaananyi kino';
+
+  @override
+  String get reportName => 'Loopa erinnya lino';
+
+  @override
+  String get reportSent => 'Weebale. Omuntu ajja kukitunuulira.';
 }

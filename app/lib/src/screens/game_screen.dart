@@ -4,12 +4,15 @@ import 'dart:math';
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:licheckers_shared/licheckers_shared.dart' show PlayerInfo;
 
 import 'package:flutter/services.dart';
 
 import '../board_session.dart';
 import '../art.dart';
+import '../avatar.dart';
 import '../board_view.dart';
+import '../friends/player_screen.dart';
 import '../game_controller.dart';
 import '../i18n.dart';
 import '../layout.dart';
@@ -76,6 +79,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     Widget bar(int side) => _PlayerBar(
           name: name(side),
           note: c.playerNote(l, side),
+          account: c.playerAccount(side),
           side: side,
           style: style,
           active: !over && game.position.turn == side,
@@ -297,6 +301,9 @@ class _PlayerBar extends StatelessWidget {
   final bool active, thinking;
   final PieceStyle style;
   final Widget? clock;
+
+  /// Shows the picture; a tap opens the player's page.
+  final PlayerInfo? account;
   const _PlayerBar({
     required this.name,
     this.note,
@@ -306,6 +313,7 @@ class _PlayerBar extends StatelessWidget {
     required this.thinking,
     required this.style,
     this.clock,
+    this.account,
   });
 
   @override
@@ -344,6 +352,20 @@ class _PlayerBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
+        if (account case final a?) ...[
+          Semantics(
+            button: true,
+            label: name,
+            excludeSemantics: true,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => PlayerScreen(id: a.id))),
+              child: Avatar(a.name, path: a.avatar, radius: 18),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

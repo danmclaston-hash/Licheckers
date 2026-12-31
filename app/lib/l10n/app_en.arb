@@ -1310,7 +1310,6 @@
     }
   },
   "signOutKeeps": "Your settings and offline games stay on this device",
-  "savedInAccount": "Settings, lessons and puzzles are saved in your account",
   "welcomeBack": "Welcome back",
   "continueGoogle": "Continue with Google",
   "orWithEmail": "or with email",
@@ -1474,7 +1473,6 @@
   "cancelGame": "Cancel this game",
   "notifyOn": "Tell me about requests and games",
   "notifySub": "A message 10 minutes before a planned game, and when it starts",
-  "notifyActive": "Notifications are on for this device",
   "notifyBlocked": "Notifications are blocked. Allow them for this site in the settings of your browser.",
   "notifyInstall": "For notifications on iPhone, add Licheckers to the Home Screen first",
   "errTimeWindow": "Choose a time from 5 minutes to 60 days from now",
@@ -1598,5 +1596,79 @@
       }
     }
   },
-  "watchLink": "Copy the link to watch"
+  "watchLink": "Copy the link to watch",
+  "profile": "Profile",
+  "player": "Player",
+  "myPage": "My public page",
+  "myPageSub": "What other players see about you",
+  "profilePicture": "Profile picture",
+  "choosePicture": "Choose a picture",
+  "removePicture": "Remove my picture",
+  "pictureRules": "Everybody can see your picture. No nudity, no hate, and no picture of somebody else.",
+  "pictureHint": "Move the picture. Use two fingers to zoom.",
+  "pictureSaved": "Your picture is saved.",
+  "pictureBad": "We cannot read this file. Choose a JPG or PNG picture.",
+  "pictureWait": "Your last picture broke the rules and was removed. You can add a new one after 30 days.",
+  "friendsRowSub": "Requests, planned games and blocked players",
+  "security": "Sign-in and security",
+  "changeEmail": "Change email",
+  "changePassword": "Change password",
+  "setPassword": "Choose a password",
+  "setPasswordSub": "Then you can also sign in without Google",
+  "signOutOthers": "Sign out on all other devices",
+  "signOutOthersSub": "For a lost phone or a shared computer",
+  "othersOut": "All other devices are signed out.",
+  "currentPassword": "Your password now",
+  "newPassword": "New password",
+  "newPasswordWhy": "You are signed in. Now choose a new password, so you can come back next time.",
+  "passwordChanged": "Your password is saved. Other devices are signed out.",
+  "wrongPassword": "That is not your password now. Try again.",
+  "newEmail": "New email",
+  "emailChanged": "Your email is now {address}.",
+  "@emailChanged": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "emailSent": "We sent an email to {address}. Open the link in it to finish. A link can also come to your old address.",
+  "@emailSent": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveTitle": "Leave",
+  "switchOff": "Deactivate my account",
+  "switchOffSub": "Take a break. Nothing is deleted.",
+  "switchOffNow": "Deactivate now",
+  "switchedOff": "Your account is deactivated. Sign in any time to come back.",
+  "offStep1": "Nobody can find you",
+  "offStep1Sub": "Your page, picture and ratings are hidden. Planned games are cancelled.",
+  "offStep2": "Everything is kept",
+  "offStep2Sub": "Your games, friends, ratings and money stay in your account.",
+  "offStep3": "Come back any time",
+  "offStep3Sub": "You are signed out now. Sign in again and tap one button.",
+  "isOff": "Your account is deactivated. Nobody can see you. Do you want to play again?",
+  "switchOn": "Activate my account",
+  "deleteOwner": "This account runs Licheckers, so it cannot be deleted.",
+  "playerGone": "This player is not here now.",
+  "memberSince": "Here since {date}",
+  "@memberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesWon": "Won",
+  "gamesDrawn": "Draws",
+  "gamesLost": "Lost",
+  "isFriend": "You are friends",
+  "done": "Done.",
+  "reportPicture": "Report this picture",
+  "reportName": "Report this name",
+  "reportSent": "Thank you. A person will look at it."
 }

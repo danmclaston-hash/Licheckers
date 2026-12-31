@@ -2236,10 +2236,6 @@ class LPt extends L {
       'As definições e os jogos offline ficam neste aparelho';
 
   @override
-  String get savedInAccount =>
-      'Definições, lições e problemas ficam guardados na sua conta';
-
-  @override
   String get welcomeBack => 'Bem-vindo de volta';
 
   @override
@@ -2533,9 +2529,6 @@ class LPt extends L {
       'Uma mensagem 10 minutos antes da partida e no início';
 
   @override
-  String get notifyActive => 'Notificações ativadas neste aparelho';
-
-  @override
   String get notifyBlocked =>
       'Notificações bloqueadas. Permita-as para este site nas configurações do navegador.';
 
@@ -2754,4 +2747,183 @@ class LPt extends L {
 
   @override
   String get watchLink => 'Copiar o link para ver';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get player => 'Jogador';
+
+  @override
+  String get myPage => 'A minha página pública';
+
+  @override
+  String get myPageSub => 'O que os outros jogadores veem sobre si';
+
+  @override
+  String get profilePicture => 'Foto de perfil';
+
+  @override
+  String get choosePicture => 'Escolher uma foto';
+
+  @override
+  String get removePicture => 'Remover a minha foto';
+
+  @override
+  String get pictureRules =>
+      'Todos podem ver a sua foto. Sem nudez, sem ódio e sem fotos de outra pessoa.';
+
+  @override
+  String get pictureHint => 'Mova a foto. Use dois dedos para ampliar.';
+
+  @override
+  String get pictureSaved => 'A sua foto foi guardada.';
+
+  @override
+  String get pictureBad =>
+      'Não conseguimos ler este ficheiro. Escolha uma imagem JPG ou PNG.';
+
+  @override
+  String get pictureWait =>
+      'A sua última foto violou as regras e foi removida. Pode adicionar outra após 30 dias.';
+
+  @override
+  String get friendsRowSub =>
+      'Pedidos, partidas marcadas e jogadores bloqueados';
+
+  @override
+  String get security => 'Início de sessão e segurança';
+
+  @override
+  String get changeEmail => 'Alterar email';
+
+  @override
+  String get changePassword => 'Alterar palavra-passe';
+
+  @override
+  String get setPassword => 'Escolher uma palavra-passe';
+
+  @override
+  String get setPasswordSub => 'Depois também pode entrar sem o Google';
+
+  @override
+  String get signOutOthers => 'Sair em todos os outros dispositivos';
+
+  @override
+  String get signOutOthersSub =>
+      'Para um telemóvel perdido ou um computador partilhado';
+
+  @override
+  String get othersOut => 'Todos os outros dispositivos saíram.';
+
+  @override
+  String get currentPassword => 'A sua palavra-passe atual';
+
+  @override
+  String get newPassword => 'Nova palavra-passe';
+
+  @override
+  String get newPasswordWhy =>
+      'Já entrou. Agora escolha uma nova palavra-passe para a próxima vez.';
+
+  @override
+  String get passwordChanged =>
+      'Palavra-passe guardada. Os outros dispositivos saíram.';
+
+  @override
+  String get wrongPassword =>
+      'Essa não é a sua palavra-passe atual. Tente de novo.';
+
+  @override
+  String get newEmail => 'Novo email';
+
+  @override
+  String emailChanged(String address) {
+    return 'O seu email agora é $address.';
+  }
+
+  @override
+  String emailSent(String address) {
+    return 'Enviámos um email para $address. Abra o link para terminar. Também pode chegar um link ao seu endereço antigo.';
+  }
+
+  @override
+  String get leaveTitle => 'Sair';
+
+  @override
+  String get switchOff => 'Desativar a minha conta';
+
+  @override
+  String get switchOffSub => 'Faça uma pausa. Nada é eliminado.';
+
+  @override
+  String get switchOffNow => 'Desativar agora';
+
+  @override
+  String get switchedOff =>
+      'A sua conta está desativada. Entre quando quiser para voltar.';
+
+  @override
+  String get offStep1 => 'Ninguém o pode encontrar';
+
+  @override
+  String get offStep1Sub =>
+      'A sua página, foto e pontuações ficam ocultas. As partidas marcadas são canceladas.';
+
+  @override
+  String get offStep2 => 'Tudo é guardado';
+
+  @override
+  String get offStep2Sub =>
+      'As suas partidas, amigos, pontuações e dinheiro ficam na conta.';
+
+  @override
+  String get offStep3 => 'Volte quando quiser';
+
+  @override
+  String get offStep3Sub =>
+      'A sessão termina agora. Entre de novo e toque num botão.';
+
+  @override
+  String get isOff =>
+      'A sua conta está desativada. Ninguém o vê. Quer voltar a jogar?';
+
+  @override
+  String get switchOn => 'Ativar a minha conta';
+
+  @override
+  String get deleteOwner =>
+      'Esta conta gere o Licheckers, por isso não pode ser eliminada.';
+
+  @override
+  String get playerGone => 'Este jogador não está aqui agora.';
+
+  @override
+  String memberSince(String date) {
+    return 'Aqui desde $date';
+  }
+
+  @override
+  String get gamesWon => 'Ganhas';
+
+  @override
+  String get gamesDrawn => 'Empates';
+
+  @override
+  String get gamesLost => 'Perdidas';
+
+  @override
+  String get isFriend => 'São amigos';
+
+  @override
+  String get done => 'Feito.';
+
+  @override
+  String get reportPicture => 'Denunciar esta foto';
+
+  @override
+  String get reportName => 'Denunciar este nome';
+
+  @override
+  String get reportSent => 'Obrigado. Uma pessoa vai verificar.';
 }

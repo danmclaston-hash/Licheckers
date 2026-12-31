@@ -3956,12 +3956,6 @@ abstract class L {
   /// **'Your settings and offline games stay on this device'**
   String get signOutKeeps;
 
-  /// No description provided for @savedInAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings, lessons and puzzles are saved in your account'**
-  String get savedInAccount;
-
   /// No description provided for @welcomeBack.
   ///
   /// In en, this message translates to:
@@ -4478,12 +4472,6 @@ abstract class L {
   /// **'A message 10 minutes before a planned game, and when it starts'**
   String get notifySub;
 
-  /// No description provided for @notifyActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are on for this device'**
-  String get notifyActive;
-
   /// No description provided for @notifyBlocked.
   ///
   /// In en, this message translates to:
@@ -4831,6 +4819,324 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Copy the link to watch'**
   String get watchLink;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @player.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get player;
+
+  /// No description provided for @myPage.
+  ///
+  /// In en, this message translates to:
+  /// **'My public page'**
+  String get myPage;
+
+  /// No description provided for @myPageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What other players see about you'**
+  String get myPageSub;
+
+  /// No description provided for @profilePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture'**
+  String get profilePicture;
+
+  /// No description provided for @choosePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture'**
+  String get choosePicture;
+
+  /// No description provided for @removePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my picture'**
+  String get removePicture;
+
+  /// No description provided for @pictureRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody can see your picture. No nudity, no hate, and no picture of somebody else.'**
+  String get pictureRules;
+
+  /// No description provided for @pictureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the picture. Use two fingers to zoom.'**
+  String get pictureHint;
+
+  /// No description provided for @pictureSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture is saved.'**
+  String get pictureSaved;
+
+  /// No description provided for @pictureBad.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot read this file. Choose a JPG or PNG picture.'**
+  String get pictureBad;
+
+  /// No description provided for @pictureWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last picture broke the rules and was removed. You can add a new one after 30 days.'**
+  String get pictureWait;
+
+  /// No description provided for @friendsRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests, planned games and blocked players'**
+  String get friendsRowSub;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in and security'**
+  String get security;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @setPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password'**
+  String get setPassword;
+
+  /// No description provided for @setPasswordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you can also sign in without Google'**
+  String get setPasswordSub;
+
+  /// No description provided for @signOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out on all other devices'**
+  String get signOutOthers;
+
+  /// No description provided for @signOutOthersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For a lost phone or a shared computer'**
+  String get signOutOthersSub;
+
+  /// No description provided for @othersOut.
+  ///
+  /// In en, this message translates to:
+  /// **'All other devices are signed out.'**
+  String get othersOut;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password now'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in. Now choose a new password, so you can come back next time.'**
+  String get newPasswordWhy;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is saved. Other devices are signed out.'**
+  String get passwordChanged;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not your password now. Try again.'**
+  String get wrongPassword;
+
+  /// No description provided for @newEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get newEmail;
+
+  /// No description provided for @emailChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is now {address}.'**
+  String emailChanged(String address);
+
+  /// No description provided for @emailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent an email to {address}. Open the link in it to finish. A link can also come to your old address.'**
+  String emailSent(String address);
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveTitle;
+
+  /// No description provided for @switchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate my account'**
+  String get switchOff;
+
+  /// No description provided for @switchOffSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break. Nothing is deleted.'**
+  String get switchOffSub;
+
+  /// No description provided for @switchOffNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate now'**
+  String get switchOffNow;
+
+  /// No description provided for @switchedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deactivated. Sign in any time to come back.'**
+  String get switchedOff;
+
+  /// No description provided for @offStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can find you'**
+  String get offStep1;
+
+  /// No description provided for @offStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your page, picture and ratings are hidden. Planned games are cancelled.'**
+  String get offStep1Sub;
+
+  /// No description provided for @offStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is kept'**
+  String get offStep2;
+
+  /// No description provided for @offStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your games, friends, ratings and money stay in your account.'**
+  String get offStep2Sub;
+
+  /// No description provided for @offStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back any time'**
+  String get offStep3;
+
+  /// No description provided for @offStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out now. Sign in again and tap one button.'**
+  String get offStep3Sub;
+
+  /// No description provided for @isOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deactivated. Nobody can see you. Do you want to play again?'**
+  String get isOff;
+
+  /// No description provided for @switchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate my account'**
+  String get switchOn;
+
+  /// No description provided for @deleteOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This account runs Licheckers, so it cannot be deleted.'**
+  String get deleteOwner;
+
+  /// No description provided for @playerGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This player is not here now.'**
+  String get playerGone;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Here since {date}'**
+  String memberSince(String date);
+
+  /// No description provided for @gamesWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get gamesWon;
+
+  /// No description provided for @gamesDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Draws'**
+  String get gamesDrawn;
+
+  /// No description provided for @gamesLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get gamesLost;
+
+  /// No description provided for @isFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'You are friends'**
+  String get isFriend;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done.'**
+  String get done;
+
+  /// No description provided for @reportPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this picture'**
+  String get reportPicture;
+
+  /// No description provided for @reportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this name'**
+  String get reportName;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. A person will look at it.'**
+  String get reportSent;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'avatar.dart';
 import 'i18n.dart';
 import 'layout.dart';
 import 'online/account.dart';
 import 'online/account_screen.dart';
 import 'online/config.dart';
+import 'online/profile_screen.dart';
 import 'online/wallet.dart';
 import 'tournament/tournament_rules.dart';
 
@@ -86,7 +88,7 @@ class WalletChip extends ConsumerWidget {
   }
 }
 
-/// Your initial in a circle (or a person outline before you sign in).
+/// Your picture or initial in a circle (or a person outline before you sign in).
 /// Opens your profile, or the sign-in page.
 class AccountButton extends ConsumerWidget {
   const AccountButton({super.key});
@@ -103,15 +105,13 @@ class AccountButton extends ConsumerWidget {
         customBorder: const CircleBorder(),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => a == null ? const SignInScreen() : const ProfileScreen())),
-        child: CircleAvatar(
-          radius: 19,
-          backgroundColor: a == null ? s.surfaceContainerHigh : s.primary,
-          foregroundColor: a == null ? s.onSurfaceVariant : s.onPrimary,
-          child: a == null
-              ? const Icon(Icons.person_outline, size: 22)
-              : Text(a.username.isEmpty ? '?' : a.username[0].toUpperCase(),
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-        ),
+        child: a == null
+            ? CircleAvatar(
+                radius: 19,
+                backgroundColor: s.surfaceContainerHigh,
+                foregroundColor: s.onSurfaceVariant,
+                child: const Icon(Icons.person_outline, size: 22))
+            : Avatar(a.username, path: a.avatar, radius: 19),
       ),
     );
   }

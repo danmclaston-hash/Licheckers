@@ -4,16 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../avatar.dart';
 import '../i18n.dart';
 import '../online/account.dart' show validUsername;
 import '../online/client.dart';
 import '../online/online_providers.dart';
 import '../online/online_screens.dart';
-import '../push/push.dart';
+import '../push/notify_row.dart';
 import '../settings.dart';
 import '../settings_pages/parts.dart';
 import 'friends_api.dart';
 import 'plan_game_sheet.dart';
+import 'player_screen.dart';
 
 /// Friends: find a player, answer requests, and play a friend now or later.
 class FriendsScreen extends ConsumerStatefulWidget {
@@ -27,7 +29,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   late final Timer _timer;
   final _search = TextEditingController();
   Timer? _typing;
-  List<(String, String)>? _found;
+  List<(String, String, String?)>? _found;
 
   @override
   void initState() {
@@ -109,6 +111,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     if (yes == true) await _do(() => _api.block(f.id, true));
   }
 
+  void _page(String id) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => PlayerScreen(id: id)));
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -136,7 +141,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             child: ListView(padding: const EdgeInsets.all(16), children: [
               if (social.isLoading && !social.hasValue) const LinearProgressIndicator(),
               if (social.hasError && !social.hasValue) Text(l.errGeneric),
-              const _NotifyRow(),
+              const NotifyRow(),
               if (s.games.isNotEmpty)
                 SettingsGroup(title: l.plannedGames, children: [
                   for (final g in s.games)
@@ -161,9 +166,10 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               if (_found case final found?)
                 SettingsGroup(children: [
                   if (found.isEmpty) ListTile(title: Text(l.noPlayerFound)),
-                  for (final (id, name) in found)
+                  for (final (id, name, avatar) in found)
                     ListTile(
-                      leading: _Initial(name),
+                      leading: Avatar(name, path: avatar),
+                      onTap: () => _page(id),
                       title: Text(name),
                       trailing: known.contains(id)
                           ? const Icon(Icons.check)
@@ -176,7 +182,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 SettingsGroup(children: [
                   for (final f in asked)
                     ListTile(
-                      leading: _Initial(f.name),
+                      leading: Avatar(f.name, path: f.avatar),
+                      onTap: () => _page(f.id),
                       title: Text(f.name),
                       subtitle: Text(
                           f.state == FriendState.askedMe ? l.wantsFriend : l.waitingAnswer),
@@ -196,7 +203,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 SettingsGroup(title: l.friends, children: [
                   for (final f in friends)
                     ListTile(
-                      leading: _Initial(f.name),
+                      leading: Avatar(f.name, path: f.avatar),
+                      onTap: () => _page(f.id),
                       title: Text(f.name),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton.filledTonal(
@@ -244,16 +252,6 @@ String socialError(L l, Object e) {
   if (m.contains('too many')) return l.errTooManyAsks;
   if (m.contains('no such') || m.contains('too late')) return l.errNoChallenge;
   return l.errGeneric;
-}
-
-class _Initial extends StatelessWidget {
-  final String name;
-  const _Initial(this.name);
-
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-      child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-          style: const TextStyle(fontWeight: FontWeight.w800)));
 }
 
 class _YesNo extends StatelessWidget {
@@ -311,38 +309,6 @@ class _GameTile extends StatelessWidget {
                   tooltip: l.cancelGame, onPressed: onCancel, icon: const Icon(Icons.close)),
             ]),
     );
-  }
-}
-
-/// Offers notifications once, says when they are blocked, and stays away
-/// where they are not possible.
-class _NotifyRow extends ConsumerWidget {
-  const _NotifyRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final say = ScaffoldMessenger.of(context);
-    return switch (ref.watch(pushProvider).valueOrNull) {
-      PushState.off => SettingsGroup(children: [
-          SettingsRow(
-            icon: Icons.notifications_outlined,
-            title: l.notifyOn,
-            sub: l.notifySub,
-            onTap: () async {
-              try {
-                await ref.read(pushProvider.notifier).enable();
-              } catch (_) {
-                say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
-              }
-            },
-          ),
-        ]),
-      PushState.on => SettingsNote(icon: Icons.notifications_active_outlined, text: l.notifyActive),
-      PushState.blocked => SettingsNote(icon: Icons.notifications_off_outlined, text: l.notifyBlocked),
-      PushState.needsInstall => SettingsNote(icon: Icons.ios_share, text: l.notifyInstall),
-      PushState.unsupported || null => const SizedBox.shrink(),
-    };
   }
 }
 
