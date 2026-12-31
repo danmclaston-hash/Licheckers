@@ -10,6 +10,7 @@ import '../settings_pages/parts.dart' show SettingsNote;
 import '../tournament/tournament_rules.dart';
 import '../tournament/widgets.dart' show Countdown;
 import 'account.dart';
+import 'live_screen.dart';
 import 'account_screen.dart';
 import 'config.dart';
 import 'online_providers.dart';
@@ -302,6 +303,12 @@ class _OnlineTournamentScreenState extends ConsumerState<OnlineTournamentScreen>
                       : () => _run(() => ref.read(tournamentApiProvider).leave(tour.id), l.refunded),
                   child: Text(l.leaveRefund),
                 ),
+            ],
+            if (_live?['status'] == 'running') ...[
+              const SizedBox(height: 16),
+              Text(l.livePlaying, style: t.textTheme.titleMedium),
+              const SizedBox(height: 6),
+              LiveGames(tour: tour.id),
             ],
             const SizedBox(height: 16),
             Text(l.standings, style: t.textTheme.titleMedium),

@@ -61,6 +61,20 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
   /// Who allowed voice (white, black); null where voice is not possible.
   List<bool>? voice;
 
+  /// Who lets people watch (white, black); null in a tournament, where
+  /// everybody may.
+  List<bool>? watch;
+  int watchers = 0;
+
+  /// May people watch this game now?
+  bool get open => watch == null || !watch!.contains(false);
+
+  /// Points of white and of black in this row of games.
+  List<double> score = const [0, 0];
+
+  /// After the end: the opponent is still here, so "play again" makes sense.
+  bool rivalHere = true;
+
   /// A voice clip from the opponent arrived.
   void Function(Uint8List clip)? onVoice;
 
@@ -89,6 +103,9 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
     result = s.result;
     resultReason = s.reason;
     voice = s.voice;
+    watch = s.watch;
+    watchers = s.watchers;
+    score = s.score;
     resetInput();
     prevPosition = null;
     lastMove = game.moves.lastOrNull;
@@ -137,6 +154,7 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
           case Msg.gameEnd:
         result = GameResult.values.byName(m['result'] as String);
         resultReason = m['reason'] as String?;
+        if (m['score'] != null) score = GameSnapshot.readScore(m['score']);
         final r = m['ratings'] as Map<String, dynamic>?;
         final side = mySide;
         if (r != null && side != null) {
@@ -170,6 +188,16 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
             .add(Duration(milliseconds: (m['claimInMs'] as num).toInt()));
       case Msg.opponentBack:
         claimAt = null;
+      case Msg.rivalHere:
+        rivalHere = m['on'] == true;
+        if (!rivalHere) rematchBy = null;
+      case Msg.watchState:
+        watch = (m['on'] as List).cast<bool>();
+        if (!open) watchers = 0;
+      case Msg.watchCount:
+        watchers = (m['n'] as num).toInt();
+      case Msg.watchClosed:
+        notice = 'watch_closed';
       case Msg.voiceState:
         voice = (m['on'] as List).cast<bool>();
       case Msg.voiceClip:
@@ -284,9 +312,16 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
   @override
   String? playerNote(L l, int side) {
     final p = side == white ? snap.white : snap.black;
-    if (p.rating == null) return null;
-    return l.puzzleRating(p.provisional ? '${p.rating}?' : '${p.rating}');
+    final parts = [
+      if (p.rating != null) l.puzzleRating(p.provisional ? '${p.rating}?' : '${p.rating}'),
+      if (snap.number > 1) l.scoreIs(points(score[side])),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
+
+  /// 2 -> "2", 1.5 -> "1½".
+  static String points(double p) =>
+      '${p >= 1 || p == 0 ? p.floor() : ''}${p == p.floorToDouble() ? '' : '½'}';
 
   // ---- actions ----
 
@@ -341,6 +376,15 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   void say({String? text, String? preset}) =>
       client.send({'t': Msg.chat, 'game': id, 'text': ?text, 'preset': ?preset});
+
+  void allowWatch(bool on) => client.send({'t': Msg.watchAllow, 'game': id, 'on': on});
+
+  /// "No" to letting people watch: the question goes away.
+  void refuseWatch() {
+    watch = [false, false];
+    client.send({'t': Msg.watchAllow, 'game': id, 'on': false});
+    notifyListeners();
+  }
 
   void allowVoice(bool on) => client.send({'t': Msg.voiceAllow, 'game': id, 'on': on});
 

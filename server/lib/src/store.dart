@@ -103,6 +103,9 @@ abstract interface class Store {
   Future<PlannedMatch?> match(String id);
   Future<void> matchPlayed(String id, String gameId);
 
+  /// A notification: [name] waits in the room of the link [code].
+  Future<void> tellInvite(String userId, String name, String code);
+
   /// Tournaments starting within a day, or running now.
   Future<List<TournamentSpec>> upcomingTournaments();
 }
@@ -116,6 +119,11 @@ class MemoryStore implements Store {
   final tournaments = <TournamentSpec>[];
   final matches = <String, PlannedMatch>{};
   final played = <String, String>{};
+  final told = <(String user, String name, String code)>[];
+
+  @override
+  Future<void> tellInvite(String userId, String name, String code) async =>
+      told.add((userId, name, code));
 
   @override
   Future<PlannedMatch?> match(String id) async => played.containsKey(id) ? null : matches[id];
@@ -231,6 +239,18 @@ class SupabaseStore implements Store {
     final r = await _http.patch(_rest('matches', {'id': 'eq.$id'}),
         headers: _h, body: jsonEncode({'status': 'played', 'game_id': gameId}));
     _check(r, 'close match');
+  }
+
+  @override
+  Future<void> tellInvite(String userId, String name, String code) async {
+    final r = await _http.post(_rest('notices'),
+        headers: _h,
+        body: jsonEncode({
+          'user_id': userId,
+          'kind': 'invite_here',
+          'data': {'name': name, 'code': code},
+        }));
+    _check(r, 'tell invite');
   }
 
   @override

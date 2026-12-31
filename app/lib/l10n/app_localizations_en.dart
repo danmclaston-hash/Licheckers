@@ -1721,9 +1721,6 @@ class LEn extends L {
   String get errNoChallenge => 'That code is not valid or has expired.';
 
   @override
-  String get errOwnChallenge => 'That is your own invite. Send it to a friend.';
-
-  @override
   String get errNeedsAccount => 'Sign in to do this.';
 
   @override
@@ -2640,4 +2637,110 @@ class LEn extends L {
   @override
   String get lsPromoAsKing =>
       'A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces.';
+
+  @override
+  String get errInviteTaken => 'Somebody else is using this link now.';
+
+  @override
+  String get watchNoGame =>
+      'This game is over, or it is not open for watching.';
+
+  @override
+  String get watchFull => 'Too many people are watching this game.';
+
+  @override
+  String get watchClosed => 'The players closed this game for watching.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name wants to let people watch this game.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'Waiting for $name to say yes.';
+  }
+
+  @override
+  String get letWatch => 'Let people watch this game';
+
+  @override
+  String get letWatchSub =>
+      'Both players must say yes, and one can stop it at any time. People who watch cannot read your chat or write to you.';
+
+  @override
+  String get letWatchTour =>
+      'Tournament games are open for everybody to watch.';
+
+  @override
+  String get nextWhite => 'Next game you play White.';
+
+  @override
+  String get nextBlack => 'Next game you play Black.';
+
+  @override
+  String get coloursSwap =>
+      'This is for the first game. When you play again, you swap colours.';
+
+  @override
+  String scoreIs(String points) {
+    return 'Score $points';
+  }
+
+  @override
+  String get watchChat =>
+      'Chat of the people watching. The players do not see it.';
+
+  @override
+  String get setWatch => 'Let people watch my games';
+
+  @override
+  String get setWatchSub =>
+      'For games against new opponents. A game with a friend stays private until you both say yes. The eye button in a game closes it at any time.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name opened your link, but is away now. The game starts when you are both here.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'Waiting for $name. The game starts by itself.';
+  }
+
+  @override
+  String get inviteStays =>
+      'You can leave this page or close the app. The link works for 24 hours, and we show you when your friend is here.';
+
+  @override
+  String get inviteCancel => 'Cancel this link';
+
+  @override
+  String inviteHere(String name) {
+    return '$name is here. Tap to play!';
+  }
+
+  @override
+  String get inviteYours => 'Your invite link is open';
+
+  @override
+  String get liveTitle => 'Live games';
+
+  @override
+  String get livePlaying => 'Being played now';
+
+  @override
+  String get liveNone => 'No open games right now';
+
+  @override
+  String get liveNoneSub =>
+      'A game shows here when both players let people watch. Tournament games are always here.';
+
+  @override
+  String watchersN(int n) {
+    return '$n watching';
+  }
+
+  @override
+  String get watchLink => 'Copy the link to watch';
 }

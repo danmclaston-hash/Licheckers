@@ -3,7 +3,7 @@
 
 export type NoticeKind =
   | "friend_asked" | "friend_accepted" | "match_asked" | "match_accepted" | "match_cancelled"
-  | "match_soon" | "match_now" | "sponsor_waiting" | "sponsor_approved" | "sponsor_refused";
+  | "match_soon" | "match_now" | "sponsor_waiting" | "sponsor_approved" | "sponsor_refused" | "invite_here";
 
 const texts: Record<string, Record<NoticeKind, string>> = {
   en: {
@@ -17,6 +17,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Check the sponsor of {name}",
     sponsor_approved: "The sponsor of {name} is approved",
     sponsor_refused: "The sponsor of {name} was refused. The sponsor fee is back in your wallet",
+    invite_here: "{name} is here for your game. Tap to play",
   },
   fr: {
     friend_asked: "{name} veut être votre ami",
@@ -29,6 +30,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Vérifiez le sponsor de {name}",
     sponsor_approved: "Le sponsor de {name} est approuvé",
     sponsor_refused: "Le sponsor de {name} a été refusé. Les frais sont revenus dans votre portefeuille",
+    invite_here: "{name} est là pour votre partie. Touchez pour jouer",
   },
   sw: {
     friend_asked: "{name} anataka kuwa rafiki yako",
@@ -41,6 +43,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Kagua mdhamini wa {name}",
     sponsor_approved: "Mdhamini wa {name} amekubaliwa",
     sponsor_refused: "Mdhamini wa {name} amekataliwa. Ada imerudi kwenye pochi yako",
+    invite_here: "{name} yuko hapa kwa mchezo wenu. Gusa ucheze",
   },
   lg: {
     friend_asked: "{name} ayagala kubeera mukwano gwo",
@@ -53,6 +56,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Kebera omuvujjirizi wa {name}",
     sponsor_approved: "Omuvujjirizi wa {name} akkiriziddwa",
     sponsor_refused: "Omuvujjirizi wa {name} agaaniddwa. Ssente zikomyewo mu nsawo yo",
+    invite_here: "{name} ali wano okuzannya naawe. Nyiga ozannye",
   },
   ar: {
     friend_asked: "{name} يريد أن يكون صديقك",
@@ -65,6 +69,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "راجع راعي {name}",
     sponsor_approved: "تمت الموافقة على راعي {name}",
     sponsor_refused: "رُفض راعي {name}. عادت الرسوم إلى محفظتك",
+    invite_here: "{name} هنا لمباراتكما. المس للعب",
   },
   pt: {
     friend_asked: "{name} quer ser seu amigo",
@@ -77,6 +82,7 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Verifique o patrocinador de {name}",
     sponsor_approved: "O patrocinador de {name} foi aprovado",
     sponsor_refused: "O patrocinador de {name} foi recusado. A taxa voltou para a sua carteira",
+    invite_here: "{name} está aqui para a partida. Toque para jogar",
   },
   es: {
     friend_asked: "{name} quiere ser tu amigo",
@@ -89,10 +95,11 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     sponsor_waiting: "Revisa el patrocinador de {name}",
     sponsor_approved: "El patrocinador de {name} está aprobado",
     sponsor_refused: "El patrocinador de {name} fue rechazado. La tarifa volvió a tu cartera",
+    invite_here: "{name} está aquí para la partida. Toca para jugar",
   },
 };
 
-export interface Notice { kind: NoticeKind; data: { name?: string; match?: string }; lang: string }
+export interface Notice { kind: NoticeKind; data: { name?: string; match?: string; code?: string }; lang: string }
 
 /** What the service worker shows. A tap opens the right page of the app. */
 export function noticeMessage(n: Notice) {
@@ -100,9 +107,9 @@ export function noticeMessage(n: Notice) {
   return {
     title: "Licheckers",
     body: text.replace("{name}", n.data.name ?? ""),
-    open: n.kind.startsWith("sponsor") ? "" : "friends",
-    // A newer message about the same game takes the place of the older one.
-    tag: n.data.match ?? n.kind,
+    open: n.data.code ? `invite-${n.data.code}` : n.kind.startsWith("sponsor") ? "" : "friends",
+    // A newer message about the same game or link takes the place of the older one.
+    tag: n.data.match ?? n.data.code ?? n.kind,
   };
 }
 export const noticeLanguages = Object.keys(texts);

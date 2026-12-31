@@ -66,6 +66,9 @@ class AppSettings {
   /// Voice may be used with friends and in tournaments (after both say yes).
   final bool voice;
 
+  /// People may watch my games against new opponents.
+  final bool letWatch;
+
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.appStyle = 'green',
@@ -88,6 +91,7 @@ class AppSettings {
     this.vibration = true,
     this.chat = true,
     this.voice = true,
+    this.letWatch = true,
   });
 
   /// Saves of version 1 come from the time when English was the start game.
@@ -121,6 +125,7 @@ class AppSettings {
     bool? vibration,
     bool? chat,
     bool? voice,
+    bool? letWatch,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -144,6 +149,7 @@ class AppSettings {
         vibration: vibration ?? this.vibration,
         chat: chat ?? this.chat,
         voice: voice ?? this.voice,
+        letWatch: letWatch ?? this.letWatch,
       );
 
   Map<String, dynamic> toJson() => {
@@ -169,6 +175,7 @@ class AppSettings {
         'vibration': vibration,
         'chat': chat,
         'voice': voice,
+        'letWatch': letWatch,
       };
 
   /// Choices that belong to this phone or computer, not to the player: a
@@ -222,6 +229,7 @@ class AppSettings {
       vibration: j['vibration'] as bool? ?? d.vibration,
       chat: j['chat'] as bool? ?? d.chat,
       voice: j['voice'] as bool? ?? d.voice,
+      letWatch: j['letWatch'] as bool? ?? d.letWatch,
     );
   }
 }

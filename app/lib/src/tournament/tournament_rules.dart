@@ -248,7 +248,6 @@ class TournamentDraft {
       : sponsorColours[colourB] ?? sponsorColours['Red']!;
   bool piecesA = false, piecesB = false;
   bool voiceAllowed = true;
-  int spectatorDelaySec = 20;
 
   TournamentDraft({DateTime? now}) {
     start = (now ?? DateTime.now()).add(const Duration(hours: 2));

@@ -1731,9 +1731,6 @@ class LLg extends L {
   String get errNoChallenge => 'Namba eyo si ntuufu oba eyiseeko.';
 
   @override
-  String get errOwnChallenge => 'Okwo kuyita kwo ggwe. Kuweereze mukwano gwo.';
-
-  @override
   String get errNeedsAccount => 'Yingira okusobola okukola kino.';
 
   @override
@@ -2660,4 +2657,108 @@ class LLg extends L {
   @override
   String get lsPromoAsKing =>
       'Akabaale bwe katuuka ku lunyiriri olusembayo nga kalya kafuukirawo kabaka, ne kagenda mu maaso nga kabaka. Lya bwombi.';
+
+  @override
+  String get errInviteTaken => 'Omuntu omulala ali ku linki eno kati.';
+
+  @override
+  String get watchNoGame => 'Omuzannyo guno guwedde, oba tegukkiriza balabi.';
+
+  @override
+  String get watchFull => 'Abalaba omuzannyo guno bangi nnyo.';
+
+  @override
+  String get watchClosed => 'Abazannyi baggaddewo omuzannyo guno eri abalabi.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name ayagala okukkiriza abantu okulaba omuzannyo guno.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'Tulinda $name akkirize.';
+  }
+
+  @override
+  String get letWatch => 'Kkiriza abantu okulaba omuzannyo guno';
+
+  @override
+  String get letWatchSub =>
+      'Abazannyi bombi balina okukkiriza, era omu asobola okukiyimiriza ekiseera kyonna. Abalabi tebasoma mboozi zammwe era tebasobola kubawandiikira.';
+
+  @override
+  String get letWatchTour =>
+      'Emizannyo gy\'empaka giggule eri buli muntu okulaba.';
+
+  @override
+  String get nextWhite => 'Omuzannyo oguddako ojja kuzannya enjeru.';
+
+  @override
+  String get nextBlack => 'Omuzannyo oguddako ojja kuzannya enzirugavu.';
+
+  @override
+  String get coloursSwap =>
+      'Kino kya muzannyo gusooka. Bwe muddamu okuzannya, muwaanyisa langi.';
+
+  @override
+  String scoreIs(String points) {
+    return 'Obubonero $points';
+  }
+
+  @override
+  String get watchChat => 'Emboozi z\'abalabi. Abazannyi tebaziraba.';
+
+  @override
+  String get setWatch => 'Kkiriza abantu okulaba emizannyo gyange';
+
+  @override
+  String get setWatchSub =>
+      'Kya mizannyo n\'abavuganya abapya. Omuzannyo ne mukwano gwo gusigala gwa kyama okutuusa nga mwembi mukkirizza. Akabonero k\'eriiso kaguggalawo ekiseera kyonna.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name yaggulawo linki yo, naye kati taliiwo. Omuzannyo gutandika nga mwembi muli wano.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'Tulinda $name. Omuzannyo gujja kwetandika.';
+  }
+
+  @override
+  String get inviteStays =>
+      'Osobola okuva ku lupapula luno oba okuggalawo app. Linki ekola essaawa 24, era tujja kukulaga nga mukwano gwo azze.';
+
+  @override
+  String get inviteCancel => 'Sazaamu linki eno';
+
+  @override
+  String inviteHere(String name) {
+    return '$name ali wano. Nyiga ozannye!';
+  }
+
+  @override
+  String get inviteYours => 'Linki yo ey\'okuyita eggule';
+
+  @override
+  String get liveTitle => 'Emizannyo egigenda mu maaso';
+
+  @override
+  String get livePlaying => 'Egizannyibwa kati';
+
+  @override
+  String get liveNone => 'Tewali mizannyo giggule kati';
+
+  @override
+  String get liveNoneSub =>
+      'Omuzannyo gulabikira wano ng\'abazannyi bombi bakkirizza abalabi. Emizannyo gy\'empaka gibeera wano bulijjo.';
+
+  @override
+  String watchersN(int n) {
+    return '$n balaba';
+  }
+
+  @override
+  String get watchLink => 'Koppa linki ey\'okulaba';
 }

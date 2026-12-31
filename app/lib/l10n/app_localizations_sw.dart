@@ -1727,9 +1727,6 @@ class LSw extends L {
   String get errNoChallenge => 'Msimbo huo si sahihi au umeisha muda.';
 
   @override
-  String get errOwnChallenge => 'Huo ni mwaliko wako mwenyewe. Mtumie rafiki.';
-
-  @override
   String get errNeedsAccount => 'Ingia kwanza ili kufanya hivi.';
 
   @override
@@ -2647,4 +2644,108 @@ class LSw extends L {
   @override
   String get lsPromoAsKing =>
       'Kipande kikifika safu ya mwisho wakati wa kula kinakuwa mfalme papo hapo, na kinaendelea kama mfalme. Kula vyote viwili.';
+
+  @override
+  String get errInviteTaken => 'Mtu mwingine anatumia kiungo hiki sasa.';
+
+  @override
+  String get watchNoGame => 'Mchezo huu umeisha, au hauruhusu watazamaji.';
+
+  @override
+  String get watchFull => 'Watazamaji wa mchezo huu ni wengi mno.';
+
+  @override
+  String get watchClosed => 'Wachezaji wamefunga mchezo huu kwa watazamaji.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name anataka kuruhusu watu kutazama mchezo huu.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'Tunasubiri $name akubali.';
+  }
+
+  @override
+  String get letWatch => 'Ruhusu watu kutazama mchezo huu';
+
+  @override
+  String get letWatchSub =>
+      'Wachezaji wote wawili lazima wakubali, na mmoja anaweza kusitisha wakati wowote. Watazamaji hawasomi gumzo lenu wala hawawezi kuwaandikia.';
+
+  @override
+  String get letWatchTour =>
+      'Michezo ya mashindano iko wazi kwa kila mtu kutazama.';
+
+  @override
+  String get nextWhite => 'Mchezo ujao utacheza nyeupe.';
+
+  @override
+  String get nextBlack => 'Mchezo ujao utacheza nyeusi.';
+
+  @override
+  String get coloursSwap =>
+      'Hii ni kwa mchezo wa kwanza. Mkicheza tena, mnabadilishana rangi.';
+
+  @override
+  String scoreIs(String points) {
+    return 'Alama $points';
+  }
+
+  @override
+  String get watchChat => 'Gumzo la watazamaji. Wachezaji hawalioni.';
+
+  @override
+  String get setWatch => 'Ruhusu watu kutazama michezo yangu';
+
+  @override
+  String get setWatchSub =>
+      'Kwa michezo dhidi ya wapinzani wapya. Mchezo na rafiki hubaki wa siri hadi nyote mkubali. Kitufe cha jicho huufunga wakati wowote.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name alifungua kiungo chako, lakini sasa hayupo. Mchezo utaanza mkiwa hapa wote wawili.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'Tunasubiri $name. Mchezo utaanza wenyewe.';
+  }
+
+  @override
+  String get inviteStays =>
+      'Unaweza kuacha ukurasa huu au kufunga programu. Kiungo kinafanya kazi saa 24, na tutakuonyesha rafiki yako akifika.';
+
+  @override
+  String get inviteCancel => 'Futa kiungo hiki';
+
+  @override
+  String inviteHere(String name) {
+    return '$name yuko hapa. Gusa ucheze!';
+  }
+
+  @override
+  String get inviteYours => 'Kiungo chako cha mwaliko kiko wazi';
+
+  @override
+  String get liveTitle => 'Michezo ya moja kwa moja';
+
+  @override
+  String get livePlaying => 'Inachezwa sasa';
+
+  @override
+  String get liveNone => 'Hakuna michezo iliyo wazi sasa hivi';
+
+  @override
+  String get liveNoneSub =>
+      'Mchezo huonekana hapa wachezaji wote wawili wakiruhusu watazamaji. Michezo ya mashindano iko hapa daima.';
+
+  @override
+  String watchersN(int n) {
+    return '$n wanatazama';
+  }
+
+  @override
+  String get watchLink => 'Nakili kiungo cha kutazama';
 }

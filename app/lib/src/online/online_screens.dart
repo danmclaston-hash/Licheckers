@@ -17,6 +17,8 @@ import '../widgets.dart';
 import 'account.dart';
 import 'client.dart';
 import 'config.dart';
+import 'invite_screen.dart';
+import 'live_screen.dart';
 import 'online_game.dart';
 import 'online_providers.dart';
 import 'sponsor.dart';
@@ -25,7 +27,9 @@ import 'voice.dart';
 /// Translated text for a server error code.
 String onlineError(L l, String code) => switch (code) {
       ErrorCode.noSuchChallenge => l.errNoChallenge,
-      ErrorCode.ownChallenge => l.errOwnChallenge,
+      ErrorCode.inviteTaken => l.errInviteTaken,
+      ErrorCode.noSuchGame || ErrorCode.watchClosed => l.watchNoGame,
+      ErrorCode.watchFull => l.watchFull,
       ErrorCode.needsAccount => l.errNeedsAccount,
       ErrorCode.needsEntryFee => l.errNeedsEntry,
       ErrorCode.tournamentFull => l.errTournamentFull,
@@ -78,7 +82,8 @@ class OnlineSection extends ConsumerWidget {
     };
     void seek(Pool p) {
       c.connect();
-      c.seek(variant, p, rated: signedIn);
+      c.seek(variant, p,
+          rated: signedIn, watch: ref.read(settingsProvider).letWatch);
       Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => SeekingScreen(variant: variant, pool: p)));
     }
@@ -117,6 +122,7 @@ class OnlineSection extends ConsumerWidget {
               ),
             ),
           ),
+        for (final i in c.invites.values) InviteCard(invite: i),
         // The main way to play: a tinted card that stands out from the rest.
         Container(
           decoration: BoxDecoration(
@@ -180,10 +186,8 @@ class OnlineSection extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    c.connect();
-                    c.watchTv();
-                  },
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => LiveScreen(variant: variant))),
                   icon: const Icon(Icons.live_tv),
                   label: Text(l.watchTv, overflow: TextOverflow.ellipsis),
                 ),
@@ -248,146 +252,6 @@ class SeekingScreen extends ConsumerWidget {
   }
 }
 
-/// Play a friend: make a link to send them, or type the code they sent.
-class FriendScreen extends ConsumerStatefulWidget {
-  final String variant;
-  const FriendScreen({super.key, required this.variant});
-
-  @override
-  ConsumerState<FriendScreen> createState() => _FriendScreenState();
-}
-
-class _FriendScreenState extends ConsumerState<FriendScreen> {
-  Pool _pool = const Pool(5, 3);
-  String _colour = 'random';
-  final _code = TextEditingController();
-
-  @override
-  void dispose() {
-    _code.dispose();
-    super.dispose();
-  }
-
-  String _link(String code) => '${OnlineConfig.siteUrl}?c=$code';
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l;
-    final c = ref.watch(onlineClientProvider);
-    final t = Theme.of(context);
-    if (c == null) return const SizedBox.shrink();
-    final code = c.challengeCode;
-    return PopScope(
-      onPopInvokedWithResult: (_, _) => c.cancelChallenge(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(l.playFriend)),
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(variantName(l, widget.variant), style: t.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Text(l.clockLabel, style: t.textTheme.labelLarge),
-              const SizedBox(height: 6),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final p in OnlineSection.pools)
-                  ChoiceChip(
-                    label: Text(p.id),
-                    selected: _pool == p,
-                    onSelected: code == null ? (_) => setState(() => _pool = p) : null,
-                  ),
-              ]),
-              const SizedBox(height: 12),
-              Text(l.yourColour, style: t.textTheme.labelLarge),
-              const SizedBox(height: 6),
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 'random', label: Text(l.randomColour)),
-                  ButtonSegment(value: 'white', label: Text(l.white)),
-                  ButtonSegment(value: 'black', label: Text(l.black)),
-                ],
-                selected: {_colour},
-                onSelectionChanged: code == null ? (s) => setState(() => _colour = s.first) : null,
-              ),
-              const SizedBox(height: 16),
-              if (code == null)
-                FilledButton.icon(
-                  onPressed: c.link == Link.online
-                      ? () => c.createChallenge(widget.variant, _pool, colour: _colour)
-                      : null,
-                  icon: const Icon(Icons.link),
-                  label: Text(c.link == Link.online ? l.makeLink : l.connecting),
-                )
-              else
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text(l.sendThisLink, style: t.textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      SelectableText(_link(code), style: t.textTheme.bodyMedium),
-                      const SizedBox(height: 4),
-                      Text(l.orCode(code), style: t.textTheme.bodySmall),
-                      const SizedBox(height: 12),
-                      FilledButton.tonalIcon(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: _link(code)));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text(l.linkCopied)));
-                          }
-                        },
-                        icon: const Icon(Icons.copy),
-                        label: Text(l.copyLink),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        const SizedBox(
-                            width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(l.waitingForFriend)),
-                      ]),
-                    ]),
-                  ),
-                ),
-              const Divider(height: 40),
-              Text(l.haveCode, style: t.textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: _code,
-                    decoration: InputDecoration(
-                        hintText: l.enterCode, border: const OutlineInputBorder()),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: () {
-                    final v = _code.text.trim();
-                    // Accept a pasted link too: keep only the code.
-                    final m = RegExp(r'c=([A-Za-z0-9]+)').firstMatch(v);
-                    c.acceptChallenge(m?.group(1) ?? v);
-                  },
-                  child: Text(l.join),
-                ),
-              ]),
-              if (c.error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(onlineError(l, c.error!),
-                      style: TextStyle(color: t.colorScheme.error)),
-                ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// An online game: the same game screen, with online buttons and the chat.
 class OnlineGameScreen extends ConsumerStatefulWidget {
   final OnlineGame game;
@@ -414,9 +278,11 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
       'declined_draw' => l.drawDeclined,
       'declined_takeback' => l.takebackDeclined,
       'declined_rematch' => l.rematchDeclined,
+      'watch_closed' => l.watchClosed,
       _ => n,
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    if (n == 'watch_closed') Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   @override
@@ -458,13 +324,10 @@ class OnlineActions extends ConsumerWidget {
     final g = game;
     final t = Theme.of(context);
     final me = g.mySide;
-    const size = Size(0, 48);
-    if (me == null) {
-      return Padding(
-        padding: const EdgeInsets.all(8),
-        child: Text(l.watching, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
-      );
-    }
+    // Little space at the sides, so the words fit on a small phone.
+    final style = FilledButton.styleFrom(
+        minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 8));
+    if (me == null) return WatcherBar(game: g);
     final over = g.result != GameResult.ongoing;
     final banners = <Widget>[
       if (!over && g.drawBy == 1 - me)
@@ -474,6 +337,12 @@ class OnlineActions extends ConsumerWidget {
             text: l.takebackOffered,
             yes: () => g.answerTakeback(true),
             no: () => g.answerTakeback(false)),
+      if (g.snap.voice != null && !over && g.watch != null && !g.watch![me] && g.watch![1 - me])
+        ConsentBanner(
+            text: l.letWatchAsks(g.playerName(l, 1 - me)),
+            yes: () => g.allowWatch(true),
+            no: g.refuseWatch),
+      if (over && g.snap.tournament == null) SeriesLine(game: g, me: me),
       if (over && g.rematchBy == 1 - me)
         ConsentBanner(text: l.rematchOffered, yes: () => g.answerRematch(true), no: () => g.answerRematch(false)),
       if (g.claimAt != null && !over)
@@ -495,9 +364,10 @@ class OnlineActions extends ConsumerWidget {
       row = Row(children: [
         Expanded(
           child: FilledButton.tonalIcon(
-            style: FilledButton.styleFrom(minimumSize: size),
+            style: style,
             onPressed: () {
-              g.client.seek(g.snap.variant, g.pool, rated: g.snap.rated);
+              g.client.seek(g.snap.variant, g.pool,
+                  rated: g.snap.rated, watch: ref.read(settingsProvider).letWatch);
               Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
                   builder: (_) => SeekingScreen(variant: g.snap.variant, pool: g.pool)));
             },
@@ -508,10 +378,12 @@ class OnlineActions extends ConsumerWidget {
         const SizedBox(width: 8),
         Expanded(
           child: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: size),
-            onPressed: g.snap.tournament != null || g.rematchBy == me ? null : g.offerRematch,
+            style: style,
+            onPressed: g.snap.tournament != null || g.rematchBy == me || !g.rivalHere
+                ? null
+                : g.offerRematch,
             icon: const Icon(Icons.replay),
-            label: Text(g.rematchBy == me ? l.rematchSent : l.rematch,
+            label: Text(g.rematchBy == me ? l.rematchSent : l.playAgain,
                 overflow: TextOverflow.ellipsis),
           ),
         ),
@@ -521,7 +393,7 @@ class OnlineActions extends ConsumerWidget {
         if (g.canAbort)
           Expanded(
             child: FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: size),
+              style: style,
               onPressed: g.abort,
               icon: const Icon(Icons.close),
               label: Text(l.abort, overflow: TextOverflow.ellipsis),
@@ -530,7 +402,7 @@ class OnlineActions extends ConsumerWidget {
         else
           Expanded(
             child: FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: size),
+              style: style,
               onPressed: g.drawBy == me ? null : g.offerDraw,
               icon: const Icon(Icons.handshake_outlined),
               label: Text(g.drawBy == me ? l.drawSent : l.offerDraw,
@@ -545,9 +417,11 @@ class OnlineActions extends ConsumerWidget {
             icon: const Icon(Icons.undo),
           ),
         const SizedBox(width: 6),
+        WatchButton(game: g),
+        const SizedBox(width: 6),
         Expanded(
           child: FilledButton.tonalIcon(
-            style: FilledButton.styleFrom(minimumSize: size),
+            style: style,
             onPressed: () async {
               final yes = await showDialog<bool>(
                 context: context,
@@ -617,6 +491,39 @@ class OnlineActions extends ConsumerWidget {
   }
 
   static String _signed(int d) => d > 0 ? '+$d' : '$d';
+}
+
+/// Between two games: the points so far and who gets which colour next.
+class SeriesLine extends StatelessWidget {
+  final OnlineGame game;
+  final int me;
+  const SeriesLine({super.key, required this.game, required this.me});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context);
+    final g = game;
+    if (!g.rivalHere) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(l.opponentLeft, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+      );
+    }
+    final again = g.resultReason == EndReason.aborted;
+    final next = again ? me : 1 - me;
+    String side(int s) => '${g.playerName(l, s)} ${OnlineGame.points(g.score[s])}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(children: [
+        Text('${side(me)} – ${OnlineGame.points(g.score[1 - me])} ${g.playerName(l, 1 - me)}',
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: t.textTheme.titleSmall),
+        Text(next == white ? l.nextWhite : l.nextBlack, style: t.textTheme.bodySmall),
+      ]),
+    );
+  }
 }
 
 /// A question from the opponent with yes and no.
@@ -725,10 +632,14 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
       listenable: g,
       builder: (context, _) {
         final player = g.mySide != null;
+        // Watchers have a chat of their own; free text needs an account.
+        final types = player || !(g.client.me?.guest ?? true);
         return Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             const SizedBox(width: 12),
-            Expanded(child: Text(l.chat, style: t.textTheme.titleSmall)),
+            Expanded(
+              child: Text(player ? l.chat : l.watchChat, style: t.textTheme.titleSmall),
+            ),
             TextButton(
               onPressed: () => setState(() => _hidden = !_hidden),
               child: Text(_hidden ? l.showChat : l.hideChat),
@@ -748,7 +659,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                             padding: const EdgeInsets.symmetric(vertical: 2),
                             child: Text.rich(TextSpan(children: [
                               TextSpan(
-                                  text: '${g.playerName(l, (line['from'] as num).toInt())}: ',
+                                  text: '${line['name'] ?? g.playerName(l, (line['from'] as num).toInt())}: ',
                                   style: const TextStyle(fontWeight: FontWeight.w700)),
                               TextSpan(
                                   text: line['preset'] != null
@@ -759,7 +670,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                       ],
                     ),
             ),
-            if (player) ...[
+            ...[
               SizedBox(
                 height: 40,
                 child: ListView(
@@ -777,7 +688,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                   ],
                 ),
               ),
-              Padding(
+              if (types) Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                 child: Row(children: [
                   Expanded(
@@ -801,69 +712,5 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
         ]);
       },
     );
-  }
-}
-
-/// Open live online games from anywhere: a new game you play, a rematch,
-/// or the TV game you asked for.
-class OnlineGameOpener extends ConsumerStatefulWidget {
-  final Widget child;
-  final GlobalKey<NavigatorState> navigator;
-  const OnlineGameOpener({super.key, required this.child, required this.navigator});
-
-  @override
-  ConsumerState<OnlineGameOpener> createState() => _OnlineGameOpenerState();
-}
-
-class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
-  StreamSubscription<OnlineGame>? _sub;
-  OnlineClient? _client;
-  String? _pendingCode;
-
-  @override
-  void initState() {
-    super.initState();
-    // A friend's invite link: ...?c=CODE
-    final code = Uri.base.queryParameters['c'];
-    if (code != null && RegExp(r'^[A-Za-z0-9]{4,12}$').hasMatch(code)) _pendingCode = code;
-  }
-
-  void _attach(OnlineClient? c) {
-    if (identical(c, _client)) return;
-    _sub?.cancel();
-    _client?.removeListener(_onClient);
-    _client = c;
-    if (c == null) return;
-    c.addListener(_onClient);
-    _sub = c.started.listen((g) {
-      final nav = widget.navigator.currentState;
-      if (nav == null) return;
-      // The new game replaces whatever led to it (waiting, the friend page,
-      // the finished game before a rematch): back goes straight home.
-      nav.popUntil((r) => r.isFirst);
-      openOnlineGame(nav, g);
-    });
-    if (_pendingCode != null) c.connect();
-  }
-
-  void _onClient() {
-    final c = _client;
-    if (c != null && c.link == Link.online && _pendingCode != null) {
-      c.acceptChallenge(_pendingCode!);
-      _pendingCode = null;
-    }
-  }
-
-  @override
-  void dispose() {
-    _sub?.cancel();
-    _client?.removeListener(_onClient);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _attach(ref.watch(onlineClientProvider));
-    return widget.child;
   }
 }

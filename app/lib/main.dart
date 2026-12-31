@@ -9,7 +9,7 @@ import 'src/opening.dart';
 import 'src/sounds.dart';
 import 'src/online/cloud_sync.dart';
 import 'src/online/config.dart';
-import 'src/online/online_screens.dart';
+import 'src/online/opener.dart';
 import 'src/screens/home.dart';
 import 'src/settings.dart';
 import 'src/theme.dart';

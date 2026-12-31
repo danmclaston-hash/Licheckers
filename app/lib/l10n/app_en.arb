@@ -1099,7 +1099,6 @@
   "chatRematch": "Rematch?",
   "errGeneric": "Something went wrong. Please try again.",
   "errNoChallenge": "That code is not valid or has expired.",
-  "errOwnChallenge": "That is your own invite. Send it to a friend.",
   "errNeedsAccount": "Sign in to do this.",
   "errNeedsEntry": "Enter the tournament first (Tournaments tab).",
   "errTournamentFull": "The tournament is full.",
@@ -1522,5 +1521,82 @@
   "lsFlyRule": "In this game kings fly: they move many squares and capture from far away. Capture!",
   "lsPromoStop": "When a man reaches the last row it becomes a king, and the move ends there. Capture and get your king.",
   "lsPromoAsMan": "A man that only passes the last row during a capture stays a man. Take both pieces and see.",
-  "lsPromoAsKing": "A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces."
+  "lsPromoAsKing": "A man that reaches the last row during a capture becomes a king at once, and goes on as a king. Take both pieces.",
+  "errInviteTaken": "Somebody else is using this link now.",
+  "watchNoGame": "This game is over, or it is not open for watching.",
+  "watchFull": "Too many people are watching this game.",
+  "watchClosed": "The players closed this game for watching.",
+  "letWatchAsks": "{name} wants to let people watch this game.",
+  "@letWatchAsks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "letWatchWaiting": "Waiting for {name} to say yes.",
+  "@letWatchWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "letWatch": "Let people watch this game",
+  "letWatchSub": "Both players must say yes, and one can stop it at any time. People who watch cannot read your chat or write to you.",
+  "letWatchTour": "Tournament games are open for everybody to watch.",
+  "nextWhite": "Next game you play White.",
+  "nextBlack": "Next game you play Black.",
+  "coloursSwap": "This is for the first game. When you play again, you swap colours.",
+  "scoreIs": "Score {points}",
+  "@scoreIs": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "watchChat": "Chat of the people watching. The players do not see it.",
+  "setWatch": "Let people watch my games",
+  "setWatchSub": "For games against new opponents. A game with a friend stays private until you both say yes. The eye button in a game closes it at any time.",
+  "inviteLeft": "{name} opened your link, but is away now. The game starts when you are both here.",
+  "@inviteLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteWait": "Waiting for {name}. The game starts by itself.",
+  "@inviteWait": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteStays": "You can leave this page or close the app. The link works for 24 hours, and we show you when your friend is here.",
+  "inviteCancel": "Cancel this link",
+  "inviteHere": "{name} is here. Tap to play!",
+  "@inviteHere": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteYours": "Your invite link is open",
+  "liveTitle": "Live games",
+  "livePlaying": "Being played now",
+  "liveNone": "No open games right now",
+  "liveNoneSub": "A game shows here when both players let people watch. Tournament games are always here.",
+  "watchersN": "{n} watching",
+  "@watchersN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "watchLink": "Copy the link to watch"
 }

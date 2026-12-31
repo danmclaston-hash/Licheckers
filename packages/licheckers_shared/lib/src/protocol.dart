@@ -11,11 +11,12 @@ abstract final class Msg {
   // ---- app -> server ----
   static const hello = 'hello'; // {token?, name?, guestId?}
   static const ping = 'ping';
-  static const seek = 'seek'; // {variant, base, inc, rated}
+  static const seek = 'seek'; // {variant, base, inc, rated, watch}: may people watch?
   static const cancelSeek = 'seek.cancel';
   static const challengeCreate = 'challenge.create'; // {variant, base, inc, rated, colour}
-  static const challengeAccept = 'challenge.accept'; // {code}
-  static const challengeCancel = 'challenge.cancel'; // {code}
+  static const challengeAccept = 'challenge.accept'; // {code}: I am in its waiting room
+  static const inviteAway = 'challenge.away'; // {code}: I left the waiting room, the link stays
+  static const challengeCancel = 'challenge.cancel'; // {code}: end it, or give up my place
   static const matchReady = 'match.ready'; // {id}: I am here for our planned game
   static const matchLeave = 'match.leave'; // {id}
   static const move = 'move'; // {game, ply, from, path}
@@ -31,7 +32,10 @@ abstract final class Msg {
   static const chat = 'chat'; // {game, text?, preset?}
   static const voiceAllow = 'voice.allow'; // {game, on}: let us talk, or stop
   static const voiceClip = 'voice.clip'; // {game, ms, data}; also sent to the opponent
+  static const gameLeave = 'game.leave'; // {game}: I closed this finished game
   static const watch = 'watch'; // {game}
+  static const watchAllow = 'watch.allow'; // {game, on}: people may watch, or not any more
+  static const live = 'live'; // {variant?, tour?} -> the same type with {games}
   static const unwatch = 'unwatch'; // {game}
   static const tv = 'tv'; // {variant?} -> the best game being played now
   static const sync = 'sync'; // {game} -> the game's full state again
@@ -41,20 +45,26 @@ abstract final class Msg {
   static const tourWatch = 'tour.watch'; // {id}
 
   // ---- server -> app ----
-  static const welcome = 'welcome'; // {user}
+  static const welcome = 'welcome'; // {user, lobby, invites}
   static const pong = 'pong';
   static const lagPing = 'lag.ping'; // {at}: answer at once with lag.pong
   static const seeking = 'seeking'; // {pool}
   static const challengeMade = 'challenge.made'; // {code}
+  static const inviteState = 'challenge.state'; // {code, variant, base, inc, mine, other?, otherHere}
+  static const inviteGone = 'challenge.gone'; // {code, played?}: its game starts, or it was cancelled or too old
   static const matchWaiting = 'match.waiting'; // {id}: the other is not here yet
   static const gameState = 'game'; // {game: GameSnapshot}
   static const gameMove = 'game.move'; // {game, ply, from, path, clock}
-  static const gameEnd = 'game.end'; // {game, result, reason, ratings?}
+  static const gameEnd = 'game.end'; // {game, result, reason, ratings?, score}
   static const offer = 'offer'; // {game, kind, by}
   static const offerDeclined = 'offer.declined'; // {game, kind}
   static const opponentGone = 'opponent.gone'; // {game, claimInMs}
   static const opponentBack = 'opponent.back'; // {game}
-  static const chatLine = 'chat.line'; // {game, from, text?, preset?}
+  static const rivalHere = 'rival.here'; // {game, on}: after the end, is the other still here?
+  static const chatLine = 'chat.line'; // {game, from, text?, preset?}; watchers: name, not from
+  static const watchState = 'watch.state'; // {game, on: [white, black]}
+  static const watchCount = 'watch.count'; // {game, n}
+  static const watchClosed = 'watch.closed'; // {game}: the players closed it
   static const voiceState = 'voice.state'; // {game, on: [white, black]}
   static const tvGame = 'tv.game'; // {game: GameSnapshot}
   static const tourState = 'tour.state'; // {tour}
@@ -75,6 +85,13 @@ const maxMessageLength = 8192, maxVoiceMessageLength = 160000;
 /// opponent and never kept.
 const maxVoiceClip = Duration(seconds: 15);
 
+/// In a tournament with an entry fee people watch this much later, so nobody
+/// can pass a move on to a player in time.
+const paidWatchDelay = Duration(seconds: 20);
+
+/// The most people that can watch one game.
+const maxWatchers = 300;
+
 /// Error codes the server can send. The app translates them.
 abstract final class ErrorCode {
   static const badMessage = 'bad_message';
@@ -83,11 +100,13 @@ abstract final class ErrorCode {
   static const notYourTurn = 'not_your_turn';
   static const noSuchGame = 'no_such_game';
   static const noSuchChallenge = 'no_such_challenge';
-  static const ownChallenge = 'own_challenge';
+  static const inviteTaken = 'invite_taken';
   static const noSuchMatch = 'no_such_match';
   static const matchTooEarly = 'match_too_early';
   static const chatMuted = 'chat_muted';
   static const voiceOff = 'voice_off';
+  static const watchClosed = 'watch_closed';
+  static const watchFull = 'watch_full';
   static const tooFast = 'too_fast';
   static const noSuchTournament = 'no_such_tournament';
   static const tournamentFull = 'tournament_full';
@@ -197,6 +216,18 @@ class GameSnapshot {
   /// Has white, has black, allowed voice? Null where voice is not possible
   /// (it is for games with a friend and tournaments, not with strangers).
   final List<bool>? voice;
+
+  /// Does white, does black, let people watch? Both must. Null in a
+  /// tournament: those games are open to everybody.
+  final List<bool>? watch;
+
+  /// How many people are watching.
+  final int watchers;
+
+  /// Which game in a row these two play (1 = the first), and the points of
+  /// white and of black in the finished ones.
+  final int number;
+  final List<double> score;
   const GameSnapshot({
     required this.id,
     required this.variant,
@@ -213,6 +244,10 @@ class GameSnapshot {
     this.result = GameResult.ongoing,
     this.reason,
     this.voice,
+    this.watch,
+    this.watchers = 0,
+    this.number = 1,
+    this.score = const [0, 0],
   });
 
   Map<String, Object?> toJson() => {
@@ -231,6 +266,10 @@ class GameSnapshot {
         'result': result.name,
         if (reason != null) 'reason': reason,
         if (voice != null) 'voice': voice,
+        if (watch != null) 'watch': watch,
+        if (watchers > 0) 'watchers': watchers,
+        if (number > 1) 'no': number,
+        'score': score,
       };
 
   factory GameSnapshot.fromJson(Map<String, dynamic> j) => GameSnapshot(
@@ -252,7 +291,14 @@ class GameSnapshot {
         result: GameResult.values.byName(j['result'] as String? ?? 'ongoing'),
         reason: j['reason'] as String?,
         voice: (j['voice'] as List?)?.cast<bool>(),
+        watch: (j['watch'] as List?)?.cast<bool>(),
+        watchers: (j['watchers'] as num?)?.toInt() ?? 0,
+        number: (j['no'] as num?)?.toInt() ?? 1,
+        score: readScore(j['score']),
       );
+
+  static List<double> readScore(Object? j) =>
+      j is List ? [for (final x in j) (x as num).toDouble()] : const [0, 0];
 
   /// Rebuild the full game (every move checked by the rules again).
   Game toGame() {

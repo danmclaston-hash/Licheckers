@@ -8,6 +8,7 @@ import 'package:licheckers_shared/licheckers_shared.dart';
 import 'arena.dart';
 import 'auth.dart';
 import 'conn.dart';
+import 'invite.dart';
 import 'room.dart';
 import 'store.dart';
 
@@ -15,28 +16,18 @@ class _Seek {
   final Identity who;
   final Rating rating;
   final DateTime since;
-  _Seek(this.who, this.rating, this.since);
+
+  /// People may watch the game (as far as this player is concerned).
+  final bool watch;
+  _Seek(this.who, this.rating, this.since, this.watch);
 }
 
-class _Challenge {
-  final String code;
-  final Identity by;
-  final String variant;
-  final int base, inc;
-  final bool rated;
-
-  /// 'white', 'black' or 'random'.
-  final String colour;
-  final DateTime created;
-  _Challenge(this.code, this.by, this.variant, this.base, this.inc, this.rated,
-      this.colour, this.created);
-}
-
-/// Keeps live games and tournaments outside the server's memory, so a restart
+/// Keeps live games, invite links and tournaments outside the server's memory, so a restart
 /// does not lose them. On Cloudflare this is the Durable Object's own storage.
 class Keeper {
   /// What was saved before this start: "tour:id" -> [LiveTournament.save],
-  /// "room:id" -> [Room.save] with the ratings before the game.
+  /// "room:id" -> [Room.save] with the ratings before the game,
+  /// "invite:code" -> [Invite.save].
   final Map<String, dynamic> saved;
 
   /// Save (or with null, forget) one of them.
@@ -59,7 +50,11 @@ class Hub {
   final rooms = <String, Room>{};
   final _roomRatings = <String, (Rating, Rating, String)>{};
   final _seeks = <String, List<_Seek>>{};
-  final _challenges = <String, _Challenge>{};
+  final _invites = <String, Invite>{};
+
+  /// The colour each player had last, so the next opponent gives them the
+  /// other one.
+  final _lastColour = <String, int>{};
 
   /// Planned game -> the players who are here for it.
   final _ready = <String, Set<String>>{};
@@ -78,6 +73,7 @@ class Hub {
   /// Start the once-a-second housekeeping (pairing, tournaments).
   void start() {
     _restoreRooms();
+    _restoreInvites();
     _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
     unawaited(refreshTournaments());
   }
@@ -128,7 +124,10 @@ class Hub {
       here.remove(who.id);
     }
     for (final r in rooms.values) {
-      if (!r.over && r.sideOf(who.id) != null) r.playerLeft(who.id);
+      if (r.sideOf(who.id) != null) r.playerLeft(who.id);
+    }
+    for (final i in _invites.values) {
+      if (i.here.remove(who.id)) _sendInvite(i);
     }
     for (final t in tours.values) {
       if (t.present.remove(who.id)) _sendTour(t);
@@ -183,11 +182,13 @@ class Hub {
       case Msg.challengeCreate:
         return _challenge(c, who, m);
       case Msg.challengeAccept:
-        return _accept(who, m['code'] as String? ?? '');
-      case Msg.challengeCancel:
-        final ch = _challenges[m['code']];
-        if (ch != null && ch.by.id == who.id) _challenges.remove(ch.code);
+        return _enter(c, who, m['code'] as String? ?? '');
+      case Msg.inviteAway:
+        final i = _invites[m['code']];
+        if (i != null && i.here.remove(who.id)) _sendInvite(i);
         return null;
+      case Msg.challengeCancel:
+        return _cancelInvite(who, m['code'] as String? ?? '');
       case Msg.matchReady:
         return _matchReady(c, who, m['id'] as String? ?? '');
       case Msg.matchLeave:
@@ -224,7 +225,7 @@ class Hub {
       case Msg.claimWin:
         return room()?.claimWin(who.id) ?? ErrorCode.noSuchGame;
       case Msg.chat:
-        return room()?.say(who.id,
+        return room()?.say(c,
                 text: m['text'] as String?, preset: m['preset'] as String?) ??
             ErrorCode.noSuchGame;
       case Msg.voiceAllow:
@@ -235,22 +236,24 @@ class Hub {
       case Msg.voiceClip:
         return room()?.talk(who.id, m['data'] as String, (m['ms'] as num).toInt()) ??
             (room() == null ? ErrorCode.noSuchGame : null);
+      case Msg.gameLeave:
+        return room()?.close(who.id) ?? (room() == null ? ErrorCode.noSuchGame : null);
       case Msg.watch:
         final r = room();
         if (r == null) return ErrorCode.noSuchGame;
-        r.spectators.add(c);
-        c.watching.add(r.id);
-        c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
-        return null;
+        return r.sideOf(who.id) == null ? r.watch(c) : r.sync(c);
       case Msg.sync:
-        final r = room();
-        if (r == null) return ErrorCode.noSuchGame;
-        c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
-        return null;
+        return room()?.sync(c) ?? (room() == null ? ErrorCode.noSuchGame : null);
       case Msg.unwatch:
+        room()?.unwatch(c);
+        return null;
+      case Msg.watchAllow:
         final r = room();
-        r?.spectators.remove(c);
-        c.watching.remove(m['game']);
+        final no = r == null ? ErrorCode.noSuchGame : r.allowWatch(who.id, m['on'] == true);
+        if (no == null) _keepRoom(r!);
+        return no;
+      case Msg.live:
+        c.send(_live(who, m['variant'] as String?, m['tour'] as String?));
         return null;
       case Msg.tv:
         return _tv(c, m['variant'] as String?);
@@ -298,11 +301,16 @@ class Hub {
       't': Msg.welcome,
       'user': {'id': who.id, 'name': who.name, 'guest': who.guest},
       'lobby': _lobbyCounts(),
+      'invites': [
+        for (final i in _invites.values)
+          if (i.isFor(who.id)) i.stateFor(who.id)
+      ],
     });
     // Back after a disconnect: show the games still going on.
     for (final r in rooms.values) {
-      if (r.over || r.sideOf(who.id) == null) continue;
+      if (r.sideOf(who.id) == null) continue;
       r.playerBack(who.id);
+      if (r.over) continue;
       c.send({'t': Msg.gameState, 'game': r.snapshot().toJson(), 'chat': r.chat});
     }
   }
@@ -333,7 +341,7 @@ class Hub {
     for (final list in _seeks.values) {
       list.removeWhere((s) => s.who.id == who.id);
     }
-    _seeks.putIfAbsent(key, () => []).add(_Seek(who, rating, DateTime.now()));
+    _seeks.putIfAbsent(key, () => []).add(_Seek(who, rating, DateTime.now(), m['watch'] != false));
     toUser(who.id, {'t': Msg.seeking, 'pool': '$base+$inc', 'variant': variant});
     await _matchSeeks(key);
     return null;
@@ -357,23 +365,36 @@ class Hub {
           ..remove(b);
         final parts = key.split('|');
         final pool = Pool.parse(parts[1]);
-        final whiteFirst = _rng.nextBool();
+        final aWhite = _getsWhite(a.who, b.who);
+        final (w, bl) = aWhite ? (a, b) : (b, a);
         await _startGame(
           variant: parts[0],
-          white: whiteFirst ? a.who : b.who,
-          black: whiteFirst ? b.who : a.who,
+          white: w.who,
+          black: bl.who,
           base: pool.base,
           inc: pool.inc,
           rated: parts[2] == 'r',
+          letWatch: [w.watch, bl.watch],
         );
         return _matchSeeks(key);
       }
     }
   }
 
+  /// Colours take turns: whoever had White last gets Black now. When both
+  /// had the same colour (or are new), it is a coin toss.
+  bool _getsWhite(Identity a, Identity b) {
+    final la = _lastColour[a.id], lb = _lastColour[b.id];
+    if (la == lb) return _rng.nextBool();
+    return la == Room.black_ || lb == Room.white_;
+  }
+
   // ---------------------------------------------------------------------
-  // Friend challenges
+  // Invite links
   // ---------------------------------------------------------------------
+
+  /// All links together, so nobody can fill the memory with them.
+  static const _maxInvites = 5000;
 
   String? _challenge(Conn c, Identity who, Map<String, dynamic> m) {
     final variant = m['variant'] as String? ?? Variants.standardId;
@@ -381,11 +402,12 @@ class Hub {
     final base = (m['base'] as num?)?.toInt() ?? 5;
     final inc = (m['inc'] as num?)?.toInt() ?? 3;
     if (!_goodClock(base, inc)) return ErrorCode.badMessage;
-    // One open invitation per player.
-    _challenges.removeWhere((_, ch) => ch.by.id == who.id);
-    final code = _newId(8);
-    _challenges[code] = _Challenge(
-      code,
+    // The oldest ones make room (the map keeps the order they were made in).
+    final mine = [for (final i in _invites.values) if (i.by.id == who.id) i];
+    if (mine.length >= Invite.perPlayer) _endInvite(mine.first);
+    if (_invites.length >= _maxInvites) _endInvite(_invites.values.first);
+    final i = Invite(
+      _newId(8),
       who,
       variant,
       base,
@@ -393,31 +415,114 @@ class Hub {
       m['rated'] == true && !who.guest,
       const {'white', 'black'}.contains(m['colour']) ? m['colour'] as String : 'random',
       DateTime.now(),
-    );
-    c.send({'t': Msg.challengeMade, 'code': code});
+    )..here.add(who.id);
+    _invites[i.code] = i;
+    _keepInvite(i);
+    c.send({'t': Msg.challengeMade, 'code': i.code});
+    _sendInvite(i);
     return null;
   }
 
-  Future<String?> _accept(Identity who, String code) async {
-    final ch = _challenges[code];
-    if (ch == null) return ErrorCode.noSuchChallenge;
-    if (ch.by.id == who.id) return ErrorCode.ownChallenge;
-    _challenges.remove(code);
-    final creatorWhite = switch (ch.colour) {
-      'white' => true,
-      'black' => false,
-      _ => _rng.nextBool(),
-    };
-    await _startGame(
-      variant: ch.variant,
-      white: creatorWhite ? ch.by : who,
-      black: creatorWhite ? who : ch.by,
-      base: ch.base,
-      inc: ch.inc,
-      rated: ch.rated && !who.guest,
-      withFriend: true,
-    );
+  /// "I am in the waiting room of this link." The first one who is not its
+  /// maker takes the other place. The game starts when both are here.
+  Future<String?> _enter(Conn c, Identity who, String code) async {
+    final i = _invites[code];
+    if (i == null) {
+      // The link was used: show its game again to the two who play it.
+      final r = rooms.values
+          .where((r) => r.invite == code && !r.over && r.sideOf(who.id) != null)
+          .firstOrNull;
+      return r == null ? ErrorCode.noSuchChallenge : r.sync(c);
+    }
+    if (!i.isFor(who.id)) {
+      final guest = i.guest;
+      if (guest != null && i.here.contains(guest.id)) return ErrorCode.inviteTaken;
+      i.guest = who;
+      _keepInvite(i);
+    }
+    final back = i.here.add(who.id);
+    if (i.ready) {
+      _endInvite(i, played: true); // from here on nobody can start it a second time
+      final by = i.by, guest = i.guest!;
+      final byWhite = switch (i.colour) {
+        'white' => true,
+        'black' => false,
+        _ => _getsWhite(by, guest),
+      };
+      await _startGame(
+        variant: i.variant,
+        white: byWhite ? by : guest,
+        black: byWhite ? guest : by,
+        base: i.base,
+        inc: i.inc,
+        rated: i.rated && !guest.guest,
+        withFriend: true,
+        invite: i.code,
+      );
+      return null;
+    }
+    _sendInvite(i);
+    // Call the one who is not here. At most once a minute.
+    final other = i.otherThan(who.id), now = DateTime.now();
+    final last = other == null ? null : i.told[other.id];
+    if (back && other != null && !other.guest &&
+        (last == null || now.difference(last) > const Duration(minutes: 1))) {
+      i.told[other.id] = now;
+      unawaited(_safe(() => store.tellInvite(other.id, who.name, code)));
+    }
     return null;
+  }
+
+  /// The maker ends the link; the other player only gives up the place.
+  String? _cancelInvite(Identity who, String code) {
+    final i = _invites[code];
+    if (i == null || !i.isFor(who.id)) return null;
+    if (i.by.id == who.id) {
+      _endInvite(i);
+    } else {
+      i.here.remove(who.id);
+      i.guest = null;
+      _keepInvite(i);
+      toUser(who.id, {'t': Msg.inviteGone, 'code': code});
+      _sendInvite(i);
+    }
+    return null;
+  }
+
+  void _sendInvite(Invite i) {
+    for (final p in [i.by, ?i.guest]) {
+      toUser(p.id, i.stateFor(p.id));
+    }
+  }
+
+  void _endInvite(Invite i, {bool played = false}) {
+    _invites.remove(i.code);
+    keeper?.keep('invite:${i.code}', null);
+    for (final p in [i.by, ?i.guest]) {
+      toUser(p.id, {'t': Msg.inviteGone, 'code': i.code, if (played) 'played': true});
+    }
+  }
+
+  void _keepInvite(Invite i) => keeper?.keep('invite:${i.code}', jsonEncode(i.save()));
+
+  void _restoreInvites() {
+    final k = keeper;
+    if (k == null) return;
+    final found = <Invite>[];
+    for (final key in k.saved.keys.where((x) => x.startsWith('invite:')).toList()) {
+      try {
+        final i = Invite.restore(k.saved.remove(key) as Map<String, dynamic>);
+        if (i.over(DateTime.now())) throw const FormatException('too old');
+        found.add(i);
+      } catch (e) {
+        print('saved link $key not restored: $e');
+        k.keep(key, null);
+      }
+    }
+    found.sort((a, b) => a.created.compareTo(b.created));
+    for (final i in found) {
+      _invites[i.code] = i;
+    }
   }
 
   /// A planned game may start from 10 minutes before its time until 30
@@ -440,7 +545,7 @@ class Hub {
       return null;
     }
     _ready.remove(id); // from here on nobody can start it a second time
-    final whiteFirst = _rng.nextBool();
+    final whiteFirst = _getsWhite(who, them);
     final room = await _startGame(
       variant: m.variant,
       white: whiteFirst ? who : them,
@@ -467,6 +572,10 @@ class Hub {
     required bool rated,
     String? tournament,
     bool withFriend = false,
+    List<bool> letWatch = const [false, false],
+    int number = 1,
+    Map<String, double> points = const {},
+    String? invite,
   }) async {
     final perf = ratingKey(variant, speedOf(base, inc));
     final wr = white.guest ? const Rating() : await store.rating(white.id, perf);
@@ -488,17 +597,28 @@ class Hub {
       rated: rated && !white.guest && !black.guest,
       tournament: tournament,
       canTalk: withFriend || (tours[tournament]?.spec.voice ?? false),
+      letWatch: letWatch,
+      watchDelay: _watchDelay(tournament),
+      number: number,
+      points: points,
+      invite: invite,
       times: times,
       onEnd: _ended,
       toUser: toUser,
       isOnline: isOnline,
     );
     rooms[id] = room;
+    if (_lastColour.length > 20000) _lastColour.clear();
+    _lastColour[white.id] = Room.white_;
+    _lastColour[black.id] = Room.black_;
     _roomRatings[id] = (wr, br, perf);
     _keepRoom(room);
     room.sendState();
     return room;
   }
+
+  Duration _watchDelay(String? tournament) =>
+      (tours[tournament]?.spec.feeUgx ?? 0) > 0 ? times.paidWatch : Duration.zero;
 
   void _keepRoom(Room r) {
     final k = keeper, rr = _roomRatings[r.id];
@@ -542,6 +662,14 @@ class Hub {
           rated: m['rated'] == true,
           tournament: m['tour'] as String?,
           canTalk: m['talk'] == true,
+          letWatch: (m['watch'] as List?)?.cast<bool>() ?? const [false, false],
+          // The tournaments are not loaded yet: every event waits, to be safe.
+          watchDelay: m['tour'] == null ? Duration.zero : times.paidWatch,
+          number: (m['no'] as num?)?.toInt() ?? 1,
+          points: {
+            for (final e in ((m['points'] as Map?) ?? const {}).entries)
+              e.key as String: (e.value as num).toDouble()
+          },
           times: times,
           onEnd: _ended,
           toUser: toUser,
@@ -639,42 +767,82 @@ class Hub {
     if (side == null) return ErrorCode.noSuchGame;
     if (!yes) {
       r.rematchBy = null;
-      r.broadcast({'t': Msg.offerDeclined, 'game': r.id, 'kind': 'rematch'});
+      r.toPlayers({'t': Msg.offerDeclined, 'game': r.id, 'kind': 'rematch'});
+      return null;
+    }
+    if (!r.canPlayAgain(1 - side)) {
+      toUser(who.id, {'t': Msg.rivalHere, 'game': r.id, 'on': false});
       return null;
     }
     if (r.rematchBy == 1 - side) {
       r.rematchBy = null;
-      // Colours swap for the rematch.
+      // The colours swap every time, except after a game nobody played.
+      final again = r.reason == EndReason.aborted;
       await _startGame(
         variant: r.rules.id,
-        white: r.blackId,
-        black: r.whiteId,
+        white: again ? r.whiteId : r.blackId,
+        black: again ? r.blackId : r.whiteId,
         base: r.baseMin,
         inc: r.incSec,
         rated: r.rated,
         withFriend: r.canTalk,
+        letWatch: again ? r.letWatch : r.letWatch.reversed.toList(),
+        number: again ? r.number : r.number + 1,
+        points: r.points,
       );
       return null;
     }
     r.rematchBy = side;
-    r.broadcast({'t': Msg.offer, 'game': r.id, 'kind': 'rematch', 'by': side});
+    r.toPlayers({'t': Msg.offer, 'game': r.id, 'kind': 'rematch', 'by': side});
     return null;
+  }
+
+  static int _strength(Room r) => (r.white.rating ?? 1200) + (r.black.rating ?? 1200);
+
+  /// The open games being played now, for [who] to choose from: tournaments
+  /// first, then the strongest players.
+  Map<String, Object?> _live(Identity who, String? variant, String? tour) {
+    final games = [
+      for (final r in rooms.values)
+        if (!r.over && r.open && r.sideOf(who.id) == null &&
+            (variant == null || r.rules.id == variant) &&
+            (tour == null || r.tournament == tour))
+          r
+    ]..sort((a, b) {
+        final t = (b.tournament == null ? 0 : 1) - (a.tournament == null ? 0 : 1);
+        return t != 0 ? t : _strength(b) - _strength(a);
+      });
+    return {
+      't': Msg.live,
+      'variant': ?variant,
+      'tour': ?tour,
+      'games': [
+        for (final r in games.take(50))
+          {
+            'id': r.id,
+            'variant': r.rules.id,
+            'white': r.white.toJson(),
+            'black': r.black.toJson(),
+            'base': r.baseMin,
+            'inc': r.incSec,
+            'event': ?tours[r.tournament]?.spec.name,
+            'watchers': r.spectators.length,
+          }
+      ],
+    };
   }
 
   /// Watch the best game being played now (highest ratings).
   String? _tv(Conn c, String? variant) {
     final live = [
       for (final r in rooms.values)
-        if (!r.over && (variant == null || r.rules.id == variant)) r
+        if (!r.over && r.open && r.sideOf(c.who!.id) == null &&
+            (variant == null || r.rules.id == variant))
+          r
     ];
     if (live.isEmpty) return ErrorCode.noSuchGame;
-    int strength(Room r) => (r.white.rating ?? 1200) + (r.black.rating ?? 1200);
-    live.sort((a, b) => strength(b) - strength(a));
-    final r = live.first;
-    r.spectators.add(c);
-    c.watching.add(r.id);
-    c.send({'t': Msg.tvGame, 'game': r.snapshot().toJson(), 'chat': r.chat});
-    return null;
+    live.sort((a, b) => _strength(b) - _strength(a));
+    return live.first.watch(c, type: Msg.tvGame);
   }
 
   // ---------------------------------------------------------------------
@@ -746,8 +914,16 @@ class Hub {
     for (final key in _seeks.keys.toList()) {
       await _matchSeeks(key);
     }
-    _challenges.removeWhere(
-        (_, ch) => now.difference(ch.created) > const Duration(hours: 1));
+    if (_ticks % 60 == 0) {
+      for (final i in _invites.values.where((i) => i.over(now)).toList()) {
+        _endInvite(i);
+      }
+    }
+    if (_ticks % 3 == 0) {
+      for (final r in rooms.values) {
+        r.sendCount();
+      }
+    }
     for (final t in tours.values.toList()) {
       final before = t.status;
       final pairs = t.due(now);

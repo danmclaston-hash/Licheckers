@@ -1716,9 +1716,6 @@ class LAr extends L {
   String get errNoChallenge => 'هذا الرمز غير صالح أو انتهت صلاحيته.';
 
   @override
-  String get errOwnChallenge => 'هذه دعوتك أنت. أرسلها إلى صديق.';
-
-  @override
   String get errNeedsAccount => 'سجّل الدخول للقيام بذلك.';
 
   @override
@@ -2622,4 +2619,107 @@ class LAr extends L {
   @override
   String get lsPromoAsKing =>
       'القطعة التي تصل إلى الصف الأخير أثناء الأكل تصبح ملكًا فورًا وتكمل كملك. كُل القطعتين.';
+
+  @override
+  String get errInviteTaken => 'شخص آخر يستخدم هذا الرابط الآن.';
+
+  @override
+  String get watchNoGame => 'انتهت هذه المباراة أو أنها غير مفتوحة للمشاهدة.';
+
+  @override
+  String get watchFull => 'عدد كبير جدًا يشاهد هذه المباراة.';
+
+  @override
+  String get watchClosed => 'أغلق اللاعبان هذه المباراة أمام المشاهدين.';
+
+  @override
+  String letWatchAsks(String name) {
+    return '$name يريد السماح للناس بمشاهدة هذه المباراة.';
+  }
+
+  @override
+  String letWatchWaiting(String name) {
+    return 'في انتظار موافقة $name.';
+  }
+
+  @override
+  String get letWatch => 'السماح للناس بمشاهدة هذه المباراة';
+
+  @override
+  String get letWatchSub =>
+      'يجب أن يوافق اللاعبان، ويمكن لأحدهما إيقافها في أي وقت. المشاهدون لا يقرؤون محادثتكما ولا يستطيعون الكتابة لكما.';
+
+  @override
+  String get letWatchTour => 'مباريات البطولة مفتوحة للجميع للمشاهدة.';
+
+  @override
+  String get nextWhite => 'في المباراة التالية تلعب بالأبيض.';
+
+  @override
+  String get nextBlack => 'في المباراة التالية تلعب بالأسود.';
+
+  @override
+  String get coloursSwap =>
+      'هذا للمباراة الأولى. عندما تلعبان مجددًا تتبادلان الألوان.';
+
+  @override
+  String scoreIs(String points) {
+    return 'النتيجة $points';
+  }
+
+  @override
+  String get watchChat => 'محادثة المشاهدين. لا يراها اللاعبان.';
+
+  @override
+  String get setWatch => 'السماح للناس بمشاهدة مبارياتي';
+
+  @override
+  String get setWatchSub =>
+      'للمباريات ضد خصوم جدد. المباراة مع صديق تبقى خاصة حتى توافقا معًا. زر العين يغلقها في أي وقت.';
+
+  @override
+  String inviteLeft(String name) {
+    return '$name فتح رابطك لكنه غير موجود الآن. تبدأ المباراة عندما تكونان هنا معًا.';
+  }
+
+  @override
+  String inviteWait(String name) {
+    return 'في انتظار $name. ستبدأ المباراة تلقائيًا.';
+  }
+
+  @override
+  String get inviteStays =>
+      'يمكنك مغادرة هذه الصفحة أو إغلاق التطبيق. يعمل الرابط 24 ساعة، وسنخبرك عندما يصل صديقك.';
+
+  @override
+  String get inviteCancel => 'إلغاء هذا الرابط';
+
+  @override
+  String inviteHere(String name) {
+    return '$name هنا. المس للعب!';
+  }
+
+  @override
+  String get inviteYours => 'رابط دعوتك مفتوح';
+
+  @override
+  String get liveTitle => 'مباريات مباشرة';
+
+  @override
+  String get livePlaying => 'تُلعب الآن';
+
+  @override
+  String get liveNone => 'لا توجد مباريات مفتوحة الآن';
+
+  @override
+  String get liveNoneSub =>
+      'تظهر المباراة هنا عندما يسمح اللاعبان بالمشاهدة. مباريات البطولة هنا دائمًا.';
+
+  @override
+  String watchersN(int n) {
+    return '$n يشاهدون';
+  }
+
+  @override
+  String get watchLink => 'نسخ رابط المشاهدة';
 }

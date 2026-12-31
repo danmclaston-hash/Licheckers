@@ -125,9 +125,9 @@ class GameController extends ChangeNotifier with BoardInput implements BoardSess
   @override
   int get bottomSide {
     final s = setup;
-    // Against the computer your side is at the bottom. With two players on
-    // one device the board stays still.
-    return s != null && s.bot != null ? s.humanSide : white;
+    // Your side is at the bottom. Two players on one device share the
+    // board: it stays still during a game and turns for the next one.
+    return s?.humanSide ?? white;
   }
 
   @override
@@ -429,10 +429,13 @@ class GameController extends ChangeNotifier with BoardInput implements BoardSess
   void rematch() {
     final s = setup;
     if (s == null) return;
-    // Against the bot, swap colours for the rematch, like a fair player.
-    start(s.bot == null
-        ? s
-        : GameSetup(s.rules, s.bot, 1 - s.humanSide, clock: s.clock));
+    start(GameSetup(s.rules, s.bot, nextSide, clock: s.clock));
+  }
+
+  /// Colours take turns: the side at the bottom in the next game.
+  int get nextSide {
+    final last = setup?.humanSide;
+    return last == null ? _rng.nextInt(2) : 1 - last;
   }
 
   // ---- Browsing earlier positions ----

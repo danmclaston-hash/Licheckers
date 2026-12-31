@@ -521,14 +521,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               Flexible(child: Text(l.watchDelay)),
               InfoTip(title: l.watchDelayTitle, text: l.watchDelayInfo),
             ]),
-            Wrap(spacing: 8, children: [
-              for (final s in [0, 10, 20, 30])
-                ChoiceChip(
-                  label: Text(s == 0 ? l.none : l.seconds(s)),
-                  selected: d.spectatorDelaySec == s,
-                  onSelected: (_) => setState(() => d.spectatorDelaySec = s),
-                ),
-            ]),
+            Text(watchLine(l, d.feeUgx), style: t.textTheme.bodySmall),
           ]),
         ),
       ],

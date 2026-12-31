@@ -7,5 +7,6 @@ export 'src/arena.dart';
 export 'src/auth.dart';
 export 'src/conn.dart';
 export 'src/hub.dart';
+export 'src/invite.dart';
 export 'src/room.dart';
 export 'src/store.dart';
