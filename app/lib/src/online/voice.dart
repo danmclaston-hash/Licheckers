@@ -96,47 +96,48 @@ final voicePlayerProvider = Provider.autoDispose<Future<void> Function(Uint8List
 
 /// Plays live sound. Tests use a pretend one.
 class LiveSpeaker {
-  /// Sound waits this long, so that a small delay on the network is no gap.
-  static const _wait = Duration(milliseconds: 250);
+  /// Silence before the first piece after a pause, so that a small delay on
+  /// the network is no gap in a word.
+  static const _lead = Duration(milliseconds: 250);
 
   /// More than this is late: skip pieces until we are back in time.
   static const _late = Duration(milliseconds: 1200);
 
   final AudioStream _out = getAudioStream();
   bool _on = false;
+
+  /// When everything pushed so far has been played.
   DateTime _until = DateTime(2000);
-  Timer? _end;
 
   /// Browsers allow sound only after a tap: call it from one.
   void start() {
-    if (!_on) {
-      _on = true;
-      _out.init(
-          bufferMilliSec: 3000,
-          waitingBufferMilliSec: _wait.inMilliseconds,
-          sampleRate: speechRate,
-          fadeOnExhaust: true);
-      // The web player opens a moment later, still inside the same tap.
-      Timer(const Duration(milliseconds: 50), () => _on ? _out.resume() : null);
-      return;
-    }
-    _out.resume();
+    if (_on) return _out.resume();
+    _on = true;
+    _out.init(
+        bufferMilliSec: 3000,
+        waitingBufferMilliSec: 0, // [play] does the waiting
+        sampleRate: speechRate,
+        fadeOnExhaust: true);
+    // The web player opens a moment later, still inside the same tap.
+    Timer(const Duration(milliseconds: 50), () => _on ? _out.resume() : null);
   }
 
   void play(Float32List sound) {
     start();
     final now = DateTime.now();
-    if (_until.isBefore(now)) _until = now;
-    if (_until.difference(now) > _late) return;
+    if (_until.isBefore(now)) {
+      _until = now;
+      _push(Float32List(speechRate * _lead.inMilliseconds ~/ 1000));
+    }
+    if (_until.difference(now) < _late) _push(sound);
+  }
+
+  void _push(Float32List sound) {
     _until = _until.add(Duration(milliseconds: sound.length * 1000 ~/ speechRate));
     _out.push(sound);
-    // The player holds back the last part until more comes: push it out.
-    _end?.cancel();
-    _end = Timer(pieceTime * 2, () => _out.push(Float32List(speechRate * _wait.inMilliseconds ~/ 1000)));
   }
 
   void stop() {
-    _end?.cancel();
     if (_on) _out.uninit();
     _on = false;
   }
