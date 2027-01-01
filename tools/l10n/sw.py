@@ -614,4 +614,10 @@ T.update({
 "reportSent": "Asante. Mtu ataliangalia.",
 "olderGames": "Michezo ya zamani zaidi",
 "onlineGamesFailed": "Hatukuweza kupakia michezo yako ya mtandaoni. Angalia intaneti yako.",
+"viewPlaces": "Mahali",
+"choosePlace": "Unataka kucheza wapi? Ubao, kete, mwanga na sauti huja na mahali.",
+"place_bench": "Benchi la kijijini",
+"place_stage": "Kituo cha bodaboda",
+"place_veranda": "Baraza usiku",
+"place_desk": "Meza ya kusomea",
 })

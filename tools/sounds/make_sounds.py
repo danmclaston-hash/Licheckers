@@ -37,5 +37,25 @@ save('capture.wav', tock(150, 70) + silence(25) + tock(130, 110, noise=.5))
 save('king.wav', tone(660, 120, 10) + tone(990, 260, 7), gain=.5)
 save('lowtime.wav', tone(880, 90, 18) + silence(70) + tone(880, 90, 18), gain=.45)
 save('end.wav', tone(523, 160, 6) + tone(659, 160, 6) + tone(784, 420, 4), gain=.5)
+
+def strike(parts, ms, noise):
+    """Something hard on a table: (frequency, seconds to fade, loudness)."""
+    out = []
+    for i in range(int(RATE * ms / 1000)):
+        t = i / RATE
+        s = sum(a * math.sin(2 * math.pi * f * t) * math.exp(-t / d) for f, d, a in parts)
+        out.append(s + (random.random() * 2 - 1) * noise * math.exp(-t / .004))
+    return out
+
+# The pieces of the places (app/lib/src/places.dart).
+MATERIAL = {
+    'cap': ([(2350, .018, .30), (3870, .012, .20), (5400, .008, .12), (190, .022, .7)], .30),
+    'wood': ([(410, .020, .6), (690, .014, .4), (1120, .008, .2), (150, .025, .4)], .25),
+    'stone': ([(980, .018, .35), (1710, .020, .28), (2950, .015, .16), (140, .028, .7)], .22),
+}
+for name, (parts, noise) in MATERIAL.items():
+    save(f'move_{name}.wav', strike(parts, 110, noise), gain=.7)
+    save(f'capture_{name}.wav', strike([(f * 1.12, d, a) for f, d, a in parts], 75, noise)
+         + strike(parts, 130, noise * 1.5), gain=.8)
 for f in sorted(os.listdir(OUT)):
     print(f, os.path.getsize(os.path.join(OUT, f)), 'bytes')

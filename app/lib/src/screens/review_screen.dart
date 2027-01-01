@@ -10,6 +10,7 @@ import '../board_view.dart';
 import '../engine_runner.dart';
 import '../i18n.dart';
 import '../layout.dart';
+import '../places.dart';
 import '../settings.dart';
 
 /// Open the review of a finished game.
@@ -141,7 +142,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         listenable: c,
         builder: (context, _) => LayoutBuilder(builder: (context, box) {
           final wide = box.maxWidth >= kWideBreakpoint;
-          final board = _board(context);
+          final board = OnTable(
+              place: ref.watch(settingsProvider).shownPlace, child: _board(context));
           final panel = _panel(context);
           if (wide) {
             final side = min(box.maxHeight - 32, box.maxWidth - 420);

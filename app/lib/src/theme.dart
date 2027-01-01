@@ -318,8 +318,12 @@ class BoardTheme {
   /// A rendered material (see art.dart): the picture's left half is for the
   /// light squares, the right half for the dark ones. null = plain colours.
   final String? art;
+
+  /// Games on every square (Turkish) have a board of one colour. Usually the
+  /// light one; the dark one where light pieces would be lost on it.
+  final bool darkPlain;
   const BoardTheme(this.id, this.name, this.lightA, this.lightB, this.darkA,
-      this.darkB, this.frame, {this.art});
+      this.darkB, this.frame, {this.art, this.darkPlain = false});
 }
 
 const boardThemes = [

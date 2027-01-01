@@ -614,4 +614,10 @@ T.update({
 "reportSent": "Obrigado. Uma pessoa vai verificar.",
 "olderGames": "Partidas mais antigas",
 "onlineGamesFailed": "Não foi possível carregar as suas partidas online. Verifique a internet.",
+"viewPlaces": "Lugares",
+"choosePlace": "Onde quer jogar? O tabuleiro, as peças, a luz e o som vêm com o lugar.",
+"place_bench": "Banco da aldeia",
+"place_stage": "Paragem de motos",
+"place_veranda": "Varanda à noite",
+"place_desk": "Secretária",
 })

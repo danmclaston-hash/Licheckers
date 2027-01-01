@@ -13,7 +13,11 @@ class Sounds {
   /// The two switches in Settings (copied in by the app).
   bool sound = true, vibration = true;
 
-  final Map<GameSound, Future<AudioPlayer>> _players = {};
+  /// What the pieces are made of in the place where you play (see Place):
+  /// cap, wood or stone. null = the usual sounds.
+  String? material;
+
+  final Map<String, Future<AudioPlayer>> _players = {};
 
   static const _files = {
     GameSound.move: 'sounds/move.wav',
@@ -23,9 +27,15 @@ class Sounds {
     GameSound.end: 'sounds/end.wav',
   };
 
+  String _file(GameSound s) => switch (s) {
+        GameSound.move || GameSound.capture when material != null =>
+          'sounds/${s.name}_$material.wav',
+        _ => _files[s]!,
+      };
+
   /// Each sound is loaded once and kept ready, so a move sounds at once
   /// instead of after the file is read again.
-  Future<AudioPlayer> _player(GameSound s) => _players.putIfAbsent(s, () async {
+  Future<AudioPlayer> _player(String file) => _players.putIfAbsent(file, () async {
         final p = AudioPlayer();
         await p.setReleaseMode(ReleaseMode.stop);
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -33,27 +43,28 @@ class Sounds {
           await p.setPlayerMode(PlayerMode.lowLatency);
         }
         await p.setVolume(.8);
-        await p.setSource(AssetSource(_files[s]!));
+        await p.setSource(AssetSource(file));
         return p;
       });
 
   /// Load every sound in the background when the app starts.
   void warmUp() {
     for (final s in GameSound.values) {
-      _player(s).ignore();
+      _player(_file(s)).ignore();
     }
   }
 
   Future<void> play(GameSound s) async {
     if (vibration) _buzz(s);
     if (!sound) return;
+    final file = _file(s);
     try {
-      final p = await _player(s);
+      final p = await _player(file);
       await p.stop();
       await p.resume();
     } catch (_) {
       // No sound device, or the browser blocked it until the first tap.
-      _players.remove(s); // try loading it again next time
+      _players.remove(file); // try loading it again next time
     }
   }
 

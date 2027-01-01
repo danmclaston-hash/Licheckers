@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../board_view.dart';
 import '../i18n.dart';
 import '../screens/learn_screen.dart';
+import '../places.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../game_controller.dart' show GameSound;
@@ -68,12 +69,15 @@ class BoardPage extends _Page {
   List<Widget> rows(BuildContext context, L l, AppSettings s, _Set set) => [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: BoardView(
-              position: _sample,
-              theme: s.shownBoard,
-              style: s.shownPieces, view3d: s.shown3d,
-              squareNames: s.squareNames,
+            constraints: BoxConstraints(maxWidth: s.shownPlace == null ? 280 : 420),
+            child: OnTable(
+              place: s.shownPlace,
+              child: BoardView(
+                position: _sample,
+                theme: s.shownBoard,
+                style: s.shownPieces, view3d: s.shown3d,
+                squareNames: s.squareNames,
+              ),
             ),
           ),
         ),
@@ -82,18 +86,24 @@ class BoardPage extends _Page {
         SettingsGroup(children: [
           SettingsBlock(
             label: l.boardView,
-            child: SegmentedButton<bool>(
+            child: SegmentedButton<BoardLook>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(
-                    value: false, label: Text(l.viewFlat), icon: const Icon(Icons.grid_view)),
-                ButtonSegment(
-                    value: true, label: Text(l.view3d), icon: const Icon(Icons.view_in_ar)),
+                ButtonSegment(value: BoardLook.flat, label: Text(l.viewFlat)),
+                ButtonSegment(value: BoardLook.seat, label: Text(l.view3d)),
+                ButtonSegment(value: BoardLook.place, label: Text(l.viewPlaces)),
               ],
-              selected: {s.view3d},
-              onSelectionChanged: (v) => set((x) => x.copyWith(view3d: v.first)),
+              selected: {s.look},
+              onSelectionChanged: (v) => set((x) => x.copyWith(look: v.first)),
             ),
           ),
+          if (s.look == BoardLook.place)
+            SettingsBlock(
+              label: l.choosePlace,
+              child: PlacePicker(
+                  selected: s.place, onPick: (id) => set((x) => x.copyWith(place: id))),
+            )
+          else ...[
           SettingsBlock(
             label: l.board,
             child: Wrap(spacing: 8, runSpacing: 8, children: [
@@ -118,6 +128,7 @@ class BoardPage extends _Page {
                 ),
             ]),
           ),
+          ],
           SettingsBlock(
             label: l.squareNumbers,
             child: SegmentedButton<SquareNames>(

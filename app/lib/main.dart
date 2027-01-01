@@ -44,7 +44,8 @@ class LicheckersApp extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     Sounds.instance
       ..sound = s.sound
-      ..vibration = s.vibration;
+      ..vibration = s.vibration
+      ..material = s.shownPlace?.material;
     return MaterialApp(
       onGenerateTitle: (c) => c.l.appTitle,
       debugShowCheckedModeBanner: false,

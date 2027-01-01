@@ -2940,4 +2940,23 @@ class LLg extends L {
   @override
   String get onlineGamesFailed =>
       'Tetusobodde kuleeta emizannyo gyo egy\'oku yintaneeti. Kebera yintaneeti yo.';
+
+  @override
+  String get viewPlaces => 'Ebifo';
+
+  @override
+  String get choosePlace =>
+      'Oyagala kuzannyira wa? Olubaawo, empiki, ekitangaala n\'eddoboozi bijja n\'ekifo.';
+
+  @override
+  String get place_bench => 'Entebe y\'omu kyalo';
+
+  @override
+  String get place_stage => 'Siteegi ya boda';
+
+  @override
+  String get place_veranda => 'Ku lubalaza ekiro';
+
+  @override
+  String get place_desk => 'Emmeeza y\'okusomerako';
 }

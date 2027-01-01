@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../board_view.dart';
 import '../game_controller.dart' show GameSound;
 import '../i18n.dart';
+import '../places.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../trainer.dart';
@@ -150,7 +151,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 const SizedBox(height: 10),
                 Text(st.text(l), style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 12),
-                BoardView(
+                OnTable(
+            place: s.shownPlace,
+            beat: _t.moveSerial,
+            child: BoardView(
                   position: _t.game.position,
                   previous: _t.prevPosition,
                   lastMove: _t.lastMove,
@@ -170,6 +174,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             onDragCancel: _t.cancelDrag,
             route: _t.route,
                 ),
+          ),
                 const SizedBox(height: 12),
                 if (_t.state == LessonState.done)
                   Text(l.lessonWellDone,

@@ -614,4 +614,10 @@ T.update({
 "reportSent": "Gracias. Una persona lo revisará.",
 "olderGames": "Partidas más antiguas",
 "onlineGamesFailed": "No pudimos cargar tus partidas en línea. Revisa tu conexión.",
+"viewPlaces": "Lugares",
+"choosePlace": "¿Dónde quieres jugar? El tablero, las piezas, la luz y el sonido vienen con el lugar.",
+"place_bench": "Banco del pueblo",
+"place_stage": "Parada de motos",
+"place_veranda": "Porche de noche",
+"place_desk": "Escritorio",
 })

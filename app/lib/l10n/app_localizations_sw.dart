@@ -2924,4 +2924,23 @@ class LSw extends L {
   @override
   String get onlineGamesFailed =>
       'Hatukuweza kupakia michezo yako ya mtandaoni. Angalia intaneti yako.';
+
+  @override
+  String get viewPlaces => 'Mahali';
+
+  @override
+  String get choosePlace =>
+      'Unataka kucheza wapi? Ubao, kete, mwanga na sauti huja na mahali.';
+
+  @override
+  String get place_bench => 'Benchi la kijijini';
+
+  @override
+  String get place_stage => 'Kituo cha bodaboda';
+
+  @override
+  String get place_veranda => 'Baraza usiku';
+
+  @override
+  String get place_desk => 'Meza ya kusomea';
 }

@@ -2895,4 +2895,23 @@ class LAr extends L {
   @override
   String get onlineGamesFailed =>
       'تعذّر تحميل مبارياتك عبر الإنترنت. تحقق من اتصالك.';
+
+  @override
+  String get viewPlaces => 'أماكن';
+
+  @override
+  String get choosePlace =>
+      'أين تريد أن تلعب؟ اللوح والقطع والضوء والصوت تأتي مع المكان.';
+
+  @override
+  String get place_bench => 'مقعد القرية';
+
+  @override
+  String get place_stage => 'موقف الدراجات';
+
+  @override
+  String get place_veranda => 'الشرفة ليلًا';
+
+  @override
+  String get place_desk => 'مكتب الدراسة';
 }

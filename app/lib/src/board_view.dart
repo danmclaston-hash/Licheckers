@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'art.dart';
+import 'places.dart';
 import 'theme.dart';
 
 /// Draws the board and pieces and animates the last move.
@@ -208,6 +209,8 @@ class _BoardViewState extends State<BoardView>
               widget.squareNames,
               widget.theme,
             );
+            // On a table the frame is in the picture of the place.
+            final framed = !PlaceScene.around(context);
             final material = widget.theme.art;
             final board = material == null
                 ? null
@@ -253,20 +256,23 @@ class _BoardViewState extends State<BoardView>
                         },
                   child: Semantics(
                     label: '${widget.position.rules.name} board',
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        size: Size(side, side * tall),
-                        painter: _BoardPainter(
-                          widget,
-                          _c,
-                          _finger,
-                          _dragFrom,
-                          _sprites!,
-                          _labels!,
-                          board,
-                          scheme.primary,
-                          scheme.secondary,
-                          scheme.tertiary,
+                    child: BoardSpot(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size(side, side * tall),
+                          painter: _BoardPainter(
+                            widget,
+                            _c,
+                            _finger,
+                            _dragFrom,
+                            _sprites!,
+                            _labels!,
+                            board,
+                            framed,
+                            scheme.primary,
+                            scheme.secondary,
+                            scheme.tertiary,
+                          ),
                         ),
                       ),
                     ),
@@ -371,7 +377,8 @@ class _Sprites {
     final from = art.width / 4;
     canvas.drawImageRect(
       art,
-      Rect.fromLTWH(column * from, view3d ? from : 0, from, from),
+      // From the seat is the last row (a place has no other).
+      Rect.fromLTWH(column * from, view3d ? art.height - from : 0, from, from),
       Rect.fromLTWH(0, 0, r * 3, r * 3),
       Paint()..filterQuality = FilterQuality.medium,
     );
@@ -438,7 +445,9 @@ class _Labels {
     final items = <(Offset, TextPainter)>[];
     // Too small to read on tiny boards (under 30 px squares): skip them.
     if (show != SquareNames.off && cell >= 30) {
-      final base = rules.allSquares ? theme.lightA : theme.darkA;
+      final base = rules.allSquares && !theme.darkPlain
+          ? theme.lightA
+          : theme.darkA;
       final ink = (base.computeLuminance() > .5 ? Colors.black : Colors.white)
           .withValues(alpha: .85);
       TextPainter paint(String text, Color colour) => TextPainter(
@@ -460,8 +469,9 @@ class _Labels {
         final at = Offset(col * cell, row * cell);
         if (rules.allSquares && show == SquareNames.edges) {
           // Chess-style: letters along the bottom, numbers up the left.
-          final dark = rules.playable(r0, c0);
-          final c = (dark ? theme.lightA : theme.darkA).withValues(alpha: .9);
+          final c = (theme.darkPlain ? theme.lightA : theme.darkA).withValues(
+            alpha: .9,
+          );
           if (col == 0) items.add((at + pad, paint('${n - r0}', c)));
           if (row == n - 1) {
             final tp = paint(String.fromCharCode(97 + c0), c);
@@ -492,6 +502,9 @@ class _BoardPainter extends CustomPainter {
 
   /// The rendered material of the board (see BoardTheme.art), once loaded.
   final ui.Image? board;
+
+  /// Draw the edge of the 3D board too.
+  final bool framed;
   final Color accent, warn, pre;
   _BoardPainter(
     this.w,
@@ -501,6 +514,7 @@ class _BoardPainter extends CustomPainter {
     this.sprites,
     this.labels,
     this.board,
+    this.framed,
     this.accent,
     this.warn,
     this.pre,
@@ -551,17 +565,24 @@ class _BoardPainter extends CustomPainter {
     // Everything lying on the board is drawn flat; the camera tilts it.
     canvas.save();
     if (camera != null) {
-      _frame(canvas, camera);
+      if (framed) _frame(canvas, camera);
       canvas.transform(camera.matrix);
     } else {
       canvas.clipRRect(
         RRect.fromRectAndRadius(full, Radius.circular(cell * .12)),
       );
     }
-    canvas.drawRect(full, material(t.lightA, t.lightB, 0));
     final darkPaint = material(t.darkA, t.darkB, 1);
+    canvas.drawRect(
+      full,
+      rules.allSquares && t.darkPlain
+          ? darkPaint
+          : material(t.lightA, t.lightB, 0),
+    );
     final linePaint = Paint()
-      ..color = t.frame.withValues(alpha: .35)
+      ..color = t.darkPlain
+          ? t.lightA.withValues(alpha: .45)
+          : t.frame.withValues(alpha: .35)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (var sq = 0; sq < n * n; sq++) {

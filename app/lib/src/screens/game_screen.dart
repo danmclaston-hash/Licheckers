@@ -18,6 +18,7 @@ import '../i18n.dart';
 import '../layout.dart';
 import '../online/sponsor.dart' show SponsorPieces;
 import 'settings_screen.dart' show openBoardSettings;
+import '../places.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../theme.dart';
@@ -75,6 +76,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     String name(int side) => c.playerName(l, side);
     final style = s.shownPieces;
     final sponsor = SponsorPieces.of(context);
+    // A sponsor pays for the look of a tournament, so no table there.
+    final place = sponsor?.on == true ? null : s.shownPlace;
 
     Widget bar(int side) => _PlayerBar(
           name: name(side),
@@ -126,7 +129,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final actions = widget.actions?.call(context, c) ??
         _Actions(controller: c as GameController);
 
-    return LayoutBuilder(builder: (context, box) {
+    return PlaceScene(
+      place: place,
+      beat: c.moveSerial,
+      child: Theme(
+        // Light words on dark cards can be read at every table.
+        data: place == null ? Theme.of(context) : appTheme(Brightness.dark, s.appStyle),
+        child: LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth >= kWideBreakpoint;
       // Keyboard (computers): arrows walk through the moves.
       return CallbackShortcuts(
@@ -140,7 +149,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         child: Focus(
           autofocus: true,
           child: Scaffold(
+        backgroundColor: place == null ? null : Colors.transparent,
         appBar: AppBar(
+          backgroundColor: place == null ? null : Colors.transparent,
+          scrolledUnderElevation: place == null ? null : 0,
+          flexibleSpace: place == null ? null : const _Dim(top: true),
           title: Text(variantName(l, game.rules.id)),
           actions: [
             IconButton(
@@ -195,11 +208,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         ),
         bottomNavigationBar: wide
             ? null
-            : SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: actions,
+            : _Dim(
+                on: place != null,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: actions,
+                  ),
                 ),
               ),
         body: SafeArea(
@@ -207,6 +223,22 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           child: LayoutBuilder(builder: (context, inner) {
             // Everything that sits around the board, in pixels.
             const bars = 2 * 56.0, strip = 44.0, status = 40.0, gaps = 16.0;
+            final tall = s.shown3d ? BoardCamera.height : 1.0;
+            // The moves and whose turn it is, on a card when there is a table.
+            final words = _Card(
+              on: place != null,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                _MoveStrip(session: c),
+                _StatusLine(session: c, name: name),
+              ]),
+            );
+            // At a table the players sit further away, so the table shows.
+            // Kept free: the page's own edge, the edge of the card, and the
+            // taller status line with buttons.
+            final used = bars + strip + status + (wide ? 32 : 0) + 6 + 8;
+            double gap(double side) => place == null
+                ? 6
+                : ((inner.maxHeight - used - side * tall) / 2).clamp(6.0, side * .4);
             if (!wide) {
               // The buttons sit at the very bottom (thumb reach); the board
               // takes all the room left between them and the title bar.
@@ -221,12 +253,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     width: side,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       bar(1 - bottom),
-                      const SizedBox(height: 6),
+                      SizedBox(height: gap(side)),
                       board(side),
-                      const SizedBox(height: 6),
+                      SizedBox(height: gap(side)),
                       bar(bottom),
-                      _MoveStrip(session: c),
-                      _StatusLine(session: c, name: name),
+                      words,
                       ?widget.panel,
                     ]),
                   ),
@@ -246,12 +277,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     width: side,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       bar(1 - bottom),
-                      const SizedBox(height: 6),
+                      SizedBox(height: gap(side)),
                       board(side),
-                      const SizedBox(height: 6),
+                      SizedBox(height: gap(side)),
                       bar(bottom),
-                      _MoveStrip(session: c),
-                      _StatusLine(session: c, name: name),
+                      words,
                     ]),
                   ),
                   const SizedBox(width: 24),
@@ -288,10 +318,52 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ),
         ),
       );
-    });
+    }),
+      ),
+    );
   }
 
   static int _startCount(VariantRules r) => Position.initial(r).count(wMan);
+}
+
+/// A soft dark edge, so words and buttons stay clear on the picture of a place.
+class _Dim extends StatelessWidget {
+  final bool on, top;
+  final Widget? child;
+  const _Dim({this.on = true, this.top = false, this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: !on
+              ? null
+              : LinearGradient(
+                  begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+                  end: top ? Alignment.bottomCenter : Alignment.topCenter,
+                  colors: const [Color(0xB3000000), Color(0x00000000)],
+                ),
+        ),
+        child: child,
+      );
+}
+
+/// The card under the words below the board when there is a table.
+class _Card extends StatelessWidget {
+  final bool on;
+  final Widget child;
+  const _Card({required this.on, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: on ? const EdgeInsets.only(top: 6) : null,
+        decoration: !on
+            ? null
+            : BoxDecoration(
+                color: Theme.of(context).colorScheme.surface.withValues(alpha: .86),
+                borderRadius: BorderRadius.circular(14),
+              ),
+        child: Material(type: MaterialType.transparency, child: child),
+      );
 }
 
 class _PlayerBar extends StatelessWidget {
