@@ -297,7 +297,7 @@ end $$;
 -- The open tournaments, the soonest first, then the last five finished ones.
 create function public.tournament_list() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(to_jsonb(x) - 'at'), '[]') from (
+  select coalesce(jsonb_agg(to_jsonb(x) - '{at,sponsor,sponsor_state,sponsor_note,funded_by}'::text[]), '[]') from (
     select t.*, (select count(*) from public.tournament_entries e
                   where e.tournament_id = t.id and e.status = 'paid') as joined,
            exists (select 1 from public.tournament_entries e
@@ -314,7 +314,7 @@ $$;
 -- One tournament: who made it, who entered, and the final table.
 create function public.tournament_page(p_tournament text) returns jsonb
 language sql stable security definer set search_path = public as $$
-  select to_jsonb(t) || jsonb_build_object(
+  select (to_jsonb(t) - '{sponsor,sponsor_state,sponsor_note,funded_by}'::text[]) || jsonb_build_object(
     'host', public._name_of(t.host_id),
     'joined', (select count(*) from public.tournament_entries e
                 where e.tournament_id = t.id and e.status = 'paid'),
