@@ -92,7 +92,7 @@ select pg_temp.expect((select array_agg(username order by place) from public.lea
   = array['friend_3', 'friend_2', 'friend_1'], 'best first, no shared place, no unsettled rating');
 
 -- ---- sponsors ----
-insert into public.wallet_ledger (user_id, amount, kind, ref) values (pg_temp.id(1), 200000, 'deposit', 'sponsor-test');
+insert into public.wallet_ledger (user_id, amount, kind, ref) values (pg_temp.id(1), 2000000, 'deposit', 'sponsor-test');
 insert into public.owner (user_id) values (pg_temp.id(4));
 create function pg_temp.sponsored(tid text, s jsonb) returns text language sql as $$
   select public.create_tournament(tid, 'Sponsor Cup', 'english', 'arena', 3, 2, now() + interval '7 hours',
@@ -136,6 +136,38 @@ select pg_temp.expect((select count(*) from public.wallet_ledger where kind = 's
 select pg_temp.as_user(4);
 select pg_temp.sponsored('s4', '{"mode":"single","nameA":"Our partner"}');
 select pg_temp.expect((select sponsor_state from public.tournaments where id = 's4') = 'approved', 'the owner approves the own ones');
+-- The prices: each brand for its strip and its pieces, the background once.
+select pg_temp.expect(public.sponsor_fee(s::jsonb) = fee, s) from (values
+  ('{"mode":"single"}', 120000), ('{"mode":"single","piecesA":true}', 160000),
+  ('{"mode":"single","piecesA":true,"piecesB":true,"wall":"x"}', 180000),
+  ('{"mode":"half"}', 240000), ('{"mode":"half","piecesA":true}', 280000),
+  ('{"mode":"half","piecesA":true,"piecesB":true,"wall":"x"}', 340000),
+  ('{"mode":"free"}', 0), ('{}', 0)) as t(s, fee);
+select pg_temp.expect(public.sponsor_fee(null) = 0, 'no sponsor, no fee');
+-- Nobody gets a part of the look without paying for it, and nothing unknown.
+select pg_temp.expect(not coalesce(public._good_sponsor(s::jsonb, pg_temp.id(1)), false), s) from (values
+  ('{"mode":"single","nameA":"X","wordsA":"MTN"}'), ('{"mode":"single","nameA":"X","pieceB":"#112233"}'),
+  ('{"mode":"half","nameA":"X","nameB":"Y","piecesA":true,"wordsB":"Y"}'),
+  ('{"mode":"single","nameA":"X","piecesA":true,"wordsA":"seventeen letters"}'),
+  ('{"mode":"single","nameA":"X","piecesA":"yes"}'), ('{"mode":"single","nameA":"X","colourA":"red"}'),
+  ('{"mode":"single","nameA":"X","wall":"https://evil.ug/x.png"}'), ('{"mode":"single","nameA":"X","html":"x"}'),
+  ('{"mode":"single","nameA":{"a":1}}'), ('{"mode":"single"}')) as t(s);
+select pg_temp.expect(public._good_sponsor('{"mode":"half","nameA":"X","nameB":"Y","piecesA":true,"piecesB":true,"wordsA":"","wordsB":"Y 2","stampA":"00000000-0000-0000-0000-0000000000f1/s.png","pieceA":"#ffcc00","pieceB":"#001122","board":"clear-green","wall":"00000000-0000-0000-0000-0000000000f1/w.png"}', pg_temp.id(1)), 'everything that was paid for');
+-- The list shows an approved brand, and never one that waits.
+select pg_temp.as_user(1);
+select pg_temp.sponsored('s5', '{"mode":"single","nameA":"Waiting"}');
+select pg_temp.expect(x -> 'brands' #>> '{a,name}' = 'Kiosk' and not x ? 'sponsor', 'approved: in the list')
+  from jsonb_array_elements(public.tournament_list()) x where x ->> 'id' = 's1';
+select pg_temp.expect(x -> 'brands' = 'null'::jsonb, 'waiting: not in the list')
+  from jsonb_array_elements(public.tournament_list()) x where x ->> 'id' = 's5';
+-- A new price never changes what goes back.
+select public.wallet_balance(auth.uid()) as before \gset
+begin;
+create or replace function public.licheckers_fees() returns jsonb language sql immutable as $$
+  select '{"creation":3700,"cut_percent":15,"theme":999000,"pieces":1,"wall":1}'::jsonb $$;
+select public.cancel_tournament('s5');
+select pg_temp.expect(public.wallet_balance(auth.uid()) = :before + 10000 + 120000, 'the price of that day comes back');
+rollback;
 
 -- ---- the game server calls a player to an invite link; players cannot ----
 reset role;

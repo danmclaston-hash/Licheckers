@@ -7,6 +7,7 @@ import '../i18n.dart';
 import '../online/sponsor.dart';
 import '../online/wallet_api.dart' show networkName;
 import '../settings_pages/parts.dart';
+import '../tournament/advert_screen.dart' show AdvertLook;
 import '../tournament/tournament_rules.dart' show ugx;
 import 'owner_api.dart';
 
@@ -202,8 +203,14 @@ class _Sponsors extends ConsumerWidget {
                 Text('Host: ${c.host}. Starts '
                     '${MaterialLocalizations.of(context).formatMediumDate(c.startsAt)}'),
                 const SizedBox(height: 10),
-                SponsorStrips(c.sponsor),
-                for (final b in [c.sponsor.a, ?c.sponsor.b])
+                BrandStrips(c.sponsor.brands),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => AdvertLook(c.name, c.sponsor, c.variant))),
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
+                    label: Text('See it as a player (paid ${ugx(c.fee)})')),
+                for (final b in c.sponsor.brands)
                   if (b.link != null)
                     Align(
                       alignment: AlignmentDirectional.centerStart,

@@ -375,11 +375,27 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Tournament name'), 'Test Cup');
     await tester.pump();
     expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
-    await tester.tap(find.text('One sponsor'));
-    await tester.pump();
-    // 3,700 + 100,000 + 15,000
-    expect(find.text('UGX 118,700'), findsOneWidget);
+    // Leaving the design page without "Use this look" changes nothing.
+    await tester.tap(find.text(l.adWith));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back').last); // the preview has one too
+    await tester.pumpAndSettle();
+    expect(find.text('UGX 103,700'), findsOneWidget);
+
+    await tester.tap(find.text(l.adWith));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, l.adName), 'Kiosk');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.adUse));
+    await tester.pumpAndSettle();
+    // 3,700 + 100,000 + 120,000
+    expect(find.text('UGX 223,700'), findsOneWidget);
+    expect(find.text(l.presentedBy('Kiosk')), findsOneWidget);
     expect(find.textContaining('6 hours'), findsWidgets);
+    expect(find.text(l.adRules), findsOneWidget, reason: 'when the money comes back is said before paying');
+    await tester.tap(find.text(l.adPlain));
+    await tester.pumpAndSettle();
+    expect(find.text('UGX 103,700'), findsOneWidget);
     await close(tester);
   });
 

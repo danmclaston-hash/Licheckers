@@ -19,7 +19,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Live games and tournaments survive a new release or a crash | Works |
 | 8 piece sets, 13 boards, view from above and 3D view | Works |
 | Friends, games now or at a time, browser notifications, leaderboard | Works |
-| Sponsor look, approved by the owner, with a count of views and taps | Works |
+| Advertising: the host designs it on the real game page (logo or words on the pieces, piece colours, a soft picture, one or two brands), pays UGX 120,000 + 40,000 (pieces) + 20,000 (picture) for it, and the owner sees the real look before approving | Works. No real host yet |
 | Lessons and rules for each of the 9 games; everybody starts with Russian | Works |
 | Invite links: a waiting room that stays open for 24 hours, also when the app closes | Works |
 | Games in a row: colours swap every game, the points add up | Works |
@@ -55,7 +55,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 - [ ] Public download page, then the Play Store.
 
 ### Phase C: growth
-- [ ] The advertising page (the tester): the host designs it, sees it on the real board, and pays. Waits for three answers from the owner.
+- [ ] Advertising: decide what happens with the money when an approved tournament is cancelled because too few players came. Today it does not come back (the brand was already seen in the list).
 - [ ] Other currencies for entry fees. One tournament has one currency; the payment company changes the money, never the app.
 - [ ] Brevo with your own domain: confirm email, change email, forgotten password, the deletion emails. Then switch "Confirm email" on.
 - [ ] The server compares every prize winner with the engine before the prize is free.

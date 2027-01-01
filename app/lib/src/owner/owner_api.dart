@@ -57,13 +57,16 @@ class OwnerApi {
 
 /// A sponsor to look at: the tournament, its host, and the brand.
 class SponsorToCheck {
-  final String id, name, host;
+  final String id, name, host, variant;
+  final int fee;
   final DateTime startsAt;
   final Sponsor sponsor;
   SponsorToCheck.fromRow(Map<String, dynamic> r)
       : id = r['id'] as String,
         name = r['name'] as String,
         host = r['host'] as String? ?? 'deleted',
+        variant = r['variant'] as String? ?? 'russian',
+        fee = (r['fee'] as num? ?? 0).toInt(),
         startsAt = DateTime.parse(r['starts_at'] as String).toLocal(),
         sponsor = Sponsor.fromRow(r)!;
 }

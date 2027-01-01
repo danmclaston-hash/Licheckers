@@ -806,84 +806,13 @@ class LPt extends L {
   }
 
   @override
-  String get secSponsor => '6. Patrocinador (opcional)';
-
-  @override
-  String get sponsoredTitle => 'Torneios patrocinados';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'Um patrocinador muda o visual da app só neste torneio: cores, logótipo e faixa com o nome, e, se quiser, o nome nas peças. As casas do tabuleiro nunca mudam. Nunca há pop-ups, vídeos nem sons, e nada tapa o tabuleiro ou os relógios. Quando o jogador sai do torneio, a app volta ao normal.\n\nPreço: $theme por patrocinador, mais $pieces por patrocinador para pôr o nome nas peças. As imagens são verificadas primeiro, por isso um torneio patrocinado tem de começar pelo menos 6 horas depois de agora.';
-  }
-
-  @override
-  String get noSponsor => 'Sem patrocinador';
-
-  @override
-  String get oneSponsor => 'Um patrocinador';
-
-  @override
-  String get twoSponsors => 'Dois patrocinadores (metade cada)';
-
-  @override
-  String get sponsorName => 'Nome do patrocinador';
-
-  @override
-  String get sponsor1Name => 'Nome do patrocinador 1 (lado branco)';
-
-  @override
-  String get sponsor2Name => 'Nome do patrocinador 2 (lado preto)';
-
-  @override
-  String get sponsor => 'Patrocinador';
-
-  @override
-  String get sponsor1 => 'Patrocinador 1';
-
-  @override
-  String get sponsor2 => 'Patrocinador 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'Nome nas peças (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'Nome nas peças brancas (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'Nome nas peças pretas (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'Até $n letras, com teste de legibilidade';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'Total do patrocínio: $price';
-  }
-
-  @override
-  String get logoRules =>
-      'Logótipos: PNG, JPG ou WebP, com menos de 2 MB. Cada logótipo é verificado por uma pessoa (sem conteúdo adulto, sem marcas falsas) antes de outros jogadores o verem.';
+  String get secSponsor => '6. Publicidade (opcional)';
 
   @override
   String get upload => 'Carregar';
 
   @override
   String get fromLink => 'De um link';
-
-  @override
-  String get logoColour => 'Cor do logótipo';
-
-  @override
-  String get logoAdded =>
-      'A cor do logótipo é agora a cor do torneio. O logótipo aguarda verificação por uma pessoa: até lá, só você o vê.';
 
   @override
   String get linkTitle => 'Adicionar imagem de um link';
@@ -952,11 +881,6 @@ class LPt extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'Visual do patrocinador: $amount';
-  }
-
-  @override
   String get confirmRules =>
       'Se o torneio for cancelado antes de começar, cada jogador recebe a inscrição de volta e o prémio volta para si. Depois de começar, o prémio fica bloqueado até os vencedores serem pagos.';
 
@@ -1009,40 +933,6 @@ class LPt extends L {
   String p_prizesNeedPlayers(int n) {
     return '$n prémios precisam de pelo menos $n jogadores.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'Este tabuleiro e estas peças não são nítidos o bastante. Escolha outro par.';
-
-  @override
-  String get p_sponsorName => 'Escreva o nome do patrocinador.';
-
-  @override
-  String get p_sponsor2Name => 'Escreva o nome do segundo patrocinador.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'Peças brancas: $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'Peças pretas: $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'Escreva um nome curto (até $n letras).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'Comprido demais: no máximo $n letras para a coroa da dama continuar visível.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'Este nome seria difícil de ler nestas peças. Escolha outras peças.';
 
   @override
   String get e_svg =>
@@ -2453,7 +2343,7 @@ class LPt extends L {
   String get tooEarly => 'Volte 10 minutos antes da hora';
 
   @override
-  String get sponsorLink => 'Site do patrocinador (opcional)';
+  String get sponsorLink => 'Site (opcional)';
 
   @override
   String get sponsorLinkBad =>
@@ -2996,4 +2886,190 @@ class LPt extends L {
   @override
   String get voiceFull =>
       'Muita gente fala ao vivo agora. Use a chamada de rádio por um minuto.';
+
+  @override
+  String get adPlain => 'Torneio simples';
+
+  @override
+  String get adPlainSub => 'O visual normal do Licheckers.';
+
+  @override
+  String get adWith => 'Torneio com publicidade';
+
+  @override
+  String adWithSub(String price) {
+    return 'A sua marca na página do torneio e em cada partida. A partir de $price.';
+  }
+
+  @override
+  String get adDesign => 'Criar o visual';
+
+  @override
+  String get adTryFree =>
+      'Experimente todos os visuais de graça. Você paga só ao criar o torneio.';
+
+  @override
+  String get adOne => 'Uma marca';
+
+  @override
+  String get adTwo => 'Duas marcas';
+
+  @override
+  String adTwoSub(String price) {
+    return 'Cada marca paga $price e tem o seu lado das peças.';
+  }
+
+  @override
+  String get adBrand1 => 'Marca 1 (peças claras)';
+
+  @override
+  String get adBrand2 => 'Marca 2 (peças escuras)';
+
+  @override
+  String get adBrand => 'A sua marca';
+
+  @override
+  String get adName => 'Nome da marca';
+
+  @override
+  String get adPicture => 'Logo ou imagem';
+
+  @override
+  String get adPictureSub =>
+      'PNG, JPG ou WebP, até 2 MB. Uma pessoa verifica antes que os jogadores a vejam.';
+
+  @override
+  String get adColour => 'Cor do torneio';
+
+  @override
+  String get adPieces => 'Nas peças';
+
+  @override
+  String get adNothing => 'Nada';
+
+  @override
+  String get adWords => 'Palavras';
+
+  @override
+  String get adLogo => 'Logo';
+
+  @override
+  String get adWordsOn => 'Palavras nas peças';
+
+  @override
+  String get adTwoWords => 'Palavras diferentes nas peças escuras';
+
+  @override
+  String get adDarkWords => 'Palavras nas peças escuras';
+
+  @override
+  String get adFits => 'Cabe bem.';
+
+  @override
+  String get adSmall =>
+      'Cabe, mas fica pequeno. Palavras curtas são mais fáceis de ler.';
+
+  @override
+  String get adTooSmall =>
+      'Longo demais para ler no celular. Use menos letras.';
+
+  @override
+  String get adLogoOk =>
+      'O seu logo é impresso em uma cor, por isso fica nítido nos dois lados.';
+
+  @override
+  String get adLogoNeeds => 'Primeiro adicione um logo ou imagem.';
+
+  @override
+  String get adLogoNo =>
+      'Esta imagem não fica nítida em uma peça pequena, então usamos as suas palavras. Um logo simples em fundo liso funciona melhor.';
+
+  @override
+  String get adPieceColours => 'Cores das peças';
+
+  @override
+  String get adClassic => 'Clássicas';
+
+  @override
+  String get adBrandColours => 'Cores da marca';
+
+  @override
+  String get adOwn => 'As minhas';
+
+  @override
+  String get adLight => 'Lado claro';
+
+  @override
+  String get adDark => 'Lado escuro';
+
+  @override
+  String get adMoved =>
+      'Ajustamos um pouco as cores para ninguém confundir os dois lados.';
+
+  @override
+  String get adWall => 'Imagem atrás das páginas';
+
+  @override
+  String get adWallSub => 'Suave e calma. Nunca toca o tabuleiro.';
+
+  @override
+  String get adWallOther => 'Usar outra imagem';
+
+  @override
+  String get adBoard => 'Tabuleiro para todos';
+
+  @override
+  String get adPage => 'Página';
+
+  @override
+  String get adGame => 'Partida';
+
+  @override
+  String get adSee => 'Dá para ver bem a partida?';
+
+  @override
+  String get adcText => 'Textos e botões';
+
+  @override
+  String get adcLight => 'Peças claras no tabuleiro';
+
+  @override
+  String get adcDark => 'Peças escuras no tabuleiro';
+
+  @override
+  String get adcSides => 'Os dois lados são diferentes';
+
+  @override
+  String get adcCalm => 'Um fundo calmo';
+
+  @override
+  String get adNotReady => 'A publicidade não está completa. Abra e corrija.';
+
+  @override
+  String get adNeedName => 'Escreva o nome da marca.';
+
+  @override
+  String get adNeedWords => 'Escreva as palavras das peças.';
+
+  @override
+  String get adUse => 'Usar este visual';
+
+  @override
+  String adCost(String price) {
+    return 'Publicidade: $price';
+  }
+
+  @override
+  String get adRules =>
+      'O dono do Licheckers verifica a publicidade antes que os jogadores a vejam. Se for recusada, o dinheiro da publicidade volta para a sua carteira. Se o torneio for cancelado depois da aprovação, esse dinheiro não volta.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'A publicidade muda só o visual deste torneio. Não há pop-ups, vídeos nem sons, e nada cobre o tabuleiro ou os relógios. Fora do torneio o app fica normal.\n\nFaixa e cores: $theme por marca.\nPalavras, logo ou cores nas peças: $pieces por marca.\nImagem atrás das páginas: $wall.\n\nO torneio deve começar pelo menos 6 horas a partir de agora, para que uma pessoa verifique a publicidade.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

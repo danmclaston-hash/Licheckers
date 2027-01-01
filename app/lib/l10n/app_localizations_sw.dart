@@ -806,84 +806,13 @@ class LSw extends L {
   }
 
   @override
-  String get secSponsor => '6. Mdhamini (hiari)';
-
-  @override
-  String get sponsoredTitle => 'Mashindano yenye wadhamini';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'Mdhamini hubadilisha mwonekano wa programu kwa mashindano haya tu: rangi, nembo na ukanda wa jina, na kwa hiari jina lake kwenye vipande. Miraba ya ubao haibadiliki kamwe. Hakuna matangazo yanayoibuka, video wala sauti, na hakuna kitu kinachofunika ubao au saa. Mchezaji akitoka kwenye mashindano, programu inarudi kawaida.\n\nBei: $theme kwa kila mdhamini, pamoja na $pieces kwa kila mdhamini kuweka jina lake kwenye vipande. Picha hukaguliwa kwanza, kwa hiyo mashindano yenye mdhamini lazima yaanze angalau saa 6 kuanzia sasa.';
-  }
-
-  @override
-  String get noSponsor => 'Bila mdhamini';
-
-  @override
-  String get oneSponsor => 'Mdhamini mmoja';
-
-  @override
-  String get twoSponsors => 'Wadhamini wawili (nusu kila mmoja)';
-
-  @override
-  String get sponsorName => 'Jina la mdhamini';
-
-  @override
-  String get sponsor1Name => 'Jina la mdhamini 1 (upande mweupe)';
-
-  @override
-  String get sponsor2Name => 'Jina la mdhamini 2 (upande mweusi)';
-
-  @override
-  String get sponsor => 'Mdhamini';
-
-  @override
-  String get sponsor1 => 'Mdhamini 1';
-
-  @override
-  String get sponsor2 => 'Mdhamini 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'Jina kwenye vipande (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'Jina kwenye vipande vyeupe (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'Jina kwenye vipande vyeusi (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'Hadi herufi $n, usomekaji unakaguliwa';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'Jumla ya mdhamini: $price';
-  }
-
-  @override
-  String get logoRules =>
-      'Nembo: PNG, JPG au WebP, chini ya MB 2. Kila nembo hukaguliwa na mtu (bila maudhui ya watu wazima, bila chapa bandia) kabla wachezaji wengine hawajaiona.';
+  String get secSponsor => '6. Tangazo (si lazima)';
 
   @override
   String get upload => 'Pakia';
 
   @override
   String get fromLink => 'Kutoka kiungo';
-
-  @override
-  String get logoColour => 'Rangi kutoka kwenye nembo';
-
-  @override
-  String get logoAdded =>
-      'Rangi ya nembo sasa ndiyo rangi ya mashindano. Nembo inasubiri ukaguzi wa usalama na mtu: hadi hapo ni wewe tu unayeiona.';
 
   @override
   String get linkTitle => 'Ongeza picha kutoka kiungo';
@@ -951,11 +880,6 @@ class LSw extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'Mwonekano wa mdhamini: $amount';
-  }
-
-  @override
   String get confirmRules =>
       'Mashindano yakighairiwa kabla ya kuanza, kila mchezaji anarudishiwa kiingilio na zawadi yako inarudi kwako. Yakishaanza, zawadi inabaki imefungwa hadi washindi walipwe.';
 
@@ -1007,40 +931,6 @@ class LSw extends L {
   String p_prizesNeedPlayers(int n) {
     return 'Zawadi $n zinahitaji angalau wachezaji $n.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'Ubao huu na vipande hivi havionekani vizuri vya kutosha. Chagua jozi nyingine.';
-
-  @override
-  String get p_sponsorName => 'Andika jina la mdhamini.';
-
-  @override
-  String get p_sponsor2Name => 'Andika jina la mdhamini wa pili.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'Vipande vyeupe: $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'Vipande vyeusi: $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'Andika jina fupi (hadi herufi $n).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'Ni refu mno: herufi $n zaidi ili taji la mfalme lionekane.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'Jina hili lingekuwa gumu kusoma kwenye vipande hivi. Chagua vipande vingine.';
 
   @override
   String get e_svg =>
@@ -2447,7 +2337,7 @@ class LSw extends L {
   String get tooEarly => 'Rudi dakika 10 kabla ya wakati';
 
   @override
-  String get sponsorLink => 'Tovuti ya mdhamini (si lazima)';
+  String get sponsorLink => 'Tovuti (si lazima)';
 
   @override
   String get sponsorLinkBad =>
@@ -2985,4 +2875,190 @@ class LSw extends L {
   @override
   String get voiceFull =>
       'Watu wengi wanazungumza moja kwa moja sasa. Tumia simu ya redio kwa dakika moja.';
+
+  @override
+  String get adPlain => 'Shindano la kawaida';
+
+  @override
+  String get adPlainSub => 'Mwonekano wa kawaida wa Licheckers.';
+
+  @override
+  String get adWith => 'Shindano lenye tangazo';
+
+  @override
+  String adWithSub(String price) {
+    return 'Chapa yako kwenye ukurasa wa shindano na katika kila mchezo. Kuanzia $price.';
+  }
+
+  @override
+  String get adDesign => 'Buni mwonekano';
+
+  @override
+  String get adTryFree =>
+      'Jaribu kila mwonekano bure. Unalipa tu unapounda shindano.';
+
+  @override
+  String get adOne => 'Chapa moja';
+
+  @override
+  String get adTwo => 'Chapa mbili';
+
+  @override
+  String adTwoSub(String price) {
+    return 'Kila chapa inalipa $price na ina upande wake wa kete.';
+  }
+
+  @override
+  String get adBrand1 => 'Chapa 1 (kete nyeupe)';
+
+  @override
+  String get adBrand2 => 'Chapa 2 (kete nyeusi)';
+
+  @override
+  String get adBrand => 'Chapa yako';
+
+  @override
+  String get adName => 'Jina la chapa';
+
+  @override
+  String get adPicture => 'Nembo au picha';
+
+  @override
+  String get adPictureSub =>
+      'PNG, JPG au WebP, chini ya MB 2. Mtu huikagua kabla wachezaji hawajaiona.';
+
+  @override
+  String get adColour => 'Rangi ya shindano';
+
+  @override
+  String get adPieces => 'Kwenye kete';
+
+  @override
+  String get adNothing => 'Hakuna';
+
+  @override
+  String get adWords => 'Maneno';
+
+  @override
+  String get adLogo => 'Nembo';
+
+  @override
+  String get adWordsOn => 'Maneno kwenye kete';
+
+  @override
+  String get adTwoWords => 'Maneno tofauti kwenye kete nyeusi';
+
+  @override
+  String get adDarkWords => 'Maneno kwenye kete nyeusi';
+
+  @override
+  String get adFits => 'Inatosha vizuri.';
+
+  @override
+  String get adSmall =>
+      'Inatosha, lakini ni ndogo. Maneno mafupi husomeka kwa urahisi.';
+
+  @override
+  String get adTooSmall =>
+      'Ni refu mno kusomeka kwenye simu. Tumia herufi chache.';
+
+  @override
+  String get adLogoOk =>
+      'Nembo yako inachapwa kwa rangi moja, hivyo inaonekana wazi pande zote.';
+
+  @override
+  String get adLogoNeeds => 'Kwanza ongeza nembo au picha.';
+
+  @override
+  String get adLogoNo =>
+      'Picha hii haionekani wazi kwenye kete ndogo, hivyo maneno yako yanatumika. Nembo rahisi kwenye mandhari tupu ni bora zaidi.';
+
+  @override
+  String get adPieceColours => 'Rangi za kete';
+
+  @override
+  String get adClassic => 'Za kawaida';
+
+  @override
+  String get adBrandColours => 'Rangi za chapa';
+
+  @override
+  String get adOwn => 'Zangu';
+
+  @override
+  String get adLight => 'Upande mweupe';
+
+  @override
+  String get adDark => 'Upande mweusi';
+
+  @override
+  String get adMoved =>
+      'Tunabadilisha rangi kidogo ili mtu asichanganye pande mbili.';
+
+  @override
+  String get adWall => 'Picha nyuma ya kurasa';
+
+  @override
+  String get adWallSub => 'Laini na tulivu. Haigusi ubao kamwe.';
+
+  @override
+  String get adWallOther => 'Tumia picha nyingine';
+
+  @override
+  String get adBoard => 'Ubao kwa wote';
+
+  @override
+  String get adPage => 'Ukurasa';
+
+  @override
+  String get adGame => 'Mchezo';
+
+  @override
+  String get adSee => 'Je, watu wanaona mchezo?';
+
+  @override
+  String get adcText => 'Maandishi na vitufe';
+
+  @override
+  String get adcLight => 'Kete nyeupe kwenye ubao';
+
+  @override
+  String get adcDark => 'Kete nyeusi kwenye ubao';
+
+  @override
+  String get adcSides => 'Pande mbili zinatofautiana';
+
+  @override
+  String get adcCalm => 'Mandhari tulivu';
+
+  @override
+  String get adNotReady => 'Tangazo halijakamilika. Lifungue ulirekebishe.';
+
+  @override
+  String get adNeedName => 'Andika jina la chapa.';
+
+  @override
+  String get adNeedWords => 'Andika maneno ya kete.';
+
+  @override
+  String get adUse => 'Tumia mwonekano huu';
+
+  @override
+  String adCost(String price) {
+    return 'Tangazo: $price';
+  }
+
+  @override
+  String get adRules =>
+      'Mmiliki wa Licheckers hukagua tangazo kabla wachezaji hawajaliona. Likikataliwa, pesa za tangazo hurudi kwenye pochi yako. Shindano likighairiwa baada ya tangazo kukubaliwa, pesa za tangazo hazirudi.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'Tangazo hubadilisha mwonekano wa shindano hili tu. Hakuna madirisha ibukizi, video wala sauti, na hakuna kinachofunika ubao au saa. Nje ya shindano programu ni ya kawaida.\n\nUtepe na rangi: $theme kwa kila chapa.\nManeno, nembo au rangi kwenye kete: $pieces kwa kila chapa.\nPicha nyuma ya kurasa: $wall.\n\nShindano lazima lianze angalau saa 6 kuanzia sasa, ili mtu akague tangazo.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

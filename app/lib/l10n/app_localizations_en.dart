@@ -805,84 +805,13 @@ class LEn extends L {
   }
 
   @override
-  String get secSponsor => '6. Sponsor (optional)';
-
-  @override
-  String get sponsoredTitle => 'Sponsored tournaments';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'A sponsor changes the look of the app for this tournament only: colours, a logo and a name strip, and optionally their name on the pieces. The board squares never change. There are never pop-ups, videos or sounds, and nothing ever covers the board or the clocks. When a player leaves the tournament, the app looks normal again.\n\nPrice: $theme per sponsor, plus $pieces per sponsor to put their name on the pieces. Artwork is checked first, so a sponsored tournament must start at least 6 hours from now.';
-  }
-
-  @override
-  String get noSponsor => 'No sponsor';
-
-  @override
-  String get oneSponsor => 'One sponsor';
-
-  @override
-  String get twoSponsors => 'Two sponsors (half each)';
-
-  @override
-  String get sponsorName => 'Sponsor name';
-
-  @override
-  String get sponsor1Name => 'Sponsor 1 name (white side)';
-
-  @override
-  String get sponsor2Name => 'Sponsor 2 name (black side)';
-
-  @override
-  String get sponsor => 'Sponsor';
-
-  @override
-  String get sponsor1 => 'Sponsor 1';
-
-  @override
-  String get sponsor2 => 'Sponsor 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'Name on pieces (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'Name on white pieces (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'Name on black pieces (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'Up to $n letters, checked for readability';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'Sponsor total: $price';
-  }
-
-  @override
-  String get logoRules =>
-      'Logos: PNG, JPG or WebP, under 2 MB. Every logo is checked by a person (no adult content, no fake brands) before other players can see it.';
+  String get secSponsor => '6. Advertising (optional)';
 
   @override
   String get upload => 'Upload';
 
   @override
   String get fromLink => 'From a link';
-
-  @override
-  String get logoColour => 'Colour from the logo';
-
-  @override
-  String get logoAdded =>
-      'The logo colour is now the tournament colour. The logo waits for a safety check by a person: until then only you can see it.';
 
   @override
   String get linkTitle => 'Add a picture from a link';
@@ -950,11 +879,6 @@ class LEn extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'Sponsor look: $amount';
-  }
-
-  @override
   String get confirmRules =>
       'If the tournament is cancelled before it starts, every player gets their entry fee back and your prize pool returns to you. Once it starts, the prize pool stays locked until the winners are paid.';
 
@@ -1005,40 +929,6 @@ class LEn extends L {
   String p_prizesNeedPlayers(int n) {
     return '$n prizes need at least $n players.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'This board and piece pair is not clear enough. Pick another pair.';
-
-  @override
-  String get p_sponsorName => 'Enter the sponsor name.';
-
-  @override
-  String get p_sponsor2Name => 'Enter the second sponsor name.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'White pieces: $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'Black pieces: $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'Type a short name (up to $n letters).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'Too long: at most $n letters so the king crown stays visible.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'This name would be hard to read on these pieces. Pick other pieces.';
 
   @override
   String get e_svg =>
@@ -2442,7 +2332,7 @@ class LEn extends L {
   String get tooEarly => 'Come back from 10 minutes before the time';
 
   @override
-  String get sponsorLink => 'Website of the sponsor (optional)';
+  String get sponsorLink => 'Website (optional)';
 
   @override
   String get sponsorLinkBad =>
@@ -2981,4 +2871,190 @@ class LEn extends L {
   @override
   String get voiceFull =>
       'Too many people talk live now. Use the radio call for a minute.';
+
+  @override
+  String get adPlain => 'Plain tournament';
+
+  @override
+  String get adPlainSub => 'The normal look of Licheckers.';
+
+  @override
+  String get adWith => 'Tournament with advertising';
+
+  @override
+  String adWithSub(String price) {
+    return 'Your brand on the tournament page and in every game. From $price.';
+  }
+
+  @override
+  String get adDesign => 'Design the look';
+
+  @override
+  String get adTryFree =>
+      'Try every look for free. You pay only when you create the tournament.';
+
+  @override
+  String get adOne => 'One brand';
+
+  @override
+  String get adTwo => 'Two brands';
+
+  @override
+  String adTwoSub(String price) {
+    return 'Each brand pays $price and has its own side of the pieces.';
+  }
+
+  @override
+  String get adBrand1 => 'Brand 1 (light pieces)';
+
+  @override
+  String get adBrand2 => 'Brand 2 (dark pieces)';
+
+  @override
+  String get adBrand => 'Your brand';
+
+  @override
+  String get adName => 'Name of the brand';
+
+  @override
+  String get adPicture => 'Logo or picture';
+
+  @override
+  String get adPictureSub =>
+      'PNG, JPG or WebP, under 2 MB. A person checks it before players see it.';
+
+  @override
+  String get adColour => 'Colour of the tournament';
+
+  @override
+  String get adPieces => 'On the pieces';
+
+  @override
+  String get adNothing => 'Nothing';
+
+  @override
+  String get adWords => 'Words';
+
+  @override
+  String get adLogo => 'Logo';
+
+  @override
+  String get adWordsOn => 'Words on the pieces';
+
+  @override
+  String get adTwoWords => 'Different words on the dark pieces';
+
+  @override
+  String get adDarkWords => 'Words on the dark pieces';
+
+  @override
+  String get adFits => 'Fits well.';
+
+  @override
+  String get adSmall =>
+      'It fits, but it is small. Shorter words are easier to read.';
+
+  @override
+  String get adTooSmall => 'Too long to read on a phone. Use fewer letters.';
+
+  @override
+  String get adLogoOk =>
+      'Your logo is printed in one colour, so it is clear on both sides.';
+
+  @override
+  String get adLogoNeeds => 'Add a logo or picture first.';
+
+  @override
+  String get adLogoNo =>
+      'This picture is not clear on a small piece, so your words are used. A simple logo on a plain background works best.';
+
+  @override
+  String get adPieceColours => 'Colours of the pieces';
+
+  @override
+  String get adClassic => 'Classic';
+
+  @override
+  String get adBrandColours => 'Brand colours';
+
+  @override
+  String get adOwn => 'My own';
+
+  @override
+  String get adLight => 'Light side';
+
+  @override
+  String get adDark => 'Dark side';
+
+  @override
+  String get adMoved =>
+      'We move the colours a little, so nobody mixes up the two sides.';
+
+  @override
+  String get adWall => 'Picture behind the pages';
+
+  @override
+  String get adWallSub => 'Soft and calm. It never touches the board.';
+
+  @override
+  String get adWallOther => 'Use another picture';
+
+  @override
+  String get adBoard => 'Board for everybody';
+
+  @override
+  String get adPage => 'Page';
+
+  @override
+  String get adGame => 'Game';
+
+  @override
+  String get adSee => 'Can people see the game?';
+
+  @override
+  String get adcText => 'Texts and buttons';
+
+  @override
+  String get adcLight => 'Light pieces on the board';
+
+  @override
+  String get adcDark => 'Dark pieces on the board';
+
+  @override
+  String get adcSides => 'The two sides look different';
+
+  @override
+  String get adcCalm => 'A calm background';
+
+  @override
+  String get adNotReady =>
+      'The advert is not complete. Open it and correct it.';
+
+  @override
+  String get adNeedName => 'Write the name of the brand.';
+
+  @override
+  String get adNeedWords => 'Write the words for the pieces.';
+
+  @override
+  String get adUse => 'Use this look';
+
+  @override
+  String adCost(String price) {
+    return 'Advertising: $price';
+  }
+
+  @override
+  String get adRules =>
+      'The owner of Licheckers checks the advert before players see it. If it is refused, the advertising money comes back to your wallet. If the tournament is cancelled after the advert was approved, the advertising money does not come back.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'Advertising changes the look for this tournament only. There are no pop-ups, videos or sounds, and nothing covers the board or the clocks. Outside the tournament the app looks normal.\n\nStrip and colours: $theme for each brand.\nWords, a logo or colours on the pieces: $pieces for each brand.\nA picture behind the pages: $wall.\n\nThe tournament must start at least 6 hours from now, so that a person can check the advert.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

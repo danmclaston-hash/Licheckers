@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'art.dart';
+import 'piece_brand.dart';
 import 'places.dart';
 import 'theme.dart';
+import 'tournament/balance.dart';
 
 /// Draws the board and pieces and animates the last move.
 ///
@@ -51,8 +53,8 @@ class BoardView extends StatefulWidget {
   /// The two squares of a waiting premove.
   final Set<int> premove;
 
-  /// Sponsor names written on the pieces (tournaments only). null = none.
-  final String? whiteLabel, blackLabel;
+  /// What a sponsor wrote on the pieces (tournaments only). null = nothing.
+  final PieceBrand? brand;
 
   /// An arrow along a move (the engine's best move in a review, a hint in
   /// puzzles and lessons).
@@ -82,8 +84,7 @@ class BoardView extends StatefulWidget {
     this.onDragCancel,
     this.route = const [],
     this.premove = const {},
-    this.whiteLabel,
-    this.blackLabel,
+    this.brand,
     this.arrow,
     this.marked = const {},
   });
@@ -193,13 +194,15 @@ class _BoardViewState extends State<BoardView>
               _sprites,
               widget.style,
               widget.view3d || widget.style.rendered
-                  ? Art.get(widget.style.art, _artReady)
+                  ? widget.style.tinted
+                      ? Art.tinted(widget.style.art, widget.style.whiteA,
+                          widget.style.blackA, _artReady)
+                      : Art.get(widget.style.art, _artReady)
                   : null,
               widget.view3d,
               r,
               dpr,
-              widget.whiteLabel,
-              widget.blackLabel,
+              widget.brand,
             );
             _labels = _Labels.ensure(
               _labels,
@@ -297,7 +300,7 @@ class _Sprites {
   final ui.Image? art;
   final bool view3d;
   final double r, dpr;
-  final String? whiteLabel, blackLabel;
+  final PieceBrand? brand;
   final Map<int, ui.Image> images;
   _Sprites(
     this.style,
@@ -305,8 +308,7 @@ class _Sprites {
     this.view3d,
     this.r,
     this.dpr,
-    this.whiteLabel,
-    this.blackLabel,
+    this.brand,
     this.images,
   );
 
@@ -324,8 +326,7 @@ class _Sprites {
     bool view3d,
     double r,
     double dpr,
-    String? wl,
-    String? bl,
+    PieceBrand? brand,
   ) {
     if (old != null &&
         identical(old.style, style) &&
@@ -333,8 +334,7 @@ class _Sprites {
         old.view3d == view3d &&
         (old.r - r).abs() < .5 &&
         old.dpr == dpr &&
-        old.whiteLabel == wl &&
-        old.blackLabel == bl) {
+        old.brand == brand) {
       return old;
     }
     old?.dispose();
@@ -343,9 +343,9 @@ class _Sprites {
     for (final (i, piece) in const [wMan, wKing, bMan, bKing].indexed) {
       final rec = ui.PictureRecorder();
       final canvas = Canvas(rec)..scale(dpr);
-      final label = sideOf(piece) == white ? wl : bl;
+      final mark = isKing(piece) ? null : sideOf(piece) == white ? brand?.light : brand?.dark;
       if (art != null) {
-        _stamp(canvas, art, i, view3d, r, style, label, isKing(piece));
+        _stamp(canvas, art, i, view3d, r, style, mark);
         images[piece] = rec.endRecording().toImageSync(px, px);
         continue;
       }
@@ -356,14 +356,14 @@ class _Sprites {
         r,
         piece,
         style,
-        label,
+        mark,
       );
       images[piece] = rec.endRecording().toImageSync(px, px);
     }
-    return _Sprites(style, art, view3d, r, dpr, wl, bl, images);
+    return _Sprites(style, art, view3d, r, dpr, brand, images);
   }
 
-  /// One piece of a rendered set, with the sponsor's name on it.
+  /// One piece of a rendered set, with the sponsor's mark on it.
   static void _stamp(
     Canvas canvas,
     ui.Image art,
@@ -371,8 +371,7 @@ class _Sprites {
     bool view3d,
     double r,
     PieceStyle s,
-    String? label,
-    bool king,
+    PieceMark? mark,
   ) {
     final from = art.width / 4;
     canvas.drawImageRect(
@@ -382,22 +381,17 @@ class _Sprites {
       Rect.fromLTWH(0, 0, r * 3, r * 3),
       Paint()..filterQuality = FilterQuality.medium,
     );
-    // From the seat the standing crown covers the top of a king.
-    if (label == null || label.trim().isEmpty || (view3d && king)) return;
+    final light = column < 2;
+    final edge = s.edged && !light;
+    if (mark == null && !edge) return;
     canvas
       ..save()
       ..translate(r * 1.5, r * (view3d ? 1.83 : 1.5));
     if (view3d) canvas.scale(1, .79);
-    final light = column < 2;
-    _label(
-      canvas,
-      Offset.zero,
-      r,
-      label.trim().toUpperCase(),
-      light ? s.whiteA : s.blackA,
-      light ? s.whiteB : s.blackB,
-      king,
-    );
+    if (edge) _edge(canvas, Offset.zero, r);
+    if (mark != null) {
+      paintMark(canvas, r, mark, inkOn(light ? mixed(s.whiteA, s.whiteB, .5) : mixed(s.blackA, s.blackB, .5)));
+    }
     canvas.restore();
   }
 
@@ -920,7 +914,7 @@ void paintPiece(
   double r,
   int piece,
   PieceStyle s,
-  String? label,
+  PieceMark? mark,
 ) {
   final isWhite = sideOf(piece) == white;
   final a = isWhite ? s.whiteA : s.blackA, b = isWhite ? s.whiteB : s.blackB;
@@ -968,54 +962,24 @@ void paintPiece(
       Paint()..color = Colors.white.withValues(alpha: .35),
     );
   }
-  if (label != null && label.trim().isNotEmpty) {
-    _label(canvas, c, r, label.trim().toUpperCase(), a, b, isKing(piece));
+  if (s.edged && !isWhite) _edge(canvas, c, r);
+  if (mark != null) {
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy);
+    paintMark(canvas, r, mark, inkOn(mixed(a, b, .5)));
+    canvas.restore();
   }
   if (isKing(piece)) _crown(canvas, c, r * .52, s.crown);
 }
 
-/// A short sponsor name on the coin. On a king it sits low, under the crown.
-void _label(
-  Canvas canvas,
-  Offset c,
-  double r,
-  String text,
-  Color a,
-  Color b,
-  bool king,
-) {
-  final fill = Color.lerp(a, b, .5)!;
-  final ink = fill.computeLuminance() > .4 ? Colors.black : Colors.white;
-  var tp = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: TextStyle(
-        fontSize: r * .62,
-        fontFamily: appFont,
-        fontWeight: FontWeight.w800,
-        color: ink,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final maxW = r * 1.45;
-  if (tp.width > maxW) {
-    tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontSize: r * .62 * maxW / tp.width,
-          fontFamily: appFont,
-          fontWeight: FontWeight.w800,
-          color: ink,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
-  final at = c + Offset(0, king ? r * .5 : 0);
-  tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-}
+void _edge(Canvas canvas, Offset c, double r) => canvas.drawCircle(
+    c,
+    r * .95,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * .1
+      ..color = pieceEdge);
 
 void _crown(Canvas canvas, Offset c, double h, Color color) {
   final p = Path()

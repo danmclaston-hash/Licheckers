@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:typed_data';
 
-import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/material.dart';
 import 'package:licheckers_shared/licheckers_shared.dart' show paidWatchDelay;
 
-import '../board_view.dart';
 import '../i18n.dart';
-import '../theme.dart';
+import 'balance.dart';
 import 'sponsor_logo.dart';
 import 'tournament_rules.dart';
 
@@ -70,12 +67,6 @@ String clockText(L l, TournamentDraft d) =>
 
 String formatName(L l, TFormat f) => f == TFormat.arena ? l.arena : l.swiss;
 
-String labelIssueText(L l, LabelIssue i) => switch (i) {
-      LabelIssue.empty => l.lbl_empty(maxLabelLength),
-      LabelIssue.tooLong => l.lbl_tooLong(maxLabelLength),
-      LabelIssue.unreadable => l.lbl_unreadable,
-    };
-
 String problemText(L l, Problem p, TournamentDraft d) => switch (p.code) {
       ProblemCode.nameShort => l.p_nameShort,
       ProblemCode.clockRange => l.p_clockRange(clockName(l, d.clock)),
@@ -89,12 +80,7 @@ String problemText(L l, Problem p, TournamentDraft d) => switch (p.code) {
       ProblemCode.maxBelowMin => l.p_maxBelowMin,
       ProblemCode.poolTooSmall => l.p_poolTooSmall(ugx(p.n)),
       ProblemCode.prizesNeedPlayers => l.p_prizesNeedPlayers(p.n),
-      ProblemCode.boardUnclear => l.p_boardUnclear,
-      ProblemCode.sponsorName => l.p_sponsorName,
-      ProblemCode.sponsor2Name => l.p_sponsor2Name,
-      ProblemCode.sponsorLink => l.sponsorLinkBad,
-      ProblemCode.whiteLabel => l.p_whiteLabel(labelIssueText(l, p.label!)),
-      ProblemCode.blackLabel => l.p_blackLabel(labelIssueText(l, p.label!)),
+      ProblemCode.advert => l.adNotReady,
     };
 
 String logoErrorText(L l, LogoError e) => switch (e.issue) {
@@ -144,75 +130,50 @@ class Tag extends StatelessWidget {
   }
 }
 
-/// The real board, with the tournament's board, pieces and sponsor names.
-/// Nothing sponsor-related ever touches the board squares.
-class BoardPreview extends StatelessWidget {
-  final TournamentDraft d;
-  final double size;
-  const BoardPreview(this.d, {super.key, this.size = 260});
-
-  @override
-  Widget build(BuildContext context) {
-    final rules = Variants.byId(d.variantId);
-    final showA = d.sponsor != SponsorMode.none && d.piecesA;
-    final showB = d.sponsor == SponsorMode.half && d.piecesB;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: BoardView(
-        position: Position.initial(rules),
-        theme: boardThemeById(d.boardId),
-        style: pieceStyleById(d.pieceId),
-        animMs: 0,
-        squareNames: SquareNames.off,
-        whiteLabel: showA ? d.sponsorA : null,
-        blackLabel: showB ? d.sponsorB : null,
-      ),
-    );
-  }
-}
-
-/// The shade of [c] nearest to it that people can read on every one of [on].
-Color readableOn(Color c, List<Color> on, {required bool dark}) {
-  final end = dark ? Colors.white : Colors.black;
-  for (var step = 0; step < 20; step++) {
-    final shade = Color.lerp(c, end, step / 20)!;
-    if (on.every((b) => contrastRatio(shade, b) >= 4.5)) return shade;
-  }
-  return end;
-}
-
 /// A sponsor-coloured version of the app look, only for the tournament's own
 /// screens. The board is drawn from its own theme, so it is never affected.
 ///
 /// The strip shows the exact colour of the brand. Texts and buttons get a
-/// shade of it that can be read: yellow on white cannot.
-ThemeData skinTheme(ThemeData base, Color seed) {
+/// shade of it that can be read: yellow on white cannot. [wall] is a picture
+/// behind the page, when there is one.
+ThemeData skinTheme(ThemeData base, Color seed, {Backdrop? wall}) {
   final dark = base.brightness == Brightness.dark;
   final old = base.colorScheme;
-  final surface = Color.lerp(old.surface, seed, dark ? .10 : .07)!;
-  final card = Color.lerp(old.surfaceContainer, seed, dark ? .16 : .05)!;
-  final high = Color.lerp(old.surfaceContainerHigh, seed, .2)!;
-  final tint = Color.lerp(card, seed, dark ? .22 : .35)!;
-  final primary = readableOn(seed, [surface, card, high, tint], dark: dark);
-  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: base.brightness).copyWith(
+  final surface = mixed(old.surface, seed, dark ? .10 : .07);
+  final card = mixed(old.surfaceContainer, seed, dark ? .16 : .05);
+  final high = mixed(old.surfaceContainerHigh, seed, .2);
+  final tint = mixed(card, seed, dark ? .22 : .35);
+  final under = [surface, card, high, tint, if (wall != null) ...[wall.darkest, wall.lightest]];
+  final primary = readableOn(seed, under, dark: dark);
+  final muted = readableOn(old.onSurfaceVariant, under, dark: dark);
+  final ink = contrastRatio(primary, Colors.white) >= contrastRatio(primary, Colors.black)
+      ? Colors.white
+      : Colors.black;
+  final scheme = old.copyWith(
     primary: primary,
-    onPrimary: contrastRatio(primary, Colors.white) >= contrastRatio(primary, Colors.black)
-        ? Colors.white
-        : Colors.black,
+    onPrimary: ink,
     primaryContainer: tint,
     onPrimaryContainer: old.onSurface,
+    secondaryContainer: high,
+    onSecondaryContainer: old.onSurface,
     surface: surface,
-    onSurface: old.onSurface,
-    onSurfaceVariant: old.onSurfaceVariant,
+    onSurfaceVariant: muted,
+    outline: muted,
+    outlineVariant: mixed(old.outlineVariant, seed, .25),
+    surfaceContainerLowest: surface,
+    surfaceContainerLow: card,
     surfaceContainer: card,
     surfaceContainerHigh: high,
+    surfaceContainerHighest: high,
   );
+  final page = wall == null ? surface : Colors.transparent;
   return base.copyWith(
     colorScheme: scheme,
-    scaffoldBackgroundColor: scheme.surface,
-    appBarTheme: base.appBarTheme.copyWith(backgroundColor: scheme.surface),
-    cardTheme: base.cardTheme.copyWith(color: scheme.surfaceContainer),
+    scaffoldBackgroundColor: page,
+    appBarTheme: base.appBarTheme.copyWith(backgroundColor: page),
+    cardTheme: base.cardTheme.copyWith(color: card),
+    bottomSheetTheme: base.bottomSheetTheme.copyWith(backgroundColor: card),
+    dialogTheme: base.dialogTheme.copyWith(backgroundColor: card),
   );
 }
 
@@ -220,33 +181,29 @@ ThemeData skinTheme(ThemeData base, Color seed) {
 class SponsorStrip extends StatelessWidget {
   final String text;
   final Color colour;
-  final Uint8List? logo;
-
-  /// Or the picture from the sponsor store.
-  final String? logoUrl;
-  const SponsorStrip(this.text, this.colour, {super.key, this.logo, this.logoUrl});
+  final ImageProvider? logo;
+  const SponsorStrip(this.text, this.colour, {super.key, this.logo});
 
   @override
   Widget build(BuildContext context) {
-    final ink = colour.computeLuminance() > .45 ? Colors.black : Colors.white;
+    final ink = inkOn(colour);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       decoration: BoxDecoration(
           color: colour, borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (logo != null || logoUrl != null) ...[
+        if (logo != null) ...[
           Container(
             padding: const EdgeInsets.all(2),
+            constraints: const BoxConstraints(maxWidth: 72),
             decoration: BoxDecoration(
                 color: Colors.white, borderRadius: BorderRadius.circular(4)),
-            child: logo != null
-                ? Image.memory(logo!, height: 26, fit: BoxFit.contain)
-                : Image.network(logoUrl!,
-                    height: 26,
-                    cacheHeight: 104,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            child: Image(
+                image: ResizeImage(logo!, height: 104, policy: ResizeImagePolicy.fit),
+                height: 26,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const SizedBox.shrink()),
           ),
           const SizedBox(width: 8),
         ],

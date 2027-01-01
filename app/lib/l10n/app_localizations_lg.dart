@@ -805,84 +805,13 @@ class LLg extends L {
   }
 
   @override
-  String get secSponsor => '6. Omuvujjirizi (si kya buwaze)';
-
-  @override
-  String get sponsoredTitle => 'Empaka ezivujjirirwa';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'Omuvujjirizi akyusa endabika ya app ku mpaka zino zokka: langi, akabonero n\'olubaawo lw\'erinnya, era bw\'aba ayagala erinnya lye ku buyinja. Ebifo by\'olubaawo tebikyuka n\'akatono. Tewabaawo bulango obubuuka, vidiyo wadde amaloboozi, era tewali kibikka lubaawo oba essaawa. Omuzannyi bw\'ava mu mpaka, app eddamu okubeera nga bulijjo.\n\nBbeeyi: $theme buli muvujjirizi, ne $pieces buli muvujjirizi okuteeka erinnya lye ku buyinja. Ebifaananyi bisooka kukeberebwa, kale empaka ezivujjirirwa zirina okutandika oluvannyuma lwa ssaawa 6 okuva kati.';
-  }
-
-  @override
-  String get noSponsor => 'Tewali muvujjirizi';
-
-  @override
-  String get oneSponsor => 'Omuvujjirizi omu';
-
-  @override
-  String get twoSponsors => 'Abavujjirizi babiri (kitundu buli omu)';
-
-  @override
-  String get sponsorName => 'Erinnya ly\'omuvujjirizi';
-
-  @override
-  String get sponsor1Name => 'Erinnya ly\'omuvujjirizi 1 (oludda olweru)';
-
-  @override
-  String get sponsor2Name => 'Erinnya ly\'omuvujjirizi 2 (oludda oluddugavu)';
-
-  @override
-  String get sponsor => 'Omuvujjirizi';
-
-  @override
-  String get sponsor1 => 'Omuvujjirizi 1';
-
-  @override
-  String get sponsor2 => 'Omuvujjirizi 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'Erinnya ku buyinja (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'Erinnya ku buyinja obweru (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'Erinnya ku buyinja obuddugavu (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'Ennukuta okutuuka ku $n, nga kikeberebwa okulabika';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'Omuvujjirizi wonna awamu: $price';
-  }
-
-  @override
-  String get logoRules =>
-      'Obubonero: PNG, JPG oba WebP, wansi wa MB 2. Buli kabonero kakeberebwa omuntu (tekuli bya bakulu, tekuli bubonero bwa bulimba) abazannyi abalala nga tebannakiraba.';
+  String get secSponsor => '6. Obulango (si kya buwaze)';
 
   @override
   String get upload => 'Teekako';
 
   @override
   String get fromLink => 'Okuva ku link';
-
-  @override
-  String get logoColour => 'Langi okuva ku kabonero';
-
-  @override
-  String get logoAdded =>
-      'Langi y\'akabonero kati ye langi y\'empaka. Akabonero kalinda okukeberebwa omuntu: okutuusa olwo ggwe wekka akalaba.';
 
   @override
   String get linkTitle => 'Gattako ekifaananyi okuva ku link';
@@ -951,11 +880,6 @@ class LLg extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'Endabika y\'omuvujjirizi: $amount';
-  }
-
-  @override
   String get confirmRules =>
       'Empaka bwe zisazibwamu nga tezinnatandika, buli muzannyi addizibwa ssente z\'okuyingira era ebirabo byo bikudda. Bwe zimala okutandika, ebirabo bisigala nga bisibe okutuusa abawanguzi lwe basasulwa.';
 
@@ -1008,40 +932,6 @@ class LLg extends L {
   String p_prizesNeedPlayers(int n) {
     return 'Ebirabo $n byetaaga abazannyi waakiri $n.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'Olubaawo luno n\'obuyinja buno tebirabika bulungi kimala. Londa ebirala.';
-
-  @override
-  String get p_sponsorName => 'Wandiika erinnya ly\'omuvujjirizi.';
-
-  @override
-  String get p_sponsor2Name => 'Wandiika erinnya ly\'omuvujjirizi ow\'okubiri.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'Obuyinja obweru: $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'Obuyinja obuddugavu: $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'Wandiika erinnya ettono (ennukuta okutuuka ku $n).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'Liwanvu nnyo: ennukuta $n zokka, engule ya kabaka erabike.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'Erinnya lino lyandibadde lizibu okusoma ku buyinja buno. Londa obuyinja obulala.';
 
   @override
   String get e_svg =>
@@ -2461,7 +2351,7 @@ class LLg extends L {
   String get tooEarly => 'Komawo ng\'ebula eddakiika 10';
 
   @override
-  String get sponsorLink => 'Omukutu gw\'omuvujjirizi (si kya tteeka)';
+  String get sponsorLink => 'Omukutu (si kya buwaze)';
 
   @override
   String get sponsorLinkBad =>
@@ -3005,4 +2895,190 @@ class LLg extends L {
   @override
   String get voiceFull =>
       'Abantu bangi boogera butereevu kati. Kozesa okuyita kwa leediyo okumala eddakiika.';
+
+  @override
+  String get adPlain => 'Empaka eza bulijjo';
+
+  @override
+  String get adPlainSub => 'Endabika ya Licheckers eya bulijjo.';
+
+  @override
+  String get adWith => 'Empaka eziriko obulango';
+
+  @override
+  String adWithSub(String price) {
+    return 'Kkampuni yo ku lupapula lw\'empaka ne mu buli muzannyo. Okuva ku $price.';
+  }
+
+  @override
+  String get adDesign => 'Kola endabika';
+
+  @override
+  String get adTryFree =>
+      'Gezaako buli ndabika ku bwereere. Osasula ng\'otonda empaka zokka.';
+
+  @override
+  String get adOne => 'Kkampuni emu';
+
+  @override
+  String get adTwo => 'Kkampuni bbiri';
+
+  @override
+  String adTwoSub(String price) {
+    return 'Buli kkampuni esasula $price era erina oludda lwayo olw\'empiki.';
+  }
+
+  @override
+  String get adBrand1 => 'Kkampuni 1 (empiki enjeru)';
+
+  @override
+  String get adBrand2 => 'Kkampuni 2 (empiki enzirugavu)';
+
+  @override
+  String get adBrand => 'Kkampuni yo';
+
+  @override
+  String get adName => 'Erinnya lya kkampuni';
+
+  @override
+  String get adPicture => 'Akabonero oba ekifaananyi';
+
+  @override
+  String get adPictureSub =>
+      'PNG, JPG oba WebP, wansi wa MB 2. Omuntu akikebera ng\'abazannyi tebannakiraba.';
+
+  @override
+  String get adColour => 'Langi y\'empaka';
+
+  @override
+  String get adPieces => 'Ku mpiki';
+
+  @override
+  String get adNothing => 'Tewali';
+
+  @override
+  String get adWords => 'Ebigambo';
+
+  @override
+  String get adLogo => 'Akabonero';
+
+  @override
+  String get adWordsOn => 'Ebigambo ku mpiki';
+
+  @override
+  String get adTwoWords => 'Ebigambo eby\'enjawulo ku mpiki enzirugavu';
+
+  @override
+  String get adDarkWords => 'Ebigambo ku mpiki enzirugavu';
+
+  @override
+  String get adFits => 'Bituukirawo bulungi.';
+
+  @override
+  String get adSmall =>
+      'Bituukirawo, naye bitono. Ebigambo ebimpi byangu okusoma.';
+
+  @override
+  String get adTooSmall =>
+      'Biwanvu nnyo okusomebwa ku ssimu. Kozesa ennukuta ntono.';
+
+  @override
+  String get adLogoOk =>
+      'Akabonero ko kakubibwa mu langi emu, kyekava kalabika bulungi ku njuuyi zombi.';
+
+  @override
+  String get adLogoNeeds => 'Sooka oteekeko akabonero oba ekifaananyi.';
+
+  @override
+  String get adLogoNo =>
+      'Ekifaananyi kino tekirabika bulungi ku mpiki entono, kale ebigambo byo bye bikozesebwa. Akabonero akangu ku langi emu ke kasinga.';
+
+  @override
+  String get adPieceColours => 'Langi z\'empiki';
+
+  @override
+  String get adClassic => 'Eza bulijjo';
+
+  @override
+  String get adBrandColours => 'Langi za kkampuni';
+
+  @override
+  String get adOwn => 'Ezange';
+
+  @override
+  String get adLight => 'Oludda olweru';
+
+  @override
+  String get adDark => 'Oludda oluddugavu';
+
+  @override
+  String get adMoved =>
+      'Tukyusa langi katono, waleme kubaawo atabula enjuuyi ebbiri.';
+
+  @override
+  String get adWall => 'Ekifaananyi emabega w\'empapula';
+
+  @override
+  String get adWallSub => 'Kitangaala mpola. Tekikwata ku lubaawo.';
+
+  @override
+  String get adWallOther => 'Kozesa ekifaananyi ekirala';
+
+  @override
+  String get adBoard => 'Olubaawo lwa bonna';
+
+  @override
+  String get adPage => 'Olupapula';
+
+  @override
+  String get adGame => 'Omuzannyo';
+
+  @override
+  String get adSee => 'Abantu balaba omuzannyo?';
+
+  @override
+  String get adcText => 'Ebigambo n\'amapeesa';
+
+  @override
+  String get adcLight => 'Empiki enjeru ku lubaawo';
+
+  @override
+  String get adcDark => 'Empiki enzirugavu ku lubaawo';
+
+  @override
+  String get adcSides => 'Enjuuyi ebbiri zaawukana';
+
+  @override
+  String get adcCalm => 'Emabega wateefu';
+
+  @override
+  String get adNotReady => 'Obulango tebunnaggwa. Bugguleewo obutereeze.';
+
+  @override
+  String get adNeedName => 'Wandiika erinnya lya kkampuni.';
+
+  @override
+  String get adNeedWords => 'Wandiika ebigambo by\'empiki.';
+
+  @override
+  String get adUse => 'Kozesa endabika eno';
+
+  @override
+  String adCost(String price) {
+    return 'Obulango: $price';
+  }
+
+  @override
+  String get adRules =>
+      'Nnannyini Licheckers akebera obulango ng\'abazannyi tebannabulaba. Bwe bugaanibwa, ssente z\'obulango zidda mu nsawo yo. Empaka bwe zisazibwamu ng\'obulango bumaze okukkirizibwa, ssente z\'obulango tezidda.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'Obulango bukyusa endabika y\'empaka zino zokka. Tewali bubaka bubuukirawo, vidiyo wadde amaloboozi, era tewali kibikka lubaawo oba ssaawa. Ebweru w\'empaka app eba ya bulijjo.\n\nAkasiba ne langi: $theme ku buli kkampuni.\nEbigambo, akabonero oba langi ku mpiki: $pieces ku buli kkampuni.\nEkifaananyi emabega w\'empapula: $wall.\n\nEmpaka zirina okutandika oluvannyuma lw\'essaawa 6 oba okusingawo, omuntu akebere obulango.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

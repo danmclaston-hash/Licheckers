@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -20,6 +21,54 @@ abstract final class Art {
       });
     }
     return image;
+  }
+
+  /// The rendered set [name] in two other colours. The gold of the crowns
+  /// stays gold.
+  static ui.Image? tinted(String name, Color light, Color dark, void Function() onReady) {
+    final key = '$name ${light.toARGB32()} ${dark.toARGB32()}';
+    final done = _ready[key];
+    if (done != null) return done;
+    final plain = get(name, () => tinted(name, light, dark, onReady));
+    if (plain == null) return null;
+    (_loading[key] ??= _tint(key, plain, light, dark)).then((_) {
+      if (_ready.containsKey(key)) onReady();
+    });
+    return null;
+  }
+
+  static Future<void> _tint(String key, ui.Image plain, Color light, Color dark) async {
+    final data = await plain.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    if (data == null) return;
+    final px = data.buffer.asUint8List(), out = Uint8List(px.length);
+    final w = plain.width, half = w ~/ 2;
+    for (var i = 0; i < px.length; i += 4) {
+      final x = i ~/ 4 % w, a = px[i + 3];
+      if (a == 0) continue;
+      // Both sides take their light and shadow from the white pieces.
+      final from = x < half ? i : i - half * 4;
+      final r = px[from], g = px[from + 1], b = px[from + 2];
+      final top = max(r, max(g, b)), low = min(r, min(g, b));
+      final gold = top == 0 ? 0.0 : (((top - low) / top - .3) / .15).clamp(0.0, 1.0);
+      final c = x < half ? light : dark, shade = top / 250;
+      int mix(double to, int was) =>
+          ((to * 255 * shade * (1 - gold) + was * gold).clamp(0, 255) * px[from + 3] / 255).round();
+      out
+        ..[i] = mix(c.r, r)
+        ..[i + 1] = mix(c.g, g)
+        ..[i + 2] = mix(c.b, b)
+        ..[i + 3] = px[from + 3];
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(out, w, plain.height, ui.PixelFormat.rgba8888, done.complete);
+    final image = await done.future;
+    // A host who tries many colours must not fill the memory.
+    final old = [for (final k in _ready.keys) if (k.contains(' ')) k];
+    for (final k in old.take(max(0, old.length - 2))) {
+      _ready.remove(k);
+      _loading.remove(k);
+    }
+    _ready[key] = image;
   }
 
   static Future<void> _load(String name) async {

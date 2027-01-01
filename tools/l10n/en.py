@@ -116,9 +116,7 @@ T = {
 
 # Tournament list
 "createTournament": "Create a tournament",
-
 "clockTypesText": "Bullet: 1 to 2 minutes each, very fast.\nBlitz: 3 to 5 minutes each.\nRapid: 10 to 15 minutes each.\nClassic: 20 to 30 minutes each.\n\nA second number like 3+2 means 2 seconds are added after every move.",
-
 "yours": "Yours", "joinedTag": "Joined", "presentedBy": "Presented by {names}", "hostedBy": "Hosted by {host}",
 "entry": "Entry", "prizePool": "Prize pool", "players": "Players",
 
@@ -148,21 +146,8 @@ T = {
 "feesCollected": "Entry fees collected", "poolYouLocked": "Prize pool you locked",
 "platformShare": "Platform share ({pct}% of profit)", "youEndWith": "You end with",
 "breakEven": "You break even at {n} players. Below that you lose part of the pool.",
-
-
-
-
-"secSponsor": "6. Sponsor (optional)", "sponsoredTitle": "Sponsored tournaments",
-"sponsoredInfo": "A sponsor changes the look of the app for this tournament only: colours, a logo and a name strip, and optionally their name on the pieces. The board squares never change. There are never pop-ups, videos or sounds, and nothing ever covers the board or the clocks. When a player leaves the tournament, the app looks normal again.\n\nPrice: {theme} per sponsor, plus {pieces} per sponsor to put their name on the pieces. Artwork is checked first, so a sponsored tournament must start at least 6 hours from now.",
-"noSponsor": "No sponsor", "oneSponsor": "One sponsor", "twoSponsors": "Two sponsors (half each)",
-"sponsorName": "Sponsor name", "sponsor1Name": "Sponsor 1 name (white side)", "sponsor2Name": "Sponsor 2 name (black side)",
-"sponsor": "Sponsor", "sponsor1": "Sponsor 1", "sponsor2": "Sponsor 2",
-"nameOnPieces": "Name on pieces (+{price})", "nameOnWhite": "Name on white pieces (+{price})",
-"nameOnBlack": "Name on black pieces (+{price})", "upToLetters": "Up to {n} letters, checked for readability",
-"sponsorTotal": "Sponsor total: {price}",
-"logoRules": "Logos: PNG, JPG or WebP, under 2 MB. Every logo is checked by a person (no adult content, no fake brands) before other players can see it.",
-"upload": "Upload", "fromLink": "From a link", "logoColour": "Colour from the logo",
-"logoAdded": "The logo colour is now the tournament colour. The logo waits for a safety check by a person: until then only you can see it.",
+"secSponsor": "6. Advertising (optional)", 
+"upload": "Upload", "fromLink": "From a link", 
 "linkTitle": "Add a picture from a link",
 "linkHelp": "Paste the address of the picture itself (it usually ends in .png or .jpg). Some websites block other apps from using their pictures. If that happens, download the picture and use Upload instead.",
 "somethingWrong": "Something went wrong: {error}",
@@ -173,7 +158,7 @@ T = {
 "youPayNow": "You pay now", "lockAndCreate": "Lock prize pool and create",
 "confirmTitle": "Lock the prize pool and create?",
 "confirmPay": "You pay {total} now:", "confirmPool": "Prize pool (locked): {amount}",
-"confirmFee": "Creation fee: {amount}", "confirmSponsor": "Sponsor look: {amount}",
+"confirmFee": "Creation fee: {amount}", 
 "confirmRules": "If the tournament is cancelled before it starts, every player gets their entry fee back and your prize pool returns to you. Once it starts, the prize pool stays locked until the winners are paid.",
 
 # Problems in the form
@@ -189,12 +174,12 @@ T = {
 "p_maxBelowMin": "Maximum players must be at least the minimum.",
 "p_poolTooSmall": "The prize pool must be at least {amount}.",
 "p_prizesNeedPlayers": "{n} prizes need at least {n} players.",
-"p_boardUnclear": "This board and piece pair is not clear enough. Pick another pair.",
-"p_sponsorName": "Enter the sponsor name.", "p_sponsor2Name": "Enter the second sponsor name.",
-"p_whiteLabel": "White pieces: {problem}", "p_blackLabel": "Black pieces: {problem}",
-"lbl_empty": "Type a short name (up to {n} letters).",
-"lbl_tooLong": "Too long: at most {n} letters so the king crown stays visible.",
-"lbl_unreadable": "This name would be hard to read on these pieces. Pick other pieces.",
+
+
+
+
+
+
 
 # Logo errors
 "e_svg": "SVG files will be accepted once the server can convert them safely. For now please use PNG or JPG.",
@@ -207,9 +192,7 @@ T = {
 
 # Tournament page
 "joinForFree": "Join for free", "joinFor": "Join for {price}", 
-
 "created": "Tournament created. Share the link below so people can join.",
-
 "fromTo": "{start} to {end}  ({d})", 
 "invitePeople": "Invite people", "shareLinkTitle": "Share link",
 "shareLinkInfo": "Send this link on WhatsApp or anywhere. It opens this tournament. New people make an account first, then they enter.",
@@ -532,7 +515,7 @@ T.update({
 "leaderboard": "Leaderboard",
 "noLeaders": "Nobody has a settled rating here yet. Play rated games to be the first.",
 "tooEarly": "Come back from 10 minutes before the time",
-"sponsorLink": "Website of the sponsor (optional)",
+"sponsorLink": "Website (optional)",
 "sponsorLinkBad": "Write the whole website address. It starts with https://",
 "sponsorWaiting": "The sponsor waits for approval. Players do not see it yet.",
 "sponsorRefused": "The sponsor was refused: {why}. The sponsor fee is back in your wallet.",
@@ -684,4 +667,60 @@ T.update({
 "voiceHearSub": "Turn this off to mute the other player. They can still hear you.",
 "voiceNoLive": "The app of {name} cannot play live sound yet. Use the radio call.",
 "voiceFull": "Too many people talk live now. Use the radio call for a minute.",
+"adPlain": "Plain tournament",
+"adPlainSub": "The normal look of Licheckers.",
+"adWith": "Tournament with advertising",
+"adWithSub": "Your brand on the tournament page and in every game. From {price}.",
+"adDesign": "Design the look",
+"adTryFree": "Try every look for free. You pay only when you create the tournament.",
+"adOne": "One brand",
+"adTwo": "Two brands",
+"adTwoSub": "Each brand pays {price} and has its own side of the pieces.",
+"adBrand1": "Brand 1 (light pieces)",
+"adBrand2": "Brand 2 (dark pieces)",
+"adBrand": "Your brand",
+"adName": "Name of the brand",
+"adPicture": "Logo or picture",
+"adPictureSub": "PNG, JPG or WebP, under 2 MB. A person checks it before players see it.",
+"adColour": "Colour of the tournament",
+"adPieces": "On the pieces",
+"adNothing": "Nothing",
+"adWords": "Words",
+"adLogo": "Logo",
+"adWordsOn": "Words on the pieces",
+"adTwoWords": "Different words on the dark pieces",
+"adDarkWords": "Words on the dark pieces",
+"adFits": "Fits well.",
+"adSmall": "It fits, but it is small. Shorter words are easier to read.",
+"adTooSmall": "Too long to read on a phone. Use fewer letters.",
+"adLogoOk": "Your logo is printed in one colour, so it is clear on both sides.",
+"adLogoNeeds": "Add a logo or picture first.",
+"adLogoNo": "This picture is not clear on a small piece, so your words are used. A simple logo on a plain background works best.",
+"adPieceColours": "Colours of the pieces",
+"adClassic": "Classic",
+"adBrandColours": "Brand colours",
+"adOwn": "My own",
+"adLight": "Light side",
+"adDark": "Dark side",
+"adMoved": "We move the colours a little, so nobody mixes up the two sides.",
+"adWall": "Picture behind the pages",
+"adWallSub": "Soft and calm. It never touches the board.",
+"adWallOther": "Use another picture",
+"adBoard": "Board for everybody",
+"adPage": "Page",
+"adGame": "Game",
+"adSee": "Can people see the game?",
+"adcText": "Texts and buttons",
+"adcLight": "Light pieces on the board",
+"adcDark": "Dark pieces on the board",
+"adcSides": "The two sides look different",
+"adcCalm": "A calm background",
+"adNotReady": "The advert is not complete. Open it and correct it.",
+"adNeedName": "Write the name of the brand.",
+"adNeedWords": "Write the words for the pieces.",
+"adUse": "Use this look",
+"adCost": "Advertising: {price}",
+"adRules": "The owner of Licheckers checks the advert before players see it. If it is refused, the advertising money comes back to your wallet. If the tournament is cancelled after the advert was approved, the advertising money does not come back.",
+"adInfo": "Advertising changes the look for this tournament only. There are no pop-ups, videos or sounds, and nothing covers the board or the clocks. Outside the tournament the app looks normal.\n\nStrip and colours: {theme} for each brand.\nWords, a logo or colours on the pieces: {pieces} for each brand.\nA picture behind the pages: {wall}.\n\nThe tournament must start at least 6 hours from now, so that a person can check the advert.",
+"adAdds": "+ {price}",
 })

@@ -1,10 +1,15 @@
+import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:http/http.dart' as http;
 
-/// Sponsor logos: checks, loading from a link, and finding the main colour.
+import 'balance.dart';
+
+/// Sponsor logos: checks, loading from a link, and what can be made
+/// of them.
 ///
 /// The real safety check (adult content, fake brands) is done by a person: the
 /// owner approves every sponsor before players see it (online/sponsor.dart).
@@ -75,46 +80,87 @@ Future<Uint8List> fetchLogo(String link) async {
   return r.bodyBytes;
 }
 
-/// The main colour of a picture, ignoring see-through, near-white,
-/// near-black and grey parts. Throws [LogoError] if it is not a picture.
-Future<Color> logoColour(Uint8List bytes) async {
-  if (pictureType(bytes) == null) throw const LogoError(LogoIssue.type);
-  ui.Image img;
-  try {
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 48);
-    img = (await codec.getNextFrame()).image;
-  } catch (_) {
-    throw const LogoError(LogoIssue.notPicture);
-  }
-  final data = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
-  img.dispose();
-  if (data == null) throw const LogoError(LogoIssue.notPicture);
-  return dominantFromRgba(data.buffer.asUint8List()) ?? const Color(0xFF1976D2);
-}
+/// A picture that a host brought, and what we can do with it.
+class BrandPicture {
+  /// The file, as it goes to the store.
+  final Uint8List file;
 
-/// Pure maths, so it can be tested: groups similar colours and returns the
-/// most common lively one. null if the picture has no lively colour.
-Color? dominantFromRgba(Uint8List rgba) {
-  final score = <int, double>{};
-  final sum = <int, List<int>>{};
-  for (var i = 0; i + 3 < rgba.length; i += 4) {
-    final r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], a = rgba[i + 3];
-    if (a < 128) continue;
-    final mx = [r, g, b].reduce((x, y) => x > y ? x : y);
-    final mn = [r, g, b].reduce((x, y) => x < y ? x : y);
-    if (mx < 30 || mn > 225) continue; // near black / near white
-    final sat = mx == 0 ? 0.0 : (mx - mn) / mx;
-    if (sat < .2) continue; // grey
-    final key = (r >> 5) << 6 | (g >> 5) << 3 | (b >> 5);
-    score[key] = (score[key] ?? 0) + .4 + sat;
-    final s = sum.putIfAbsent(key, () => [0, 0, 0, 0]);
-    s[0] += r;
-    s[1] += g;
-    s[2] += b;
-    s[3]++;
+  /// Its colours, the most important one first.
+  final List<Color> colours;
+
+  /// The logo in one colour for the pieces (a PNG), or why that is not possible.
+  final Uint8List? stamp;
+  final StampIssue? issue;
+
+  /// A very small, soft copy for behind the page (a PNG of some kilobytes).
+  final Uint8List wall;
+  const BrandPicture(this.file, this.colours, this.stamp, this.issue, this.wall);
+
+  /// Throws [LogoError] if [file] is not a picture.
+  static Future<BrandPicture> read(Uint8List file) async {
+    if (pictureType(file) == null) throw const LogoError(LogoIssue.type);
+    ui.Image image;
+    try {
+      image = await _open(file, 220);
+      // A tall picture is still too big when only its width is small.
+      if (image.height > 220) {
+        final width = max(1, image.width * 220 ~/ image.height);
+        image.dispose();
+        image = await _open(file, width);
+      }
+    } catch (_) {
+      throw const LogoError(LogoIssue.notPicture);
+    }
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    if (data == null) throw const LogoError(LogoIssue.notPicture);
+    final px = data.buffer.asUint8List();
+    final shape = logoShape(px, image.width, image.height);
+    final wall = await _wall(image);
+    final stamp = shape.issue != null ? null : await _stamp(shape.alpha, image.width, shape);
+    image.dispose();
+    return BrandPicture(file, pictureColours(px), stamp, shape.issue, wall);
   }
-  if (score.isEmpty) return null;
-  final best = score.entries.reduce((x, y) => x.value >= y.value ? x : y).key;
-  final s = sum[best]!;
-  return Color.fromARGB(255, s[0] ~/ s[3], s[1] ~/ s[3], s[2] ~/ s[3]);
+
+  static Future<ui.Image> _open(Uint8List file, int width) async =>
+      (await (await ui.instantiateImageCodec(file, targetWidth: width, allowUpscaling: false)).getNextFrame()).image;
+
+  static Future<Uint8List> _png(ui.Image image) async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return data!.buffer.asUint8List();
+  }
+
+  /// White where the logo is; the board gives it the right ink.
+  static Future<Uint8List> _stamp(Uint8List alpha, int w,
+      ({Uint8List alpha, int x, int y, int width, int height, StampIssue? issue}) s) {
+    final out = Uint8List(s.width * s.height * 4);
+    for (var y = 0; y < s.height; y++) {
+      for (var x = 0; x < s.width; x++) {
+        final a = alpha[(y + s.y) * w + x + s.x], i = (y * s.width + x) * 4;
+        out
+          ..[i] = a // the picture format wants colours already thinned
+          ..[i + 1] = a
+          ..[i + 2] = a
+          ..[i + 3] = a;
+      }
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(out, s.width, s.height, ui.PixelFormat.rgba8888, done.complete);
+    return done.future.then(_png);
+  }
+
+  static Future<Uint8List> _wall(ui.Image image) async {
+    const w = 24.0, h = 48.0;
+    final k = max(w / image.width, h / image.height);
+    final from = Size(w / k, h / k);
+    final rec = ui.PictureRecorder();
+    Canvas(rec)
+      ..drawColor(const Color(0xFFFFFFFF), BlendMode.src)
+      ..drawImageRect(
+          image,
+          Rect.fromLTWH((image.width - from.width) / 2, (image.height - from.height) / 2, from.width, from.height),
+          const Rect.fromLTWH(0, 0, w, h),
+          Paint()..filterQuality = FilterQuality.medium);
+    return _png(rec.endRecording().toImageSync(w.toInt(), h.toInt()));
+  }
 }

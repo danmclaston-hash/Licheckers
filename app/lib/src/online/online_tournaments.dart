@@ -20,6 +20,9 @@ class OnlineTournament {
 
   /// We have a place in it.
   final bool entered;
+
+  /// The approved sponsor: one brand, or two.
+  final List<Brand> brands;
   const OnlineTournament({
     required this.id,
     required this.name,
@@ -39,6 +42,7 @@ class OnlineTournament {
     this.maxPlayers = 200,
     this.hostId,
     this.entered = false,
+    this.brands = const [],
   });
 
   factory OnlineTournament.fromRow(Map<String, dynamic> r) {
@@ -62,6 +66,10 @@ class OnlineTournament {
       prizes: [for (final p in (r['prize_percents'] as List)) (p as num).toInt()],
       hostId: r['host_id'] as String?,
       entered: r['entered'] == true,
+      brands: [
+        for (final x in const ['a', 'b'])
+          ?Brand.fromJson((r['brands'] as Map<String, dynamic>?)?[x] as Map<String, dynamic>?)
+      ],
     );
   }
 
@@ -131,7 +139,7 @@ class TournamentApi {
   /// Create from the form. The database charges the host's wallet (pool,
   /// creation fee and sponsor fee, worked out there).
   Future<void> create(String id, TournamentDraft d) async {
-    final sponsor = await _sponsors.prepare(d);
+    final sponsor = await _sponsors.prepare(d.advert);
     await _sb.rpc('create_tournament', params: {
       'p_id': id,
       'p_name': d.name.trim(),
@@ -263,6 +271,7 @@ class _TourCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (x.brands.isNotEmpty) ...[BrandStrips(x.brands), const SizedBox(height: 10)],
               Row(children: [
                 Expanded(
                   child: Text(x.name,

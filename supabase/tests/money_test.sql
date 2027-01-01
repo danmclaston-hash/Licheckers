@@ -181,12 +181,13 @@ begin
   exception when others then failed := true;
   end;
   perform pg_temp.expect(failed, 'sponsored needs 6 hours');
+  perform pg_temp.deposit('00000000-0000-0000-0000-00000000000a', 200000);
   h0 := pg_temp.bal('00000000-0000-0000-0000-00000000000a');
   perform public.create_tournament('T3', 'Sponsored', 'english', 'arena', 3, 2,
     now() + interval '7 hours', 60, 5, 50, 0, 10000, '{100}',
     '{"mode": "single", "nameA": "Kiosk", "piecesA": true}');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
-    = h0 - 10000 - 3700 - 18000, 'theme 15000 + pieces 3000 charged');
+    = h0 - 10000 - 3700 - 160000, 'strip 120000 + pieces 40000 charged');
   perform public.cancel_tournament('T3');
   perform pg_temp.expect(pg_temp.bal('00000000-0000-0000-0000-00000000000a')
     = h0 - 3700, 'cancel returns the pool, and the sponsor fee when nobody looked at it yet');

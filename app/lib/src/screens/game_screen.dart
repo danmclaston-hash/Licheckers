@@ -74,8 +74,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final bottom = _flip ? 1 - c.bottomSide : c.bottomSide;
     final over = c.result != GameResult.ongoing;
     String name(int side) => c.playerName(l, side);
-    final style = s.shownPieces;
     final sponsor = SponsorPieces.of(context);
+    // Whoever needs high contrast keeps it, also in an advertised tournament.
+    final look = sponsor?.on == true && !s.highContrast ? sponsor : null;
+    final style = look?.style ?? s.shownPieces;
     // A sponsor pays for the look of a tournament, so no table there.
     final place = sponsor?.on == true ? null : s.shownPlace;
 
@@ -105,11 +107,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 : c.lastMove,
             moveSerial: c.moveSerial,
             flipped: bottom == black,
-            theme: s.shownBoard,
+            theme: look?.board ?? s.shownBoard,
             style: style,
             view3d: s.shown3d,
-            whiteLabel: sponsor?.white,
-            blackLabel: sponsor?.black,
+            brand: sponsor?.brand,
             animMs: s.shownAnimMs,
             squareNames: s.squareNames,
             selected: c.selected,

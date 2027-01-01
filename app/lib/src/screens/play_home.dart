@@ -15,6 +15,7 @@ import '../theme.dart';
 import '../top_bar.dart';
 import '../widgets.dart';
 import '../online/online_tournaments.dart';
+import '../online/sponsor.dart' show BrandStrips;
 import '../tournament/widgets.dart';
 import 'game_screen.dart';
 import 'games_screen.dart';
@@ -292,19 +293,22 @@ class NextTournamentCard extends ConsumerWidget {
           onTap: () => openTournament(Navigator.of(context), x.id),
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: CardHeading(
-              icon: Icons.emoji_events_outlined,
-              colour: t.colorScheme.secondary,
-              title: x.name,
-              sub: '${x.entered ? l.joinedTag : l.nextTournament} · ${x.clock(l)}',
-              trailing: Countdown(
-                start: x.startsAt,
-                end: x.endsAt,
-                style: t.textTheme.labelLarge?.copyWith(
-                    color: t.colorScheme.primary,
-                    fontFeatures: const [FontFeature.tabularFigures()]),
+            child: Column(children: [
+              if (x.brands.isNotEmpty) ...[BrandStrips(x.brands), const SizedBox(height: 12)],
+              CardHeading(
+                icon: Icons.emoji_events_outlined,
+                colour: t.colorScheme.secondary,
+                title: x.name,
+                sub: '${x.entered ? l.joinedTag : l.nextTournament} · ${x.clock(l)}',
+                trailing: Countdown(
+                  start: x.startsAt,
+                  end: x.endsAt,
+                  style: t.textTheme.labelLarge?.copyWith(
+                      color: t.colorScheme.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
               ),
-            ),
+            ]),
           ),
         ),
       ),
