@@ -616,18 +616,8 @@ class LSw extends L {
   String get createTournament => 'Unda mashindano';
 
   @override
-  String get demoNote =>
-      'Majaribio: mashindano ya mfano na bado hakuna pesa halisi. Kucheza mtandaoni na malipo vitakuja pamoja na seva.';
-
-  @override
-  String get clockTypesTitle => 'Aina za saa';
-
-  @override
   String get clockTypesText =>
       'Risasi: dakika 1 hadi 2 kila mmoja, haraka sana.\nBlitz: dakika 3 hadi 5 kila mmoja.\nHaraka: dakika 10 hadi 15 kila mmoja.\nKawaida: dakika 20 hadi 30 kila mmoja.\n\nNamba ya pili kama 3+2 inamaanisha sekunde 2 huongezwa baada ya kila hatua.';
-
-  @override
-  String get noTournamentsOfType => 'Bado hakuna mashindano ya aina hii.';
 
   @override
   String get yours => 'Yako';
@@ -816,43 +806,7 @@ class LSw extends L {
   }
 
   @override
-  String get secBoard => '6. Ubao na vipande';
-
-  @override
-  String get whyOnlyThese => 'Kwa nini hizi tu?';
-
-  @override
-  String get whyOnlyTheseInfo =>
-      'Kila mtu kwenye mashindano anacheza kwenye ubao ule ule, ili wachezaji waone miraba na vipande vizuri kila wakati. Tunatoa tu ubao na vipande vinavyopita majaribio yetu ya usomekaji. Wadhamini hawawezi kubadilisha ubao kamwe.';
-
-  @override
-  String piecesNamed(String name) {
-    return 'Vipande $name';
-  }
-
-  @override
-  String get check_whiteOnDark =>
-      'Vipande vyeupe vinaonekana vizuri kwenye miraba myeusi';
-
-  @override
-  String get check_blackOnDark =>
-      'Vipande vyeusi vinaonekana vizuri kwenye miraba myeusi';
-
-  @override
-  String get check_sidesApart =>
-      'Vipande vyeupe na vyeusi vinatofautiana kwa urahisi';
-
-  @override
-  String get check_squaresApart =>
-      'Miraba myeupe na myeusi inatofautiana kwa urahisi';
-
-  @override
-  String checkLine(String label, String value, String need) {
-    return '$label ($value : 1, inahitaji $need)';
-  }
-
-  @override
-  String get secSponsor => '7. Mdhamini (hiari)';
+  String get secSponsor => '6. Mdhamini (hiari)';
 
   @override
   String get sponsoredTitle => 'Mashindano yenye wadhamini';
@@ -944,7 +898,7 @@ class LSw extends L {
   }
 
   @override
-  String get secOptions => '8. Machaguo';
+  String get secOptions => '7. Machaguo';
 
   @override
   String get allowVoice => 'Ruhusu mazungumzo ya sauti kwenye michezo';
@@ -1004,9 +958,6 @@ class LSw extends L {
   @override
   String get confirmRules =>
       'Mashindano yakighairiwa kabla ya kuanza, kila mchezaji anarudishiwa kiingilio na zawadi yako inarudi kwako. Yakishaanza, zawadi inabaki imefungwa hadi washindi walipwe.';
-
-  @override
-  String get demoNoMoney => 'Majaribio: bado hakuna pesa halisi inayohamishwa.';
 
   @override
   String get p_nameShort => 'Yape mashindano jina (herufi 3 au zaidi).';
@@ -1132,32 +1083,13 @@ class LSw extends L {
   }
 
   @override
-  String get joinForFreeQ => 'Ujiunge bure?';
-
-  @override
-  String joinForQ(String price) {
-    return 'Ujiunge kwa $price?';
-  }
-
-  @override
-  String get refundNote =>
-      'Mashindano yakighairiwa kabla ya kuanza, unarudishiwa kiingilio chako.';
-
-  @override
   String get created =>
       'Mashindano yameundwa. Shiriki kiungo hapa chini ili watu wajiunge.';
-
-  @override
-  String get logoPending =>
-      'Nembo inasubiri ukaguzi wa usalama: ni wewe tu unayeiona';
 
   @override
   String fromTo(String start, String end, String d) {
     return '$start hadi $end  ($d)';
   }
-
-  @override
-  String get youreIn => 'Umejiunga';
 
   @override
   String get invitePeople => 'Alika watu';
@@ -1167,7 +1099,7 @@ class LSw extends L {
 
   @override
   String get shareLinkInfo =>
-      'Tuma kiungo hiki kwa WhatsApp au popote. Walio na programu tayari hufungua mashindano haya. Watu wapya huombwa kujisajili kwanza, kisha wajiunge.\n\nKiungo kitaanza kufanya kazi kucheza mtandaoni kukianza.';
+      'Tuma kiungo hiki kwa WhatsApp au popote. Kinafungua mashindano haya. Watu wapya hufungua akaunti kwanza, kisha wanaingia.';
 
   @override
   String get copyLink => 'Nakili kiungo';
@@ -1195,7 +1127,7 @@ class LSw extends L {
 
   @override
   String get arenaShort =>
-      'Uwanja: jiunge wakati wowote. Cheza michezo mingi kadri uwezavyo. Mwenye pointi nyingi saa ikiisha anashinda.';
+      'Arena: cheza michezo mingi uwezavyo. Mwenye pointi nyingi muda ukiisha anashinda.';
 
   @override
   String swissShort(int n) {
@@ -1220,28 +1152,6 @@ class LSw extends L {
   String watchDelayed(int n) {
     return 'Kutazama mubashara kunachelewa sekunde $n.';
   }
-
-  @override
-  String get boardYouPlay => 'Ubao utakaochezea';
-
-  @override
-  String get sameBoardTitle => 'Ubao mmoja kwa wote';
-
-  @override
-  String get sameBoardInfo =>
-      'Kila mtu kwenye mashindano haya anaona ubao huu na vipande hivi, ili mchezo uwe wazi kila wakati. Ubao wako mwenyewe unarudi ukiondoka.';
-
-  @override
-  String get yourMoney => 'Pesa zako (mwenyeji)';
-
-  @override
-  String get feesSoFar => 'Viingilio hadi sasa';
-
-  @override
-  String get poolLocked => 'Zawadi iliyofungwa';
-
-  @override
-  String get youWouldEnd => 'Ungebaki na';
 
   @override
   String get quickEasy => 'Rahisi';
@@ -1730,8 +1640,7 @@ class LSw extends L {
   String get errNeedsAccount => 'Ingia kwanza ili kufanya hivi.';
 
   @override
-  String get errNeedsEntry =>
-      'Jisajili kwenye mashindano kwanza (kichupo cha Mashindano).';
+  String get errNeedsEntry => 'Ingia kwenye mashindano kwanza.';
 
   @override
   String get errTournamentFull => 'Mashindano yamejaa.';
@@ -1932,16 +1841,10 @@ class LSw extends L {
   String get ledgerSponsor => 'Muonekano wa mdhamini';
 
   @override
-  String get liveTournaments => 'Mashindano ya mtandaoni';
-
-  @override
   String get signInToEnter => 'Ingia ili ushiriki';
 
   @override
   String get enterTournament => 'Shiriki';
-
-  @override
-  String get enterFree => 'Mashindano haya ni bure. Ushiriki?';
 
   @override
   String enterPays(String amount) {
@@ -1950,9 +1853,6 @@ class LSw extends L {
 
   @override
   String get youAreIn => 'Umesajiliwa! Rudi muda wa kuanza.';
-
-  @override
-  String get readyToPlay => 'Nipo, nipangie mpinzani';
 
   @override
   String get leaveRefund => 'Ondoka nirudishiwe ada';
@@ -1984,10 +1884,6 @@ class LSw extends L {
 
   @override
   String get paidFromWallet => 'Hii inalipwa sasa kutoka pochi yako.';
-
-  @override
-  String get tournamentCreated =>
-      'Mashindano yameundwa. Washirikishe wachezaji!';
 
   @override
   String get premoveTitle => 'Hatua ya mapema';
@@ -2943,4 +2839,94 @@ class LSw extends L {
 
   @override
   String get place_desk => 'Meza ya kusomea';
+
+  @override
+  String get tourLate => 'Bado unaweza kuingia hadi nusu ya muda ipite.';
+
+  @override
+  String get tourGone => 'Mashindano haya hayapo.';
+
+  @override
+  String get tourLoadError =>
+      'Hatukuweza kupakia mashindano. Angalia intaneti yako.';
+
+  @override
+  String get tourCalledOff =>
+      'Mashindano haya hayakufanyika. Wachezaji walikuwa wachache, au mwandaaji aliyafuta. Ada zote za kuingia zimerudishwa.';
+
+  @override
+  String get tourInBefore =>
+      'Umeingia. Uwe ndani ya programu wakati wa kuanza: michezo yako inafunguka yenyewe.';
+
+  @override
+  String get tourStarting => 'Yanaanza hivi punde…';
+
+  @override
+  String get tourReady => 'Uko tayari. Mchezo wako ujao utafunguka wenyewe.';
+
+  @override
+  String get tourPlaying => 'Mchezo wako unaendelea sasa.';
+
+  @override
+  String get tourOpenGame => 'Fungua mchezo wangu';
+
+  @override
+  String get tourBreak => 'Pumzika';
+
+  @override
+  String get tourOnBreak => 'Uko mapumzikoni. Hupati mchezo mpya hadi urudi.';
+
+  @override
+  String get tourBack => 'Nimerudi, nipe mchezo';
+
+  @override
+  String tourPlace(int n) {
+    return 'Umemaliza nafasi ya $n';
+  }
+
+  @override
+  String get tourFinalTable => 'Jedwali la mwisho';
+
+  @override
+  String tourWho(int n) {
+    return 'Wachezaji walioingia ($n)';
+  }
+
+  @override
+  String tourRound(int n, int m) {
+    return 'Raundi $n kati ya $m';
+  }
+
+  @override
+  String get tourCancel => 'Futa mashindano';
+
+  @override
+  String get tourCancelAsk =>
+      'Kila mtu anarudishiwa ada yake na kupata ujumbe. Huwezi kurudisha hatua hii.';
+
+  @override
+  String get tourCancelled => 'Mashindano yamefutwa.';
+
+  @override
+  String get tourLeft => 'Umetoka kwenye mashindano.';
+
+  @override
+  String get tourLeave => 'Toka kwenye mashindano';
+
+  @override
+  String get tourNone =>
+      'Hakuna mashindano sasa. Unda moja na ushiriki kiungo chake.';
+
+  @override
+  String get tourOver => 'Mashindano yaliyoisha';
+
+  @override
+  String get tourNoPrize =>
+      'Hakuna zawadi ya pesa. Mnacheza kwa nafasi ya kwanza.';
+
+  @override
+  String get tourReturn => 'Rudi kwenye mashindano';
+
+  @override
+  String get tourShut => 'Huwezi tena kuingia kwenye mashindano haya.';
 }

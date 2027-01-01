@@ -22,6 +22,7 @@ import 'live_screen.dart';
 import 'online_game.dart';
 import 'online_providers.dart';
 import 'sponsor.dart';
+import 'tournament_page.dart';
 import 'voice.dart';
 
 /// Translated text for a server error code.
@@ -31,7 +32,7 @@ String onlineError(L l, String code) => switch (code) {
       ErrorCode.noSuchGame || ErrorCode.watchClosed => l.watchNoGame,
       ErrorCode.watchFull => l.watchFull,
       ErrorCode.needsAccount => l.errNeedsAccount,
-      ErrorCode.needsEntryFee => l.errNeedsEntry,
+      ErrorCode.needsEntryFee || ErrorCode.notEntered => l.errNeedsEntry,
       ErrorCode.tournamentFull => l.errTournamentFull,
       ErrorCode.tournamentClosed => l.errTournamentClosed,
       ErrorCode.tooFast => l.errTooFast,
@@ -360,7 +361,17 @@ class OnlineActions extends ConsumerWidget {
     ];
 
     final Widget row;
-    if (over) {
+    if (over && g.snap.tournament != null) {
+      row = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        FilledButton.icon(
+          style: style,
+          onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+              builder: (_) => TournamentPage(id: g.snap.tournament!))),
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: Text(l.tourReturn, overflow: TextOverflow.ellipsis),
+        ),
+      ]);
+    } else if (over) {
       row = Row(children: [
         Expanded(
           child: FilledButton.tonalIcon(
@@ -379,7 +390,7 @@ class OnlineActions extends ConsumerWidget {
         Expanded(
           child: FilledButton.icon(
             style: style,
-            onPressed: g.snap.tournament != null || g.rematchBy == me || !g.rivalHere
+            onPressed: g.rematchBy == me || !g.rivalHere
                 ? null
                 : g.offerRematch,
             icon: const Icon(Icons.replay),

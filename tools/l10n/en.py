@@ -116,10 +116,9 @@ T = {
 
 # Tournament list
 "createTournament": "Create a tournament",
-"demoNote": "Demo: sample tournaments and no real money yet. Online play and payments come with the server.",
-"clockTypesTitle": "Clock types",
+
 "clockTypesText": "Bullet: 1 to 2 minutes each, very fast.\nBlitz: 3 to 5 minutes each.\nRapid: 10 to 15 minutes each.\nClassic: 20 to 30 minutes each.\n\nA second number like 3+2 means 2 seconds are added after every move.",
-"noTournamentsOfType": "No tournaments of this type yet.",
+
 "yours": "Yours", "joinedTag": "Joined", "presentedBy": "Presented by {names}", "hostedBy": "Hosted by {host}",
 "entry": "Entry", "prizePool": "Prize pool", "players": "Players",
 
@@ -149,15 +148,11 @@ T = {
 "feesCollected": "Entry fees collected", "poolYouLocked": "Prize pool you locked",
 "platformShare": "Platform share ({pct}% of profit)", "youEndWith": "You end with",
 "breakEven": "You break even at {n} players. Below that you lose part of the pool.",
-"secBoard": "6. Board and pieces", "whyOnlyThese": "Why only these?",
-"whyOnlyTheseInfo": "Everyone in the tournament plays on the same board, so players can always see the squares and pieces clearly. Only boards and pieces that pass our readability tests are offered. Sponsors can never change the board.",
-"piecesNamed": "{name} pieces",
-"check_whiteOnDark": "White pieces stand out from the dark squares",
-"check_blackOnDark": "Black pieces stand out from the dark squares",
-"check_sidesApart": "White and black pieces are easy to tell apart",
-"check_squaresApart": "Light and dark squares are easy to tell apart",
-"checkLine": "{label} ({value} : 1, needs {need})",
-"secSponsor": "7. Sponsor (optional)", "sponsoredTitle": "Sponsored tournaments",
+
+
+
+
+"secSponsor": "6. Sponsor (optional)", "sponsoredTitle": "Sponsored tournaments",
 "sponsoredInfo": "A sponsor changes the look of the app for this tournament only: colours, a logo and a name strip, and optionally their name on the pieces. The board squares never change. There are never pop-ups, videos or sounds, and nothing ever covers the board or the clocks. When a player leaves the tournament, the app looks normal again.\n\nPrice: {theme} per sponsor, plus {pieces} per sponsor to put their name on the pieces. Artwork is checked first, so a sponsored tournament must start at least 6 hours from now.",
 "noSponsor": "No sponsor", "oneSponsor": "One sponsor", "twoSponsors": "Two sponsors (half each)",
 "sponsorName": "Sponsor name", "sponsor1Name": "Sponsor 1 name (white side)", "sponsor2Name": "Sponsor 2 name (black side)",
@@ -171,7 +166,7 @@ T = {
 "linkTitle": "Add a picture from a link",
 "linkHelp": "Paste the address of the picture itself (it usually ends in .png or .jpg). Some websites block other apps from using their pictures. If that happens, download the picture and use Upload instead.",
 "somethingWrong": "Something went wrong: {error}",
-"secOptions": "8. Options", "allowVoice": "Allow voice chat in games", "allowVoiceSub": "Players can still choose to talk or not",
+"secOptions": "7. Options", "allowVoice": "Allow voice chat in games", "allowVoiceSub": "Players can still choose to talk or not",
 "watchDelay": "Live watching delay", "watchDelayTitle": "Watching delay",
 "watchDelayInfo": "Other people can watch the top games live. In paid tournaments their view is a few seconds late, so nobody can pass the best move to a player.",
 "seconds": "{n} s", "moreProblems": "{first}  (+{n} more)",
@@ -180,7 +175,6 @@ T = {
 "confirmPay": "You pay {total} now:", "confirmPool": "Prize pool (locked): {amount}",
 "confirmFee": "Creation fee: {amount}", "confirmSponsor": "Sponsor look: {amount}",
 "confirmRules": "If the tournament is cancelled before it starts, every player gets their entry fee back and your prize pool returns to you. Once it starts, the prize pool stays locked until the winners are paid.",
-"demoNoMoney": "Demo: no real money moves yet.",
 
 # Problems in the form
 "p_nameShort": "Give the tournament a name (3+ letters).",
@@ -212,26 +206,24 @@ T = {
 "e_notPicture": "This file is not a picture we can read.",
 
 # Tournament page
-"joinForFree": "Join for free", "joinFor": "Join for {price}", "joinForFreeQ": "Join for free?", "joinForQ": "Join for {price}?",
-"refundNote": "If the tournament is cancelled before it starts, you get your entry fee back.",
+"joinForFree": "Join for free", "joinFor": "Join for {price}", 
+
 "created": "Tournament created. Share the link below so people can join.",
-"logoPending": "Logo waiting for safety check: only you can see it",
-"fromTo": "{start} to {end}  ({d})", "youreIn": "You're in",
+
+"fromTo": "{start} to {end}  ({d})", 
 "invitePeople": "Invite people", "shareLinkTitle": "Share link",
-"shareLinkInfo": "Send this link on WhatsApp or anywhere. People who already have the app open this tournament. New people are asked to sign up first, then join.\n\nThe link starts working when online play is live.",
+"shareLinkInfo": "Send this link on WhatsApp or anywhere. It opens this tournament. New people make an account first, then they enter.",
 "copyLink": "Copy link", "linkCopied": "Link copied", "prizes": "Prizes",
 "joinedCount": "{n} joined (min {min}, max {max})",
 "howItWorks": "How it works", "pointsTitle": "Points and ties",
 "pointsInfo": "Win 3 points, draw 1, loss 0. If players have the same points, more wins ranks higher, then the head-to-head result, then the strength of opponents, then fewer games, then who reached the score first. So there is always only one first place.",
-"arenaShort": "Arena: join any time. Play as many games as you can. Most points when the clock ends wins.",
+"arenaShort": "Arena: play as many games as you can. Most points when the clock ends wins.",
 "swissShort": "Swiss: {n} rounds. Each round you meet someone with a similar score. Join before round 1.",
 "pointsLine": "Win = 3 points · Draw = 1 · Loss = 0",
 "voiceOn": "Voice chat is allowed (opt-in for both players).", "voiceOff": "Voice chat is off in this tournament.",
 "watchNoDelay": "Live watching: no delay.", "watchDelayed": "Live watching is {n} seconds late.",
-"boardYouPlay": "The board you will play on", "sameBoardTitle": "Same board for everyone",
-"sameBoardInfo": "Everyone in this tournament sees this board and these pieces, so the game is always clear. Your own board choice returns when you leave.",
-"yourMoney": "Your money (host)", "feesSoFar": "Entry fees so far", "poolLocked": "Prize pool locked",
-"youWouldEnd": "You would end with",
+
+
 }
 
 # Placeholders that are numbers (all others are text).
@@ -312,7 +304,7 @@ T.update({
 "chatWellPlayed": "Well played!", "chatOops": "Oops!", "chatGoodGame": "Good game!", "chatRematch": "Rematch?",
 "errGeneric": "Something went wrong. Please try again.", "errNoChallenge": "That code is not valid or has expired.",
 "errNeedsAccount": "Sign in to do this.",
-"errNeedsEntry": "Enter the tournament first (Tournaments tab).", "errTournamentFull": "The tournament is full.",
+"errNeedsEntry": "Enter the tournament first.", "errTournamentFull": "The tournament is full.",
 "errTournamentClosed": "The tournament is over.", "errTooFast": "Slow down a little.",
 "account": "Account", "accountsOff": "Online accounts are not switched on yet.",
 "signIn": "Sign in", "signInWhy": "An account keeps your rating, lets you enter paid tournaments and use the wallet.",
@@ -340,13 +332,13 @@ T.update({
 "ledgerEntry": "Tournament entry", "ledgerRefund": "Entry refunded", "ledgerPrize": "Prize", "ledgerPool": "Prize pool locked",
 "ledgerPoolBack": "Prize pool returned", "ledgerHost": "Entry fees (host)", "ledgerCreation": "Creation fee",
 "ledgerSponsor": "Sponsor look",
-"liveTournaments": "Online tournaments", "signInToEnter": "Sign in to enter", "enterTournament": "Enter",
-"enterFree": "This tournament is free. Enter?", "enterPays": "{amount} will be paid from your wallet. If you leave before the start, you get it all back.",
-"youAreIn": "You are in! Come back at the start time.", "readyToPlay": "I'm here, pair me",
+"signInToEnter": "Sign in to enter", "enterTournament": "Enter",
+"enterPays": "{amount} will be paid from your wallet. If you leave before the start, you get it all back.",
+"youAreIn": "You are in! Come back at the start time.", 
 "leaveRefund": "Leave and get my entry fee back", "refunded": "You left. The entry fee is back in your wallet.",
 "standings": "Standings", "noStandingsYet": "The table appears when the tournament starts.",
 "gamesPlayed": "{n} games", "points": "{n} pts",
-"paidFromWallet": "This is paid from your wallet now.", "tournamentCreated": "Tournament created. Share it with players!",
+"paidFromWallet": "This is paid from your wallet now.", 
 })
 
 # Counts that change with the number (1 step / 2 steps)
@@ -373,7 +365,6 @@ T.update({
 "payoutHold": "Your payout details changed less than 48 hours ago. For your safety, withdrawals open again after that.",
 "payoutHoldNote": "For your safety: after you add or change these details, withdrawals wait 48 hours.",
 })
-
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -652,4 +643,30 @@ T.update({
 "place_stage": "Boda stage",
 "place_veranda": "Veranda at night",
 "place_desk": "Study desk",
+"tourLate": "You can still enter until half of the time is over.",
+"tourGone": "This tournament does not exist.",
+"tourLoadError": "We could not load the tournaments. Check your internet.",
+"tourCalledOff": "This tournament did not take place. There were too few players, or the host cancelled it. Every entry fee was given back.",
+"tourInBefore": "You are in. Be in the app at the start: your games open by themselves.",
+"tourStarting": "It starts in a moment…",
+"tourReady": "You are ready. Your next game opens by itself.",
+"tourPlaying": "Your game is being played now.",
+"tourOpenGame": "Open my game",
+"tourBreak": "Take a break",
+"tourOnBreak": "You are on a break. You get no new game until you come back.",
+"tourBack": "I am back, pair me",
+"tourPlace": "You finished in place {n}",
+"tourFinalTable": "Final table",
+"tourWho": "Players who entered ({n})",
+"tourRound": "Round {n} of {m}",
+"tourCancel": "Cancel the tournament",
+"tourCancelAsk": "Everybody gets their entry fee back and a message. You cannot undo this.",
+"tourCancelled": "The tournament is cancelled.",
+"tourLeft": "You left the tournament.",
+"tourLeave": "Leave the tournament",
+"tourNone": "No tournaments now. Create one and share its link.",
+"tourOver": "Finished tournaments",
+"tourNoPrize": "No prize money. You play for the first place.",
+"tourReturn": "Back to the tournament",
+"tourShut": "You cannot enter this tournament any more.",
 })

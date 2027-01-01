@@ -1,0 +1,17 @@
+# The live game server, on this computer only, for a rehearsal (run.sh).
+name = "licheckers-rehearsal"
+main = "../../server/cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "GameHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameHub"]
+
+[vars]
+SUPABASE_URL = "http://127.0.0.1:8791"
+SUPABASE_ANON_KEY = "anon"
+SUPABASE_SERVICE_KEY = "service"

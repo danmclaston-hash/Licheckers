@@ -99,10 +99,9 @@ T = {
 "place": "{n, select, other{wa {n}}}",
 "arena": "Uwanja", "swiss": "Kiswisi",
 "createTournament": "Unda mashindano",
-"demoNote": "Majaribio: mashindano ya mfano na bado hakuna pesa halisi. Kucheza mtandaoni na malipo vitakuja pamoja na seva.",
-"clockTypesTitle": "Aina za saa",
+
 "clockTypesText": "Risasi: dakika 1 hadi 2 kila mmoja, haraka sana.\nBlitz: dakika 3 hadi 5 kila mmoja.\nHaraka: dakika 10 hadi 15 kila mmoja.\nKawaida: dakika 20 hadi 30 kila mmoja.\n\nNamba ya pili kama 3+2 inamaanisha sekunde 2 huongezwa baada ya kila hatua.",
-"noTournamentsOfType": "Bado hakuna mashindano ya aina hii.",
+
 "yours": "Yako", "joinedTag": "Umejiunga", "presentedBy": "Imeletwa na {names}", "hostedBy": "Mwenyeji: {host}",
 "entry": "Kiingilio", "prizePool": "Zawadi jumla", "players": "Wachezaji",
 "createTitle": "Unda mashindano", "secAbout": "1. Kuhusu", "tournamentName": "Jina la mashindano",
@@ -130,15 +129,11 @@ T = {
 "feesCollected": "Viingilio vilivyokusanywa", "poolYouLocked": "Zawadi uliyofunga",
 "platformShare": "Sehemu ya jukwaa ({pct}% ya faida)", "youEndWith": "Unabaki na",
 "breakEven": "Unarudisha pesa zako kwa wachezaji {n}. Chini ya hapo unapoteza sehemu ya zawadi.",
-"secBoard": "6. Ubao na vipande", "whyOnlyThese": "Kwa nini hizi tu?",
-"whyOnlyTheseInfo": "Kila mtu kwenye mashindano anacheza kwenye ubao ule ule, ili wachezaji waone miraba na vipande vizuri kila wakati. Tunatoa tu ubao na vipande vinavyopita majaribio yetu ya usomekaji. Wadhamini hawawezi kubadilisha ubao kamwe.",
-"piecesNamed": "Vipande {name}",
-"check_whiteOnDark": "Vipande vyeupe vinaonekana vizuri kwenye miraba myeusi",
-"check_blackOnDark": "Vipande vyeusi vinaonekana vizuri kwenye miraba myeusi",
-"check_sidesApart": "Vipande vyeupe na vyeusi vinatofautiana kwa urahisi",
-"check_squaresApart": "Miraba myeupe na myeusi inatofautiana kwa urahisi",
-"checkLine": "{label} ({value} : 1, inahitaji {need})",
-"secSponsor": "7. Mdhamini (hiari)", "sponsoredTitle": "Mashindano yenye wadhamini",
+
+
+
+
+"secSponsor": "6. Mdhamini (hiari)", "sponsoredTitle": "Mashindano yenye wadhamini",
 "sponsoredInfo": "Mdhamini hubadilisha mwonekano wa programu kwa mashindano haya tu: rangi, nembo na ukanda wa jina, na kwa hiari jina lake kwenye vipande. Miraba ya ubao haibadiliki kamwe. Hakuna matangazo yanayoibuka, video wala sauti, na hakuna kitu kinachofunika ubao au saa. Mchezaji akitoka kwenye mashindano, programu inarudi kawaida.\n\nBei: {theme} kwa kila mdhamini, pamoja na {pieces} kwa kila mdhamini kuweka jina lake kwenye vipande. Picha hukaguliwa kwanza, kwa hiyo mashindano yenye mdhamini lazima yaanze angalau saa 6 kuanzia sasa.",
 "noSponsor": "Bila mdhamini", "oneSponsor": "Mdhamini mmoja", "twoSponsors": "Wadhamini wawili (nusu kila mmoja)",
 "sponsorName": "Jina la mdhamini", "sponsor1Name": "Jina la mdhamini 1 (upande mweupe)", "sponsor2Name": "Jina la mdhamini 2 (upande mweusi)",
@@ -152,7 +147,7 @@ T = {
 "linkTitle": "Ongeza picha kutoka kiungo",
 "linkHelp": "Bandika anwani ya picha yenyewe (mara nyingi huishia na .png au .jpg). Baadhi ya tovuti huzuia programu nyingine kutumia picha zao. Ikitokea hivyo, pakua picha kisha tumia Pakia.",
 "somethingWrong": "Kuna tatizo: {error}",
-"secOptions": "8. Machaguo", "allowVoice": "Ruhusu mazungumzo ya sauti kwenye michezo", "allowVoiceSub": "Wachezaji bado wanachagua kuongea au la",
+"secOptions": "7. Machaguo", "allowVoice": "Ruhusu mazungumzo ya sauti kwenye michezo", "allowVoiceSub": "Wachezaji bado wanachagua kuongea au la",
 "watchDelay": "Kuchelewesha matangazo mubashara", "watchDelayTitle": "Kuchelewesha matangazo",
 "watchDelayInfo": "Watu wengine wanaweza kutazama michezo ya juu mubashara. Kwenye mashindano ya kulipia wanaona sekunde chache nyuma, ili mtu asimpe mchezaji hatua bora.",
 "seconds": "sek {n}", "moreProblems": "{first}  (+{n} zaidi)",
@@ -161,7 +156,7 @@ T = {
 "confirmPay": "Unalipa {total} sasa:", "confirmPool": "Zawadi (imefungwa): {amount}",
 "confirmFee": "Ada ya kuunda: {amount}", "confirmSponsor": "Mwonekano wa mdhamini: {amount}",
 "confirmRules": "Mashindano yakighairiwa kabla ya kuanza, kila mchezaji anarudishiwa kiingilio na zawadi yako inarudi kwako. Yakishaanza, zawadi inabaki imefungwa hadi washindi walipwe.",
-"demoNoMoney": "Majaribio: bado hakuna pesa halisi inayohamishwa.",
+
 "p_nameShort": "Yape mashindano jina (herufi 3 au zaidi).",
 "p_clockRange": "Saa iko nje ya kiwango cha {type}.",
 "p_lengthRange": "Urefu lazima uwe kati ya dakika 30 na saa 4.",
@@ -187,26 +182,24 @@ T = {
 "e_http": "Tovuti imejibu kwa hitilafu ({code}).",
 "e_webpage": "Kiungo hicho ni ukurasa wa tovuti, si picha. Fungua picha yenyewe na unakili anwani yake.",
 "e_notPicture": "Faili hii si picha tunayoweza kusoma.",
-"joinForFree": "Jiunge bure", "joinFor": "Jiunge kwa {price}", "joinForFreeQ": "Ujiunge bure?", "joinForQ": "Ujiunge kwa {price}?",
-"refundNote": "Mashindano yakighairiwa kabla ya kuanza, unarudishiwa kiingilio chako.",
+"joinForFree": "Jiunge bure", "joinFor": "Jiunge kwa {price}", 
+
 "created": "Mashindano yameundwa. Shiriki kiungo hapa chini ili watu wajiunge.",
-"logoPending": "Nembo inasubiri ukaguzi wa usalama: ni wewe tu unayeiona",
-"fromTo": "{start} hadi {end}  ({d})", "youreIn": "Umejiunga",
+
+"fromTo": "{start} hadi {end}  ({d})", 
 "invitePeople": "Alika watu", "shareLinkTitle": "Kiungo cha kushiriki",
-"shareLinkInfo": "Tuma kiungo hiki kwa WhatsApp au popote. Walio na programu tayari hufungua mashindano haya. Watu wapya huombwa kujisajili kwanza, kisha wajiunge.\n\nKiungo kitaanza kufanya kazi kucheza mtandaoni kukianza.",
+"shareLinkInfo": "Tuma kiungo hiki kwa WhatsApp au popote. Kinafungua mashindano haya. Watu wapya hufungua akaunti kwanza, kisha wanaingia.",
 "copyLink": "Nakili kiungo", "linkCopied": "Kiungo kimenakiliwa", "prizes": "Zawadi",
 "joinedCount": "{n} wamejiunga (chini {min}, juu {max})",
 "howItWorks": "Jinsi inavyofanya kazi", "pointsTitle": "Pointi na sare",
 "pointsInfo": "Ushindi pointi 3, sare 1, kushindwa 0. Wachezaji wakiwa na pointi sawa, mwenye ushindi mwingi anatangulia, kisha matokeo yao wenyewe kwa wenyewe, kisha nguvu za wapinzani, kisha michezo michache, kisha aliyefikia alama kwanza. Kwa hiyo daima kuna mshindi mmoja tu wa kwanza.",
-"arenaShort": "Uwanja: jiunge wakati wowote. Cheza michezo mingi kadri uwezavyo. Mwenye pointi nyingi saa ikiisha anashinda.",
+"arenaShort": "Arena: cheza michezo mingi uwezavyo. Mwenye pointi nyingi muda ukiisha anashinda.",
 "swissShort": "Kiswisi: raundi {n}. Kila raundi unakutana na mtu mwenye alama zinazokaribiana. Jiunge kabla ya raundi ya 1.",
 "pointsLine": "Ushindi = pointi 3 · Sare = 1 · Kushindwa = 0",
 "voiceOn": "Mazungumzo ya sauti yanaruhusiwa (wachezaji wote wawili wakikubali).", "voiceOff": "Mazungumzo ya sauti yamezimwa kwenye mashindano haya.",
 "watchNoDelay": "Kutazama mubashara: bila kuchelewa.", "watchDelayed": "Kutazama mubashara kunachelewa sekunde {n}.",
-"boardYouPlay": "Ubao utakaochezea", "sameBoardTitle": "Ubao mmoja kwa wote",
-"sameBoardInfo": "Kila mtu kwenye mashindano haya anaona ubao huu na vipande hivi, ili mchezo uwe wazi kila wakati. Ubao wako mwenyewe unarudi ukiondoka.",
-"yourMoney": "Pesa zako (mwenyeji)", "feesSoFar": "Viingilio hadi sasa", "poolLocked": "Zawadi iliyofungwa",
-"youWouldEnd": "Ungebaki na",
+
+
 }
 T.update({
 "quickEasy": "Rahisi", "quickMedium": "Wastani", "quickHard": "Ngumu",
@@ -280,7 +273,7 @@ T.update({
 "chatWellPlayed": "Umecheza vizuri!", "chatOops": "Lo!", "chatGoodGame": "Mchezo mzuri!", "chatRematch": "Marudiano?",
 "errGeneric": "Kuna tatizo. Tafadhali jaribu tena.", "errNoChallenge": "Msimbo huo si sahihi au umeisha muda.",
 "errNeedsAccount": "Ingia kwanza ili kufanya hivi.",
-"errNeedsEntry": "Jisajili kwenye mashindano kwanza (kichupo cha Mashindano).", "errTournamentFull": "Mashindano yamejaa.",
+"errNeedsEntry": "Ingia kwenye mashindano kwanza.", "errTournamentFull": "Mashindano yamejaa.",
 "errTournamentClosed": "Mashindano yamekwisha.", "errTooFast": "Punguza kasi kidogo.",
 "account": "Akaunti", "accountsOff": "Akaunti za mtandaoni bado hazijawashwa.",
 "signIn": "Ingia", "signInWhy": "Akaunti huhifadhi kiwango chako, hukuruhusu kuingia mashindano ya kulipia na kutumia pochi.",
@@ -308,13 +301,13 @@ T.update({
 "ledgerEntry": "Ada ya mashindano", "ledgerRefund": "Ada imerudishwa", "ledgerPrize": "Zawadi", "ledgerPool": "Zawadi zimefungwa",
 "ledgerPoolBack": "Zawadi zimerudishwa", "ledgerHost": "Ada za washiriki (mwandaaji)", "ledgerCreation": "Ada ya kuunda",
 "ledgerSponsor": "Muonekano wa mdhamini",
-"liveTournaments": "Mashindano ya mtandaoni", "signInToEnter": "Ingia ili ushiriki", "enterTournament": "Shiriki",
-"enterFree": "Mashindano haya ni bure. Ushiriki?", "enterPays": "{amount} zitalipwa kutoka pochi yako. Ukiondoka kabla ya kuanza, utarudishiwa zote.",
-"youAreIn": "Umesajiliwa! Rudi muda wa kuanza.", "readyToPlay": "Nipo, nipangie mpinzani",
+"signInToEnter": "Ingia ili ushiriki", "enterTournament": "Shiriki",
+"enterPays": "{amount} zitalipwa kutoka pochi yako. Ukiondoka kabla ya kuanza, utarudishiwa zote.",
+"youAreIn": "Umesajiliwa! Rudi muda wa kuanza.", 
 "leaveRefund": "Ondoka nirudishiwe ada", "refunded": "Umeondoka. Ada imerudi kwenye pochi yako.",
 "standings": "Msimamo", "noStandingsYet": "Jedwali litaonekana mashindano yakianza.",
 "gamesPlayed": "Michezo {n}", "points": "Alama {n}",
-"paidFromWallet": "Hii inalipwa sasa kutoka pochi yako.", "tournamentCreated": "Mashindano yameundwa. Washirikishe wachezaji!",
+"paidFromWallet": "Hii inalipwa sasa kutoka pochi yako.", 
 })
 
 # Counts that change with the number (1 step / 2 steps)
@@ -341,7 +334,6 @@ T.update({
 "payoutHold": "Taarifa zako za malipo zimebadilishwa chini ya saa 48 zilizopita. Kwa usalama wako, utoaji utafunguliwa baada ya hapo.",
 "payoutHoldNote": "Kwa usalama wako: ukiongeza au kubadilisha taarifa hizi, utoaji unasubiri saa 48.",
 })
-
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -620,4 +612,30 @@ T.update({
 "place_stage": "Kituo cha bodaboda",
 "place_veranda": "Baraza usiku",
 "place_desk": "Meza ya kusomea",
+"tourLate": "Bado unaweza kuingia hadi nusu ya muda ipite.",
+"tourGone": "Mashindano haya hayapo.",
+"tourLoadError": "Hatukuweza kupakia mashindano. Angalia intaneti yako.",
+"tourCalledOff": "Mashindano haya hayakufanyika. Wachezaji walikuwa wachache, au mwandaaji aliyafuta. Ada zote za kuingia zimerudishwa.",
+"tourInBefore": "Umeingia. Uwe ndani ya programu wakati wa kuanza: michezo yako inafunguka yenyewe.",
+"tourStarting": "Yanaanza hivi punde…",
+"tourReady": "Uko tayari. Mchezo wako ujao utafunguka wenyewe.",
+"tourPlaying": "Mchezo wako unaendelea sasa.",
+"tourOpenGame": "Fungua mchezo wangu",
+"tourBreak": "Pumzika",
+"tourOnBreak": "Uko mapumzikoni. Hupati mchezo mpya hadi urudi.",
+"tourBack": "Nimerudi, nipe mchezo",
+"tourPlace": "Umemaliza nafasi ya {n}",
+"tourFinalTable": "Jedwali la mwisho",
+"tourWho": "Wachezaji walioingia ({n})",
+"tourRound": "Raundi {n} kati ya {m}",
+"tourCancel": "Futa mashindano",
+"tourCancelAsk": "Kila mtu anarudishiwa ada yake na kupata ujumbe. Huwezi kurudisha hatua hii.",
+"tourCancelled": "Mashindano yamefutwa.",
+"tourLeft": "Umetoka kwenye mashindano.",
+"tourLeave": "Toka kwenye mashindano",
+"tourNone": "Hakuna mashindano sasa. Unda moja na ushiriki kiungo chake.",
+"tourOver": "Mashindano yaliyoisha",
+"tourNoPrize": "Hakuna zawadi ya pesa. Mnacheza kwa nafasi ya kwanza.",
+"tourReturn": "Rudi kwenye mashindano",
+"tourShut": "Huwezi tena kuingia kwenye mashindano haya.",
 })

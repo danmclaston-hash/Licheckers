@@ -63,6 +63,29 @@ class GameRecord {
         'black_times': blackTimes,
         'ended_at': endedAt.toUtc().toIso8601String(),
       };
+
+  factory GameRecord.fromRow(Map<String, dynamic> r) => GameRecord(
+        id: r['id'] as String,
+        variant: r['variant'] as String,
+        white: r['white_id'] as String,
+        black: r['black_id'] as String,
+        whiteName: r['white_name'] as String,
+        blackName: r['black_name'] as String,
+        baseMin: r['base_min'] as int,
+        incSec: r['inc_sec'] as int,
+        rated: r['rated'] as bool,
+        result: r['result'] as String,
+        reason: r['reason'] as String,
+        pdn: r['pdn'] as String,
+        tournament: r['tournament_id'] as String?,
+        whiteRatingBefore: r['white_rating_before'] as int?,
+        blackRatingBefore: r['black_rating_before'] as int?,
+        whiteRatingAfter: r['white_rating_after'] as int?,
+        blackRatingAfter: r['black_rating_after'] as int?,
+        whiteTimes: (r['white_times'] as List).cast<int>(),
+        blackTimes: (r['black_times'] as List).cast<int>(),
+        endedAt: DateTime.parse(r['ended_at'] as String),
+      );
 }
 
 /// One player's final place in a tournament.
@@ -96,6 +119,13 @@ abstract interface class Store {
   /// Is [userId] entered (and, for paid events, has paid)?
   Future<bool> isEntered(String tournamentId, String userId);
 
+  /// Its start time has come. false = called off: the host cancelled it, or
+  /// too few players entered (the database gives everything back then).
+  Future<bool> startTournament(String tournamentId);
+
+  /// Everybody who has a place in it (null: no list is kept).
+  Future<Set<String>?> entered(String tournamentId);
+
   /// Final standings: the database pays prizes from these places.
   Future<void> finishTournament(String tournamentId, List<TournamentPlace> places);
 
@@ -116,6 +146,7 @@ class MemoryStore implements Store {
   final games = <GameRecord>[];
   final entries = <String, Set<String>>{};
   final finished = <String, List<TournamentPlace>>{};
+  final calledOff = <String>{};
   final tournaments = <TournamentSpec>[];
   final matches = <String, PlannedMatch>{};
   final played = <String, String>{};
@@ -150,9 +181,27 @@ class MemoryStore implements Store {
       entries[tournamentId]?.contains(userId) ?? true;
 
   @override
+  Future<bool> startTournament(String tournamentId) async => !calledOff.contains(tournamentId);
+
+  @override
+  Future<Set<String>?> entered(String tournamentId) async => entries[tournamentId];
+
+  @override
   Future<void> finishTournament(
           String tournamentId, List<TournamentPlace> places) async =>
       finished[tournamentId] = places;
+}
+
+/// Gives up on a question without an answer, so the one who asked can try
+/// again and never waits for ever.
+class PatientClient extends http.BaseClient {
+  final http.Client _inner;
+  final Duration limit;
+  PatientClient(this._inner, [this.limit = const Duration(seconds: 10)]);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      _inner.send(request).timeout(limit);
 }
 
 /// Supabase (Postgres) through its REST API, with the service key. The
@@ -163,7 +212,7 @@ class SupabaseStore implements Store {
   final http.Client _http;
   SupabaseStore(String url, this.serviceKey, {http.Client? client})
       : base = Uri.parse(url),
-        _http = client ?? http.Client();
+        _http = PatientClient(client ?? http.Client());
 
   Map<String, String> get _h => {
         'apikey': serviceKey,
@@ -218,8 +267,10 @@ class SupabaseStore implements Store {
 
   @override
   Future<void> saveGame(GameRecord g) async {
-    final res = await _http.post(_rest('games'),
-        headers: _h, body: jsonEncode(g.toRow()));
+    // Asked twice (the first answer was lost): one game.
+    final res = await _http.post(_rest('games', {'on_conflict': 'id'}),
+        headers: {..._h, 'Prefer': 'resolution=ignore-duplicates,return=minimal'},
+        body: jsonEncode(g.toRow()));
     _check(res, 'save game');
   }
 
@@ -282,6 +333,31 @@ class SupabaseStore implements Store {
         headers: _h);
     _check(r, 'check entry');
     return (jsonDecode(r.body) as List).isNotEmpty;
+  }
+
+  @override
+  Future<bool> startTournament(String tournamentId) async {
+    final r = await _http.post(_rest('rpc/start_tournament'),
+        headers: _h, body: jsonEncode({'p_tournament': tournamentId}));
+    _check(r, 'start tournament');
+    return switch (jsonDecode(r.body)) {
+      'running' => true,
+      'scheduled' => throw StateError('the clock of the database is a little behind'),
+      _ => false,
+    };
+  }
+
+  @override
+  Future<Set<String>?> entered(String tournamentId) async {
+    final r = await _http.get(
+        _rest('tournament_entries', {
+          'tournament_id': 'eq.$tournamentId',
+          'status': 'eq.paid',
+          'select': 'user_id',
+        }),
+        headers: _h);
+    _check(r, 'read entries');
+    return {for (final row in jsonDecode(r.body) as List) (row as Map)['user_id'] as String};
   }
 
   @override

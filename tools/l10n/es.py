@@ -99,10 +99,9 @@ T = {
 "place": "{n, select, other{{n}.º}}",
 "arena": "Arena", "swiss": "Suizo",
 "createTournament": "Crear un torneo",
-"demoNote": "Demo: torneos de ejemplo y aún sin dinero real. El juego en línea y los pagos llegarán con el servidor.",
-"clockTypesTitle": "Tipos de reloj",
+
 "clockTypesText": "Bala: 1 a 2 minutos cada uno, muy rápido.\nBlitz: 3 a 5 minutos cada uno.\nRápido: 10 a 15 minutos cada uno.\nClásico: 20 a 30 minutos cada uno.\n\nUn segundo número como 3+2 significa que se suman 2 segundos tras cada jugada.",
-"noTournamentsOfType": "Aún no hay torneos de este tipo.",
+
 "yours": "Tuyo", "joinedTag": "Inscrito", "presentedBy": "Presentado por {names}", "hostedBy": "Organiza {host}",
 "entry": "Inscripción", "prizePool": "Bolsa de premios", "players": "Jugadores",
 "createTitle": "Crear torneo", "secAbout": "1. Datos", "tournamentName": "Nombre del torneo",
@@ -130,15 +129,11 @@ T = {
 "feesCollected": "Inscripciones cobradas", "poolYouLocked": "Bolsa que bloqueaste",
 "platformShare": "Parte de la plataforma ({pct}% del beneficio)", "youEndWith": "Te quedas con",
 "breakEven": "Recuperas tu dinero con {n} jugadores. Por debajo pierdes parte de la bolsa.",
-"secBoard": "6. Tablero y piezas", "whyOnlyThese": "¿Por qué solo estos?",
-"whyOnlyTheseInfo": "Todos en el torneo juegan en el mismo tablero, para que siempre se vean bien las casillas y las piezas. Solo ofrecemos tableros y piezas que pasan nuestras pruebas de legibilidad. Los patrocinadores nunca pueden cambiar el tablero.",
-"piecesNamed": "Piezas {name}",
-"check_whiteOnDark": "Las piezas blancas destacan sobre las casillas oscuras",
-"check_blackOnDark": "Las piezas negras destacan sobre las casillas oscuras",
-"check_sidesApart": "Es fácil distinguir las piezas blancas de las negras",
-"check_squaresApart": "Es fácil distinguir las casillas claras de las oscuras",
-"checkLine": "{label} ({value} : 1, necesita {need})",
-"secSponsor": "7. Patrocinador (opcional)", "sponsoredTitle": "Torneos patrocinados",
+
+
+
+
+"secSponsor": "6. Patrocinador (opcional)", "sponsoredTitle": "Torneos patrocinados",
 "sponsoredInfo": "Un patrocinador cambia el aspecto de la app solo en este torneo: colores, logotipo y franja con su nombre, y si quiere su nombre en las piezas. Las casillas del tablero nunca cambian. Nunca hay ventanas emergentes, vídeos ni sonidos, y nada tapa el tablero ni los relojes. Cuando un jugador sale del torneo, la app vuelve a la normalidad.\n\nPrecio: {theme} por patrocinador, más {pieces} por patrocinador para poner su nombre en las piezas. Las imágenes se revisan primero, así que un torneo patrocinado debe empezar al menos 6 horas después de ahora.",
 "noSponsor": "Sin patrocinador", "oneSponsor": "Un patrocinador", "twoSponsors": "Dos patrocinadores (mitad cada uno)",
 "sponsorName": "Nombre del patrocinador", "sponsor1Name": "Nombre del patrocinador 1 (lado blanco)", "sponsor2Name": "Nombre del patrocinador 2 (lado negro)",
@@ -152,7 +147,7 @@ T = {
 "linkTitle": "Añadir una imagen desde un enlace",
 "linkHelp": "Pega la dirección de la propia imagen (suele terminar en .png o .jpg). Algunos sitios impiden que otras apps usen sus imágenes. Si pasa, descarga la imagen y usa Subir.",
 "somethingWrong": "Algo salió mal: {error}",
-"secOptions": "8. Opciones", "allowVoice": "Permitir chat de voz en las partidas", "allowVoiceSub": "Los jugadores siguen eligiendo si hablan o no",
+"secOptions": "7. Opciones", "allowVoice": "Permitir chat de voz en las partidas", "allowVoiceSub": "Los jugadores siguen eligiendo si hablan o no",
 "watchDelay": "Retraso de la emisión", "watchDelayTitle": "Retraso de la emisión",
 "watchDelayInfo": "Otras personas pueden ver en directo las mejores partidas. En los torneos de pago lo ven con unos segundos de retraso, para que nadie le sople la mejor jugada a un jugador.",
 "seconds": "{n} s", "moreProblems": "{first}  (+{n} más)",
@@ -161,7 +156,7 @@ T = {
 "confirmPay": "Pagas {total} ahora:", "confirmPool": "Premios (bloqueados): {amount}",
 "confirmFee": "Tarifa de creación: {amount}", "confirmSponsor": "Aspecto del patrocinador: {amount}",
 "confirmRules": "Si el torneo se cancela antes de empezar, cada jugador recupera su inscripción y la bolsa vuelve a ti. Una vez empezado, la bolsa queda bloqueada hasta que se paga a los ganadores.",
-"demoNoMoney": "Demo: aún no se mueve dinero real.",
+
 "p_nameShort": "Ponle nombre al torneo (3 letras o más).",
 "p_clockRange": "El reloj está fuera del rango {type}.",
 "p_lengthRange": "La duración debe estar entre 30 minutos y 4 horas.",
@@ -187,26 +182,24 @@ T = {
 "e_http": "El sitio respondió con un error ({code}).",
 "e_webpage": "Ese enlace es una página web, no una imagen. Abre la propia imagen y copia su dirección.",
 "e_notPicture": "Este archivo no es una imagen que podamos leer.",
-"joinForFree": "Unirse gratis", "joinFor": "Unirse por {price}", "joinForFreeQ": "¿Unirse gratis?", "joinForQ": "¿Unirse por {price}?",
-"refundNote": "Si el torneo se cancela antes de empezar, te devolvemos la inscripción.",
+"joinForFree": "Unirse gratis", "joinFor": "Unirse por {price}", 
+
 "created": "Torneo creado. Comparte el enlace de abajo para que la gente se una.",
-"logoPending": "Logotipo pendiente de revisión: solo tú lo ves",
-"fromTo": "{start} a {end}  ({d})", "youreIn": "Estás dentro",
+
+"fromTo": "{start} a {end}  ({d})", 
 "invitePeople": "Invitar a gente", "shareLinkTitle": "Enlace para compartir",
-"shareLinkInfo": "Envía este enlace por WhatsApp o donde quieras. Quien ya tiene la app abre este torneo. A los nuevos se les pide registrarse primero y luego unirse.\n\nEl enlace funcionará cuando el juego en línea esté activo.",
+"shareLinkInfo": "Envía este enlace por WhatsApp o donde quieras. Abre este torneo. Los nuevos crean una cuenta primero y luego entran.",
 "copyLink": "Copiar enlace", "linkCopied": "Enlace copiado", "prizes": "Premios",
 "joinedCount": "{n} inscritos (mín. {min}, máx. {max})",
 "howItWorks": "Cómo funciona", "pointsTitle": "Puntos y desempates",
 "pointsInfo": "Ganar 3 puntos, tablas 1, perder 0. Con los mismos puntos, va delante quien tiene más victorias, luego el enfrentamiento directo, luego la fuerza de los rivales, luego menos partidas, luego quien llegó antes a esa puntuación. Así siempre hay un solo primer puesto.",
-"arenaShort": "Arena: únete cuando quieras. Juega tantas partidas como puedas. Quien tenga más puntos al acabar el reloj gana.",
+"arenaShort": "Arena: juega tantas partidas como puedas. Gana quien tenga más puntos cuando acabe el tiempo.",
 "swissShort": "Suizo: {n} rondas. En cada ronda juegas con alguien de puntuación parecida. Únete antes de la ronda 1.",
 "pointsLine": "Ganar = 3 puntos · Tablas = 1 · Perder = 0",
 "voiceOn": "El chat de voz está permitido (si ambos jugadores aceptan).", "voiceOff": "El chat de voz está desactivado en este torneo.",
 "watchNoDelay": "En directo: sin retraso.", "watchDelayed": "La emisión va {n} segundos retrasada.",
-"boardYouPlay": "El tablero en el que jugarás", "sameBoardTitle": "El mismo tablero para todos",
-"sameBoardInfo": "Todos en este torneo ven este tablero y estas piezas, para que la partida esté siempre clara. Tu propia elección vuelve cuando sales.",
-"yourMoney": "Tu dinero (organizador)", "feesSoFar": "Inscripciones hasta ahora", "poolLocked": "Bolsa bloqueada",
-"youWouldEnd": "Te quedarías con",
+
+
 }
 T.update({
 "quickEasy": "Fácil", "quickMedium": "Medio", "quickHard": "Difícil",
@@ -280,7 +273,7 @@ T.update({
 "chatWellPlayed": "¡Bien jugado!", "chatOops": "¡Uy!", "chatGoodGame": "¡Buena partida!", "chatRematch": "¿Revancha?",
 "errGeneric": "Algo salió mal. Inténtalo de nuevo.", "errNoChallenge": "Ese código no es válido o ha caducado.",
 "errNeedsAccount": "Inicia sesión para hacer esto.",
-"errNeedsEntry": "Inscríbete primero en el torneo (pestaña Torneos).", "errTournamentFull": "El torneo está lleno.",
+"errNeedsEntry": "Entra primero en el torneo.", "errTournamentFull": "El torneo está lleno.",
 "errTournamentClosed": "El torneo ha terminado.", "errTooFast": "Más despacio, por favor.",
 "account": "Cuenta", "accountsOff": "Las cuentas en línea aún no están activadas.",
 "signIn": "Iniciar sesión", "signInWhy": "Una cuenta guarda tu puntuación y te da acceso a torneos de pago y a la cartera.",
@@ -308,13 +301,13 @@ T.update({
 "ledgerEntry": "Inscripción a torneo", "ledgerRefund": "Inscripción devuelta", "ledgerPrize": "Premio", "ledgerPool": "Premios reservados",
 "ledgerPoolBack": "Premios devueltos", "ledgerHost": "Inscripciones (organizador)", "ledgerCreation": "Tarifa de creación",
 "ledgerSponsor": "Aspecto del patrocinador",
-"liveTournaments": "Torneos en línea", "signInToEnter": "Inicia sesión para participar", "enterTournament": "Participar",
-"enterFree": "Este torneo es gratis. ¿Participar?", "enterPays": "Se pagarán {amount} de tu cartera. Si te vas antes del inicio, te lo devolvemos todo.",
-"youAreIn": "¡Estás dentro! Vuelve a la hora de inicio.", "readyToPlay": "Estoy aquí, emparéjame",
+"signInToEnter": "Inicia sesión para participar", "enterTournament": "Participar",
+"enterPays": "Se pagarán {amount} de tu cartera. Si te vas antes del inicio, te lo devolvemos todo.",
+"youAreIn": "¡Estás dentro! Vuelve a la hora de inicio.", 
 "leaveRefund": "Salir y recuperar la inscripción", "refunded": "Saliste. La inscripción volvió a tu cartera.",
 "standings": "Clasificación", "noStandingsYet": "La tabla aparece cuando empieza el torneo.",
 "gamesPlayed": "{n} partidas", "points": "{n} pts",
-"paidFromWallet": "Esto se paga ahora con tu cartera.", "tournamentCreated": "Torneo creado. ¡Compártelo con los jugadores!",
+"paidFromWallet": "Esto se paga ahora con tu cartera.", 
 })
 
 # Counts that change with the number (1 step / 2 steps)
@@ -341,7 +334,6 @@ T.update({
 "payoutHold": "Tus datos de cobro cambiaron hace menos de 48 horas. Por tu seguridad, los retiros se abren de nuevo después.",
 "payoutHoldNote": "Por tu seguridad: tras añadir o cambiar estos datos, los retiros esperan 48 horas.",
 })
-
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -620,4 +612,30 @@ T.update({
 "place_stage": "Parada de motos",
 "place_veranda": "Porche de noche",
 "place_desk": "Escritorio",
+"tourLate": "Todavía puedes entrar hasta la mitad del tiempo.",
+"tourGone": "Este torneo no existe.",
+"tourLoadError": "No pudimos cargar los torneos. Revisa tu internet.",
+"tourCalledOff": "Este torneo no se celebró. Había pocos jugadores, o el organizador lo canceló. Se devolvieron todas las cuotas.",
+"tourInBefore": "Estás dentro. Ten la app abierta al inicio: tus partidas se abren solas.",
+"tourStarting": "Empieza en un momento…",
+"tourReady": "Estás listo. Tu próxima partida se abre sola.",
+"tourPlaying": "Tu partida se está jugando ahora.",
+"tourOpenGame": "Abrir mi partida",
+"tourBreak": "Tomar un descanso",
+"tourOnBreak": "Estás en un descanso. No recibes otra partida hasta que vuelvas.",
+"tourBack": "Ya volví, quiero jugar",
+"tourPlace": "Terminaste en el puesto {n}",
+"tourFinalTable": "Tabla final",
+"tourWho": "Jugadores inscritos ({n})",
+"tourRound": "Ronda {n} de {m}",
+"tourCancel": "Cancelar el torneo",
+"tourCancelAsk": "Todos recuperan su cuota y reciben un mensaje. No se puede deshacer.",
+"tourCancelled": "El torneo está cancelado.",
+"tourLeft": "Saliste del torneo.",
+"tourLeave": "Salir del torneo",
+"tourNone": "No hay torneos ahora. Crea uno y comparte su enlace.",
+"tourOver": "Torneos terminados",
+"tourNoPrize": "Sin premio en dinero. Se juega por el primer puesto.",
+"tourReturn": "Volver al torneo",
+"tourShut": "Ya no puedes entrar en este torneo.",
 })

@@ -5,21 +5,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
-
-import '../online/account.dart';
-import '../online/config.dart';
-import '../online/online_tournaments.dart';
 
 import '../i18n.dart';
 import '../info_tip.dart';
 import '../screens/home.dart';
-import '../theme.dart';
+import '../online/online_tournaments.dart';
 import '../owner/owner_api.dart';
 import 'sponsor_logo.dart';
-import 'tournament_detail_screen.dart';
 import 'tournament_rules.dart';
-import 'tournament_store.dart';
 import 'widgets.dart';
 
 const _defaults = {
@@ -49,6 +42,18 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   final _sb = TextEditingController();
   final _la = TextEditingController(), _lb = TextEditingController();
   double _whatIf = 30;
+
+  @override
+  void initState() {
+    super.initState();
+    // The owner starts with a free tournament for a few friends.
+    ref.read(isOwnerProvider.future).then((owner) {
+      if (!owner || !mounted) return;
+      _min.text = '4';
+      _fee.text = _pool.text = '0';
+      _sync();
+    }, onError: (_) {});
+  }
 
   @override
   void dispose() {
@@ -241,20 +246,17 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   Future<void> _create() async {
     final pay = d.totalToPay(isOwner: _owner);
     final l = context.l;
-    // Signed in with accounts switched on: a real tournament, paid from
-    // the wallet. Otherwise a demo on this device.
-    final online = OnlineConfig.accounts && ref.read(accountProvider) != null;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(l.confirmTitle),
-        content: Text(
-          '${l.confirmPay(ugx(pay))}\n'
-          '  ${l.confirmPool(ugx(d.poolUgx))}\n'
-          '  ${l.confirmFee(_owner ? l.free : ugx(creationFeeUgx))}\n'
-          '${d.sponsorFee > 0 ? '  ${l.confirmSponsor(ugx(d.sponsorFee))}\n' : ''}'
-          '\n${l.confirmRules}\n\n${online ? l.paidFromWallet : l.demoNoMoney}',
-        ),
+        title: Text(pay == 0 ? d.name.trim() : l.confirmTitle),
+        content: Text(pay == 0
+            ? '${l.startsAt(dayTime(context, d.start))}\n${l.confirmPay(ugx(0)).replaceAll(':', '.')}'
+            : '${l.confirmPay(ugx(pay))}\n'
+                '  ${l.confirmPool(ugx(d.poolUgx))}\n'
+                '  ${l.confirmFee(ugx(creationFeeUgx))}\n'
+                '${d.sponsorFee > 0 ? '  ${l.confirmSponsor(ugx(d.sponsorFee))}\n' : ''}'
+                '\n${l.confirmRules}\n\n${l.paidFromWallet}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.back)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.create)),
@@ -264,29 +266,23 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     if (ok != true || !mounted) return;
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final r = Random.secure();
-    final id = List.generate(online ? 8 : 5, (_) => chars[r.nextInt(chars.length)]).join();
-    if (online) {
-      var done = false;
-      await _run(() async {
-        try {
-          await ref.read(tournamentApiProvider).create(id, d);
-          done = true;
-        } on PostgrestException catch (e) {
-          _say(e.message.contains('not enough money') ? l.notEnoughMoney : e.message);
-        }
-      });
-      if (!done) return;
-      if (!mounted) return;
-      ref.invalidate(onlineTournamentsProvider);
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.tournamentCreated)));
-      return;
-    }
-    final t = Tournament(id, d, l.you, mine: true);
-    ref.read(tournamentsProvider.notifier).add(t);
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => TournamentDetailScreen(id: id, justCreated: true)));
+    final id = List.generate(8, (_) => chars[r.nextInt(chars.length)]).join();
+    var done = false;
+    await _run(() async {
+      try {
+        await ref.read(tournamentApiProvider).create(id, d);
+        done = true;
+      } on LogoError {
+        rethrow;
+      } catch (e) {
+        _say(tournamentError(l, e));
+      }
+    });
+    if (!done || !mounted) return;
+    ref.invalidate(onlineTournamentsProvider);
+    final nav = Navigator.of(context);
+    nav.pop();
+    openTournament(nav, id); // with the link to share
   }
 
   @override
@@ -296,7 +292,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     final owner = ref.watch(isOwnerProvider).valueOrNull ?? false;
     final problems = [for (final p in d.problems(isOwner: owner)) problemText(l, p, d)];
     final pay = d.totalToPay(isOwner: owner);
-    final board = boardThemeById(d.boardId), piece = pieceStyleById(d.pieceId);
     final range = clockRanges[d.clock]!;
     final skin = d.sponsor == SponsorMode.none ? null : d.sponsorColourA;
 
@@ -458,45 +453,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
           child: _money(t),
         ),
 
-        // ---- 6. Board and pieces
-        SectionCard(
-          title: l.secBoard,
-          trailing: InfoTip(title: l.whyOnlyThese, text: l.whyOnlyTheseInfo),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final b in boardThemes.where((b) => b.id.startsWith('clear-')))
-                ChoiceChip(
-                  label: Text(boardName(l, b.id)),
-                  selected: d.boardId == b.id,
-                  onSelected: (_) => setState(() => d.boardId = b.id),
-                ),
-            ]),
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, children: [
-              for (final p in pieceStyles.where((p) => p.id == 'flat' || p.id == 'classic'))
-                ChoiceChip(
-                  label: Text(l.piecesNamed(pieceName(l, p.id))),
-                  selected: d.pieceId == p.id,
-                  onSelected: (_) => setState(() => d.pieceId = p.id),
-                ),
-            ]),
-            const SizedBox(height: 12),
-            if (d.sponsor != SponsorMode.none) ...[
-              d.sponsor == SponsorMode.half
-                  ? Row(children: [
-                      Expanded(child: SponsorStrip(d.sponsorA.isEmpty ? l.sponsor1 : d.sponsorA, d.sponsorColourA, logo: d.logoA)),
-                      const SizedBox(width: 6),
-                      Expanded(child: SponsorStrip(d.sponsorB.isEmpty ? l.sponsor2 : d.sponsorB, d.sponsorColourB, logo: d.logoB)),
-                    ])
-                  : SponsorStrip(d.sponsorA.isEmpty ? l.sponsor : l.presentedBy(d.sponsorA), d.sponsorColourA, logo: d.logoA),
-              const SizedBox(height: 8),
-            ],
-            Center(child: BoardPreview(d, size: 250)),
-            const SizedBox(height: 10),
-            ChecksList(boardChecks(board, piece)),
-          ]),
-        ),
-
         // ---- 7. Sponsor
         SectionCard(
           title: l.secSponsor,
@@ -505,6 +461,22 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               text: l.sponsoredInfo(ugx(themeFeeUgx), ugx(piecesAddOnUgx))),
           child: _sponsor(t),
         ),
+
+        // What the players of a sponsored tournament see.
+        if (d.sponsor != SponsorMode.none)
+          SectionCard(
+            child: Column(children: [
+              d.sponsor == SponsorMode.half
+                  ? Row(children: [
+                      Expanded(child: SponsorStrip(d.sponsorA.isEmpty ? l.sponsor1 : d.sponsorA, d.sponsorColourA, logo: d.logoA)),
+                      const SizedBox(width: 6),
+                      Expanded(child: SponsorStrip(d.sponsorB.isEmpty ? l.sponsor2 : d.sponsorB, d.sponsorColourB, logo: d.logoB)),
+                    ])
+                  : SponsorStrip(d.sponsorA.isEmpty ? l.sponsor : l.presentedBy(d.sponsorA), d.sponsorColourA, logo: d.logoA),
+              const SizedBox(height: 8),
+              BoardPreview(d, size: 250),
+            ]),
+          ),
 
         // ---- 8. Options
         SectionCard(
@@ -566,7 +538,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               child: FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: problems.isEmpty ? _create : null,
-                child: Text(l.lockAndCreate,
+                child: Text(pay == 0 ? l.create : l.lockAndCreate,
                     textAlign: TextAlign.center, maxLines: 2),
               ),
             ),
@@ -622,6 +594,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
         const SizedBox(width: 12),
         Expanded(child: _num2(_pool, l.prizePool, prefix: 'UGX ')),
       ]),
+      if (d.poolUgx > 0 || d.feeUgx > 0) ...[
       const SizedBox(height: 12),
       Row(children: [
         Flexible(child: Text(l.winnerSplit, style: t.textTheme.labelLarge)),
@@ -668,6 +641,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               l.breakEven(m.breakEvenPlayers!),
               style: t.textTheme.bodySmall),
         ),
+      ],
     ]);
   }
 

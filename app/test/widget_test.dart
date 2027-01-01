@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:checkers_core/checkers_core.dart';
 import 'package:checkers_engine/checkers_engine.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +14,7 @@ import 'package:licheckers/src/i18n.dart' as i18n;
 import 'package:licheckers/src/lessons/lesson_screen.dart';
 import 'package:licheckers/src/screens/variant_pill.dart';
 import 'package:licheckers/src/settings.dart';
+import 'package:licheckers/src/tournament/create_tournament_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderScope> app() async {
@@ -106,7 +109,8 @@ void main() {
 
   testWidgets('info buttons disappear when switched off', (tester) async {
     await tester.pumpWidget(await app());
-    await tester.tap(find.byType(NavigationDestination).at(1)); // Tournaments
+    unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(builder: (_) => const CreateTournamentScreen())));
     await tester.pumpAndSettle();
     expect(find.byType(InfoTip), findsWidgets);
     expect(find.byIcon(Icons.info_outline), findsWidgets);

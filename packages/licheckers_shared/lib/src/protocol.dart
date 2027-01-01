@@ -113,6 +113,8 @@ abstract final class ErrorCode {
   static const tournamentClosed = 'tournament_closed';
   static const needsAccount = 'needs_account';
   static const needsEntryFee = 'needs_entry_fee';
+  static const notEntered = 'not_entered';
+  static const busy = 'busy'; // the database did not answer: ask again in a moment
 }
 
 /// Why a game ended. The app shows these in the player's language.

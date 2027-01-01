@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'store.dart' show PatientClient;
+
 /// Who is on the other end of a connection.
 class Identity {
   final String id;
@@ -33,7 +35,7 @@ class SupabaseAuthenticator implements Authenticator {
 
   SupabaseAuthenticator(String url, this.anonKey, {http.Client? client})
       : base = Uri.parse(url),
-        _http = client ?? http.Client();
+        _http = PatientClient(client ?? http.Client());
 
   @override
   Future<Identity?> verify(String token) async {

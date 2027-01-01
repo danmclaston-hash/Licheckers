@@ -615,18 +615,8 @@ class LLg extends L {
   String get createTournament => 'Tondawo empaka';
 
   @override
-  String get demoNote =>
-      'Kya kugezesa: empaka za kyakulabirako era tewannabaawo ssente ntuufu. Okuzannya ku mukutu n\'okusasula bijja kujja ne seeva.';
-
-  @override
-  String get clockTypesTitle => 'Ebika by\'essaawa';
-
-  @override
   String get clockTypesText =>
       'Bullet: eddakiika 1 okutuuka 2 buli omu, mangu nnyo.\nBlitz: eddakiika 3 okutuuka 5 buli omu.\nMangu: eddakiika 10 okutuuka 15 buli omu.\nBulijjo: eddakiika 20 okutuuka 30 buli omu.\n\nEnnamba ey\'okubiri nga 3+2 kitegeeza nti sekonda 2 zeyongerwako buli lw\'otambula.';
-
-  @override
-  String get noTournamentsOfType => 'Tewannabaawo mpaka za kika kino.';
 
   @override
   String get yours => 'Zizo';
@@ -815,43 +805,7 @@ class LLg extends L {
   }
 
   @override
-  String get secBoard => '6. Olubaawo n\'obuyinja';
-
-  @override
-  String get whyOnlyThese => 'Lwaki bino byokka?';
-
-  @override
-  String get whyOnlyTheseInfo =>
-      'Buli muntu mu mpaka azannyira ku lubaawo lumu, abazannyi balabe bulungi ebifo n\'obuyinja buli kiseera. Tuwaayo empawo n\'obuyinja obuyita mu bigezo byaffe eby\'okulabika bulungi byokka. Abavujjirizi tebasobola kukyusa lubaawo.';
-
-  @override
-  String piecesNamed(String name) {
-    return 'Obuyinja $name';
-  }
-
-  @override
-  String get check_whiteOnDark =>
-      'Obuyinja obweru bulabika bulungi ku bifo ebiddugavu';
-
-  @override
-  String get check_blackOnDark =>
-      'Obuyinja obuddugavu bulabika bulungi ku bifo ebiddugavu';
-
-  @override
-  String get check_sidesApart =>
-      'Obuyinja obweru n\'obuddugavu bwangu okwawula';
-
-  @override
-  String get check_squaresApart =>
-      'Ebifo ebitangaavu n\'ebiddugavu byangu okwawula';
-
-  @override
-  String checkLine(String label, String value, String need) {
-    return '$label ($value : 1, kyetaaga $need)';
-  }
-
-  @override
-  String get secSponsor => '7. Omuvujjirizi (si kya buwaze)';
+  String get secSponsor => '6. Omuvujjirizi (si kya buwaze)';
 
   @override
   String get sponsoredTitle => 'Empaka ezivujjirirwa';
@@ -943,7 +897,7 @@ class LLg extends L {
   }
 
   @override
-  String get secOptions => '8. Eby\'okulonda';
+  String get secOptions => '7. Eby\'okulonda';
 
   @override
   String get allowVoice => 'Kkiriza okwogera n\'eddoboozi mu mizannyo';
@@ -1004,10 +958,6 @@ class LLg extends L {
   @override
   String get confirmRules =>
       'Empaka bwe zisazibwamu nga tezinnatandika, buli muzannyi addizibwa ssente z\'okuyingira era ebirabo byo bikudda. Bwe zimala okutandika, ebirabo bisigala nga bisibe okutuusa abawanguzi lwe basasulwa.';
-
-  @override
-  String get demoNoMoney =>
-      'Kya kugezesa: tewali ssente ntuufu ezikyusibwa kati.';
 
   @override
   String get p_nameShort => 'Empaka ziwe erinnya (ennukuta 3 oba okusingawo).';
@@ -1134,32 +1084,13 @@ class LLg extends L {
   }
 
   @override
-  String get joinForFreeQ => 'Weegatte bwereere?';
-
-  @override
-  String joinForQ(String price) {
-    return 'Weegatte ku $price?';
-  }
-
-  @override
-  String get refundNote =>
-      'Empaka bwe zisazibwamu nga tezinnatandika, oddizibwa ssente zo ez\'okuyingira.';
-
-  @override
   String get created =>
       'Empaka zitondeddwawo. Gabana link wansi abantu beegatte.';
-
-  @override
-  String get logoPending =>
-      'Akabonero kalinda okukeberebwa: ggwe wekka akalaba';
 
   @override
   String fromTo(String start, String end, String d) {
     return '$start okutuuka $end  ($d)';
   }
-
-  @override
-  String get youreIn => 'Weegasse';
 
   @override
   String get invitePeople => 'Yita abantu';
@@ -1169,7 +1100,7 @@ class LLg extends L {
 
   @override
   String get shareLinkInfo =>
-      'Weereza link eno ku WhatsApp oba wonna. Abalina app baggulawo empaka zino. Abapya basooka kwewandiisa, oluvannyuma ne beegatta.\n\nLink ejja kutandika okukola okuzannya ku mukutu bwe kunaatandika.';
+      'Weereza linki eno ku WhatsApp oba awalala wonna. Eggulawo empaka zino. Abapya basooka okukola akawunti, olwo ne bayingira.';
 
   @override
   String get copyLink => 'Koppa link';
@@ -1197,7 +1128,7 @@ class LLg extends L {
 
   @override
   String get arenaShort =>
-      'Arena: weegatte essaawa yonna. Zannya emizannyo mingi nga bw\'osobola. Alina obubonero obusinga ng\'essaawa eweddeko y\'awangula.';
+      'Arena: zannya emizannyo mingi nga bw\'osobola. Asinga obubonero ng\'ekiseera kiweddeko y\'awangula.';
 
   @override
   String swissShort(int n) {
@@ -1222,28 +1153,6 @@ class LLg extends L {
   String watchDelayed(int n) {
     return 'Okulaba kaakati kulwawo sekonda $n.';
   }
-
-  @override
-  String get boardYouPlay => 'Olubaawo lw\'onoozannyirako';
-
-  @override
-  String get sameBoardTitle => 'Olubaawo lumu eri bonna';
-
-  @override
-  String get sameBoardInfo =>
-      'Buli muntu mu mpaka zino alaba olubaawo luno n\'obuyinja buno, omuzannyo gubeere gwa lwatu buli kiseera. Olubaawo lwo lukomawo bw\'ova mu mpaka.';
-
-  @override
-  String get yourMoney => 'Ssente zo (omutegesi)';
-
-  @override
-  String get feesSoFar => 'Ssente z\'okuyingira okutuuka kati';
-
-  @override
-  String get poolLocked => 'Ebirabo ebisibe';
-
-  @override
-  String get youWouldEnd => 'Wandisigazza';
 
   @override
   String get quickEasy => 'Kyangu';
@@ -1734,7 +1643,7 @@ class LLg extends L {
   String get errNeedsAccount => 'Yingira okusobola okukola kino.';
 
   @override
-  String get errNeedsEntry => 'Sooka weewandiise mu mpaka (tabu y\'Empaka).';
+  String get errNeedsEntry => 'Sooka oyingire mu mpaka.';
 
   @override
   String get errTournamentFull => 'Empaka zijjudde.';
@@ -1937,16 +1846,10 @@ class LLg extends L {
   String get ledgerSponsor => 'Endabika ya sponsa';
 
   @override
-  String get liveTournaments => 'Empaka ez\'oku mutimbagano';
-
-  @override
   String get signInToEnter => 'Yingira okwetaba';
 
   @override
   String get enterTournament => 'Yingira';
-
-  @override
-  String get enterFree => 'Empaka zino za bwereere. Oyingire?';
 
   @override
   String enterPays(String amount) {
@@ -1955,9 +1858,6 @@ class LLg extends L {
 
   @override
   String get youAreIn => 'Oyingidde! Komawo ku ssaawa ey\'okutandika.';
-
-  @override
-  String get readyToPlay => 'Ndi wano, mpa omulabe';
 
   @override
   String get leaveRefund => 'Fuluma onzizeeyo ssente zange';
@@ -1991,9 +1891,6 @@ class LLg extends L {
 
   @override
   String get paidFromWallet => 'Kino kisasulwa kaakano okuva mu wallet yo.';
-
-  @override
-  String get tournamentCreated => 'Empaka zikoleddwa. Zigabane n\'abazannyi!';
 
   @override
   String get premoveTitle => 'Omutendera ogw\'omu maaso';
@@ -2959,4 +2856,97 @@ class LLg extends L {
 
   @override
   String get place_desk => 'Emmeeza y\'okusomerako';
+
+  @override
+  String get tourLate =>
+      'Okyayinza okuyingira okutuusa ng\'ekitundu ky\'ekiseera kiweddeko.';
+
+  @override
+  String get tourGone => 'Empaka zino teziriiwo.';
+
+  @override
+  String get tourLoadError =>
+      'Tetusobodde kuleeta mpaka. Kebera yintaneeti yo.';
+
+  @override
+  String get tourCalledOff =>
+      'Empaka zino tezaabaawo. Abazannyi baali batono, oba eyaziteekawo yazisazaamu. Ssente zonna ez\'okuyingira zaddizibwa.';
+
+  @override
+  String get tourInBefore =>
+      'Oyingidde. Beera mu app ng\'etandika: emizannyo gyo gyeggulawo gyokka.';
+
+  @override
+  String get tourStarting => 'Zinaatera okutandika…';
+
+  @override
+  String get tourReady =>
+      'Oli mwetegefu. Omuzannyo gwo oguddako gujja kweggulawo gwokka.';
+
+  @override
+  String get tourPlaying => 'Omuzannyo gwo gugenda mu maaso kati.';
+
+  @override
+  String get tourOpenGame => 'Ggulawo omuzannyo gwange';
+
+  @override
+  String get tourBreak => 'Wummulamu';
+
+  @override
+  String get tourOnBreak =>
+      'Oli mu kuwummulamu. Tofuna muzannyo mupya okutuusa ng\'okomyewo.';
+
+  @override
+  String get tourBack => 'Nkomyewo, mpa omuzannyo';
+
+  @override
+  String tourPlace(int n) {
+    return 'Omalidde mu kifo $n';
+  }
+
+  @override
+  String get tourFinalTable => 'Olukalala olusembayo';
+
+  @override
+  String tourWho(int n) {
+    return 'Abazannyi abayingidde ($n)';
+  }
+
+  @override
+  String tourRound(int n, int m) {
+    return 'Omutendera $n ku $m';
+  }
+
+  @override
+  String get tourCancel => 'Sazaamu empaka';
+
+  @override
+  String get tourCancelAsk =>
+      'Buli muntu addizibwa ssente ze n\'afuna obubaka. Kino tosobola kukiddamu.';
+
+  @override
+  String get tourCancelled => 'Empaka zisaziddwamu.';
+
+  @override
+  String get tourLeft => 'Ovudde mu mpaka.';
+
+  @override
+  String get tourLeave => 'Va mu mpaka';
+
+  @override
+  String get tourNone =>
+      'Tewali mpaka kati. Teekawo ezizo ogabane linki yaazo.';
+
+  @override
+  String get tourOver => 'Empaka eziwedde';
+
+  @override
+  String get tourNoPrize =>
+      'Tewali kirabo kya ssente. Muzannyira ekifo ekisooka.';
+
+  @override
+  String get tourReturn => 'Ddayo mu mpaka';
+
+  @override
+  String get tourShut => 'Tokyayinza kuyingira mpaka zino.';
 }

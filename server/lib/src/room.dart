@@ -19,8 +19,16 @@ class RoomTimes {
 
   /// How much later people watch a tournament with an entry fee.
   final Duration paidWatch;
+
+  /// Time to see the result before the next tournament game opens.
+  final Duration tourPause;
+
+  /// How long a Swiss round waits for a player who lost the connection.
+  final Duration tourPatience;
   const RoomTimes({
     this.paidWatch = paidWatchDelay,
+    this.tourPause = const Duration(seconds: 10),
+    this.tourPatience = const Duration(seconds: 30),
     this.reconnectGrace = const Duration(seconds: 60),
     this.firstMove = const Duration(seconds: 30),
   });

@@ -378,7 +378,7 @@ void main() {
 
     // The server starts again with only what was kept.
     final two = start({for (final e in kept.entries) e.key: jsonDecode(e.value)});
-    await two.refreshTournaments();
+    two.start();
     final after = two.tours['t2']!;
     expect(after.status, TourStatus.running);
     expect(after.round, 1);

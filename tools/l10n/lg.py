@@ -101,10 +101,9 @@ T = {
 "place": "{n, select, other{ow'{n}}}",
 "arena": "Arena", "swiss": "Swiss",
 "createTournament": "Tondawo empaka",
-"demoNote": "Kya kugezesa: empaka za kyakulabirako era tewannabaawo ssente ntuufu. Okuzannya ku mukutu n'okusasula bijja kujja ne seeva.",
-"clockTypesTitle": "Ebika by'essaawa",
+
 "clockTypesText": "Bullet: eddakiika 1 okutuuka 2 buli omu, mangu nnyo.\nBlitz: eddakiika 3 okutuuka 5 buli omu.\nMangu: eddakiika 10 okutuuka 15 buli omu.\nBulijjo: eddakiika 20 okutuuka 30 buli omu.\n\nEnnamba ey'okubiri nga 3+2 kitegeeza nti sekonda 2 zeyongerwako buli lw'otambula.",
-"noTournamentsOfType": "Tewannabaawo mpaka za kika kino.",
+
 "yours": "Zizo", "joinedTag": "Weegasse", "presentedBy": "Ziretebwa {names}", "hostedBy": "Omutegesi: {host}",
 "entry": "Okuyingira", "prizePool": "Ebirabo byonna", "players": "Abazannyi",
 "createTitle": "Tondawo empaka", "secAbout": "1. Ebikwata ku mpaka", "tournamentName": "Erinnya ly'empaka",
@@ -132,15 +131,11 @@ T = {
 "feesCollected": "Ssente z'okuyingira ezikungaanyiziddwa", "poolYouLocked": "Ebirabo by'osibye",
 "platformShare": "Omugabo gw'omukutu ({pct}% ku magoba)", "youEndWith": "Osigaza",
 "breakEven": "Ssente zo zikomawo ng'abazannyi {n}. Wansi wa ekyo ofiirwa ekitundu ku birabo.",
-"secBoard": "6. Olubaawo n'obuyinja", "whyOnlyThese": "Lwaki bino byokka?",
-"whyOnlyTheseInfo": "Buli muntu mu mpaka azannyira ku lubaawo lumu, abazannyi balabe bulungi ebifo n'obuyinja buli kiseera. Tuwaayo empawo n'obuyinja obuyita mu bigezo byaffe eby'okulabika bulungi byokka. Abavujjirizi tebasobola kukyusa lubaawo.",
-"piecesNamed": "Obuyinja {name}",
-"check_whiteOnDark": "Obuyinja obweru bulabika bulungi ku bifo ebiddugavu",
-"check_blackOnDark": "Obuyinja obuddugavu bulabika bulungi ku bifo ebiddugavu",
-"check_sidesApart": "Obuyinja obweru n'obuddugavu bwangu okwawula",
-"check_squaresApart": "Ebifo ebitangaavu n'ebiddugavu byangu okwawula",
-"checkLine": "{label} ({value} : 1, kyetaaga {need})",
-"secSponsor": "7. Omuvujjirizi (si kya buwaze)", "sponsoredTitle": "Empaka ezivujjirirwa",
+
+
+
+
+"secSponsor": "6. Omuvujjirizi (si kya buwaze)", "sponsoredTitle": "Empaka ezivujjirirwa",
 "sponsoredInfo": "Omuvujjirizi akyusa endabika ya app ku mpaka zino zokka: langi, akabonero n'olubaawo lw'erinnya, era bw'aba ayagala erinnya lye ku buyinja. Ebifo by'olubaawo tebikyuka n'akatono. Tewabaawo bulango obubuuka, vidiyo wadde amaloboozi, era tewali kibikka lubaawo oba essaawa. Omuzannyi bw'ava mu mpaka, app eddamu okubeera nga bulijjo.\n\nBbeeyi: {theme} buli muvujjirizi, ne {pieces} buli muvujjirizi okuteeka erinnya lye ku buyinja. Ebifaananyi bisooka kukeberebwa, kale empaka ezivujjirirwa zirina okutandika oluvannyuma lwa ssaawa 6 okuva kati.",
 "noSponsor": "Tewali muvujjirizi", "oneSponsor": "Omuvujjirizi omu", "twoSponsors": "Abavujjirizi babiri (kitundu buli omu)",
 "sponsorName": "Erinnya ly'omuvujjirizi", "sponsor1Name": "Erinnya ly'omuvujjirizi 1 (oludda olweru)", "sponsor2Name": "Erinnya ly'omuvujjirizi 2 (oludda oluddugavu)",
@@ -154,7 +149,7 @@ T = {
 "linkTitle": "Gattako ekifaananyi okuva ku link",
 "linkHelp": "Teeka endagiriro y'ekifaananyi kyennyini (etera okukoma ku .png oba .jpg). Emikutu egimu giziyiza apps endala okukozesa ebifaananyi byabwe. Bwe kiba bwe kityo, wanula ekifaananyi okozese Teekako.",
 "somethingWrong": "Waliwo ekitagenze bulungi: {error}",
-"secOptions": "8. Eby'okulonda", "allowVoice": "Kkiriza okwogera n'eddoboozi mu mizannyo", "allowVoiceSub": "Abazannyi basigala nga balonda okwogera oba nedda",
+"secOptions": "7. Eby'okulonda", "allowVoice": "Kkiriza okwogera n'eddoboozi mu mizannyo", "allowVoiceSub": "Abazannyi basigala nga balonda okwogera oba nedda",
 "watchDelay": "Okulwisa okulaba kaakati", "watchDelayTitle": "Okulwisa okulaba",
 "watchDelayInfo": "Abantu abalala basobola okulaba emizannyo egy'oku ntikko kaakati. Mu mpaka ez'okusasulira balaba nga bali emabega sekonda ntono, waleme kubaawo abuulira muzannyi kutambula okusinga.",
 "seconds": "sek {n}", "moreProblems": "{first}  (+{n} endala)",
@@ -163,7 +158,7 @@ T = {
 "confirmPay": "Osasula {total} kati:", "confirmPool": "Ebirabo (bisibe): {amount}",
 "confirmFee": "Ssente z'okutondawo: {amount}", "confirmSponsor": "Endabika y'omuvujjirizi: {amount}",
 "confirmRules": "Empaka bwe zisazibwamu nga tezinnatandika, buli muzannyi addizibwa ssente z'okuyingira era ebirabo byo bikudda. Bwe zimala okutandika, ebirabo bisigala nga bisibe okutuusa abawanguzi lwe basasulwa.",
-"demoNoMoney": "Kya kugezesa: tewali ssente ntuufu ezikyusibwa kati.",
+
 "p_nameShort": "Empaka ziwe erinnya (ennukuta 3 oba okusingawo).",
 "p_clockRange": "Essaawa eri bweru wa {type}.",
 "p_lengthRange": "Obuwanvu bulina okuba wakati w'eddakiika 30 ne ssaawa 4.",
@@ -189,26 +184,24 @@ T = {
 "e_http": "Omukutu guddizza ensobi ({code}).",
 "e_webpage": "Link eyo lupapula lw'omukutu, si kifaananyi. Ggulawo ekifaananyi kyennyini okoppe endagiriro yaakyo.",
 "e_notPicture": "Fayiro eno si kifaananyi kye tusobola okusoma.",
-"joinForFree": "Weegatte bwereere", "joinFor": "Weegatte ku {price}", "joinForFreeQ": "Weegatte bwereere?", "joinForQ": "Weegatte ku {price}?",
-"refundNote": "Empaka bwe zisazibwamu nga tezinnatandika, oddizibwa ssente zo ez'okuyingira.",
+"joinForFree": "Weegatte bwereere", "joinFor": "Weegatte ku {price}", 
+
 "created": "Empaka zitondeddwawo. Gabana link wansi abantu beegatte.",
-"logoPending": "Akabonero kalinda okukeberebwa: ggwe wekka akalaba",
-"fromTo": "{start} okutuuka {end}  ({d})", "youreIn": "Weegasse",
+
+"fromTo": "{start} okutuuka {end}  ({d})", 
 "invitePeople": "Yita abantu", "shareLinkTitle": "Link ey'okugabana",
-"shareLinkInfo": "Weereza link eno ku WhatsApp oba wonna. Abalina app baggulawo empaka zino. Abapya basooka kwewandiisa, oluvannyuma ne beegatta.\n\nLink ejja kutandika okukola okuzannya ku mukutu bwe kunaatandika.",
+"shareLinkInfo": "Weereza linki eno ku WhatsApp oba awalala wonna. Eggulawo empaka zino. Abapya basooka okukola akawunti, olwo ne bayingira.",
 "copyLink": "Koppa link", "linkCopied": "Link ekoppeddwa", "prizes": "Ebirabo",
 "joinedCount": "{n} beegasse (abatono {min}, abangi {max})",
 "howItWorks": "Engeri gye zikolamu", "pointsTitle": "Obubonero n'okwenkana",
 "pointsInfo": "Okuwangula obubonero 3, amaliri 1, okuwangulwa 0. Abazannyi bwe benkana obubonero, alina obuwanguzi obusinga y'asooka, oluvannyuma ebyava mu muzannyo gwabwe bombi, oluvannyuma amaanyi g'abavuganya, oluvannyuma emizannyo emitono, oluvannyuma eyasooka okutuuka ku bubonero obwo. Kale bulijjo wabaawo ow'olubereberye omu yekka.",
-"arenaShort": "Arena: weegatte essaawa yonna. Zannya emizannyo mingi nga bw'osobola. Alina obubonero obusinga ng'essaawa eweddeko y'awangula.",
+"arenaShort": "Arena: zannya emizannyo mingi nga bw'osobola. Asinga obubonero ng'ekiseera kiweddeko y'awangula.",
 "swissShort": "Swiss: emirundi {n}. Buli mulundi ozannya n'omuntu alina obubonero obuliraanye obubwo. Weegatte nga omulundi ogusooka tegunnatandika.",
 "pointsLine": "Okuwangula = obubonero 3 · Amaliri = 1 · Okuwangulwa = 0",
 "voiceOn": "Okwogera n'eddoboozi kukkirizibwa (abazannyi bombi bwe bakkiriza).", "voiceOff": "Okwogera n'eddoboozi kuggyiddwako mu mpaka zino.",
 "watchNoDelay": "Okulaba kaakati: tekulwawo.", "watchDelayed": "Okulaba kaakati kulwawo sekonda {n}.",
-"boardYouPlay": "Olubaawo lw'onoozannyirako", "sameBoardTitle": "Olubaawo lumu eri bonna",
-"sameBoardInfo": "Buli muntu mu mpaka zino alaba olubaawo luno n'obuyinja buno, omuzannyo gubeere gwa lwatu buli kiseera. Olubaawo lwo lukomawo bw'ova mu mpaka.",
-"yourMoney": "Ssente zo (omutegesi)", "feesSoFar": "Ssente z'okuyingira okutuuka kati", "poolLocked": "Ebirabo ebisibe",
-"youWouldEnd": "Wandisigazza",
+
+
 }
 T.update({
 "quickEasy": "Kyangu", "quickMedium": "Wakati", "quickHard": "Kizibu",
@@ -282,7 +275,7 @@ T.update({
 "chatWellPlayed": "Ozannye bulungi!", "chatOops": "Woowe!", "chatGoodGame": "Omuzannyo mulungi!", "chatRematch": "Tuddemu?",
 "errGeneric": "Waliwo ekisobye. Ddamu ogezeeko.", "errNoChallenge": "Namba eyo si ntuufu oba eyiseeko.",
 "errNeedsAccount": "Yingira okusobola okukola kino.",
-"errNeedsEntry": "Sooka weewandiise mu mpaka (tabu y'Empaka).", "errTournamentFull": "Empaka zijjudde.",
+"errNeedsEntry": "Sooka oyingire mu mpaka.", "errTournamentFull": "Empaka zijjudde.",
 "errTournamentClosed": "Empaka ziweddeko.", "errTooFast": "Kendeeza ku sipiidi katono.",
 "account": "Akawunti", "accountsOff": "Akawunti z'oku mutimbagano tezinnaba kutandikibwa.",
 "signIn": "Yingira", "signInWhy": "Akawunti ekuuma omutindo gwo, ekusobozesa okuyingira empaka ez'okusasulira n'okukozesa wallet.",
@@ -310,13 +303,13 @@ T.update({
 "ledgerEntry": "Ssente z'okuyingira empaka", "ledgerRefund": "Ssente z'okuyingira ziddiziddwa", "ledgerPrize": "Ekirabo", "ledgerPool": "Ssente z'ebirabo zisibiddwa",
 "ledgerPoolBack": "Ssente z'ebirabo ziddiziddwa", "ledgerHost": "Ssente z'abazannyi (omutegesi)", "ledgerCreation": "Ssente z'okukola",
 "ledgerSponsor": "Endabika ya sponsa",
-"liveTournaments": "Empaka ez'oku mutimbagano", "signInToEnter": "Yingira okwetaba", "enterTournament": "Yingira",
-"enterFree": "Empaka zino za bwereere. Oyingire?", "enterPays": "{amount} zijja kusasulwa okuva mu wallet yo. Bw'ova mu mpaka nga tezinnatandika, zonna zikuddizibwa.",
-"youAreIn": "Oyingidde! Komawo ku ssaawa ey'okutandika.", "readyToPlay": "Ndi wano, mpa omulabe",
+"signInToEnter": "Yingira okwetaba", "enterTournament": "Yingira",
+"enterPays": "{amount} zijja kusasulwa okuva mu wallet yo. Bw'ova mu mpaka nga tezinnatandika, zonna zikuddizibwa.",
+"youAreIn": "Oyingidde! Komawo ku ssaawa ey'okutandika.", 
 "leaveRefund": "Fuluma onzizeeyo ssente zange", "refunded": "Ofulumye. Ssente z'okuyingira zizzeeyo mu wallet yo.",
 "standings": "Ensengeka", "noStandingsYet": "Etterekero lijja kulabika empaka bwe zinaatandika.",
 "gamesPlayed": "Emizannyo {n}", "points": "Obubonero {n}",
-"paidFromWallet": "Kino kisasulwa kaakano okuva mu wallet yo.", "tournamentCreated": "Empaka zikoleddwa. Zigabane n'abazannyi!",
+"paidFromWallet": "Kino kisasulwa kaakano okuva mu wallet yo.", 
 })
 
 # Counts that change with the number (1 step / 2 steps)
@@ -343,7 +336,6 @@ T.update({
 "payoutHold": "Ebikwata ku kusasulwa kwo bikyusiddwa mu ssaawa 48 eziyise. Olw'obukuumi bwo, okuggyayo ssente kujja kuddamu oluvannyuma lwa kino.",
 "payoutHoldNote": "Olw'obukuumi bwo: bw'oteekamu oba bw'okyusa bino, okuggyayo ssente kulinda essaawa 48.",
 })
-
 
 # App design refresh: colour sets, square names, daily puzzle card.
 T.update({
@@ -622,4 +614,30 @@ T.update({
 "place_stage": "Siteegi ya boda",
 "place_veranda": "Ku lubalaza ekiro",
 "place_desk": "Emmeeza y'okusomerako",
+"tourLate": "Okyayinza okuyingira okutuusa ng'ekitundu ky'ekiseera kiweddeko.",
+"tourGone": "Empaka zino teziriiwo.",
+"tourLoadError": "Tetusobodde kuleeta mpaka. Kebera yintaneeti yo.",
+"tourCalledOff": "Empaka zino tezaabaawo. Abazannyi baali batono, oba eyaziteekawo yazisazaamu. Ssente zonna ez'okuyingira zaddizibwa.",
+"tourInBefore": "Oyingidde. Beera mu app ng'etandika: emizannyo gyo gyeggulawo gyokka.",
+"tourStarting": "Zinaatera okutandika…",
+"tourReady": "Oli mwetegefu. Omuzannyo gwo oguddako gujja kweggulawo gwokka.",
+"tourPlaying": "Omuzannyo gwo gugenda mu maaso kati.",
+"tourOpenGame": "Ggulawo omuzannyo gwange",
+"tourBreak": "Wummulamu",
+"tourOnBreak": "Oli mu kuwummulamu. Tofuna muzannyo mupya okutuusa ng'okomyewo.",
+"tourBack": "Nkomyewo, mpa omuzannyo",
+"tourPlace": "Omalidde mu kifo {n}",
+"tourFinalTable": "Olukalala olusembayo",
+"tourWho": "Abazannyi abayingidde ({n})",
+"tourRound": "Omutendera {n} ku {m}",
+"tourCancel": "Sazaamu empaka",
+"tourCancelAsk": "Buli muntu addizibwa ssente ze n'afuna obubaka. Kino tosobola kukiddamu.",
+"tourCancelled": "Empaka zisaziddwamu.",
+"tourLeft": "Ovudde mu mpaka.",
+"tourLeave": "Va mu mpaka",
+"tourNone": "Tewali mpaka kati. Teekawo ezizo ogabane linki yaazo.",
+"tourOver": "Empaka eziwedde",
+"tourNoPrize": "Tewali kirabo kya ssente. Muzannyira ekifo ekisooka.",
+"tourReturn": "Ddayo mu mpaka",
+"tourShut": "Tokyayinza kuyingira mpaka zino.",
 })
