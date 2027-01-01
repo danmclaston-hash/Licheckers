@@ -806,84 +806,13 @@ class LFr extends L {
   }
 
   @override
-  String get secSponsor => '6. Sponsor (facultatif)';
-
-  @override
-  String get sponsoredTitle => 'Tournois sponsorisés';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'Un sponsor change l\'apparence de l\'appli pour ce tournoi seulement : couleurs, logo et bandeau avec son nom, et en option son nom sur les pièces. Les cases du damier ne changent jamais. Il n\'y a jamais de pop-up, de vidéo ni de son, et rien ne cache le damier ou les pendules. Quand un joueur quitte le tournoi, l\'appli redevient normale.\n\nPrix : $theme par sponsor, plus $pieces par sponsor pour mettre son nom sur les pièces. Les images sont vérifiées d\'abord, donc un tournoi sponsorisé doit commencer au moins 6 heures plus tard.';
-  }
-
-  @override
-  String get noSponsor => 'Pas de sponsor';
-
-  @override
-  String get oneSponsor => 'Un sponsor';
-
-  @override
-  String get twoSponsors => 'Deux sponsors (moitié chacun)';
-
-  @override
-  String get sponsorName => 'Nom du sponsor';
-
-  @override
-  String get sponsor1Name => 'Nom du sponsor 1 (côté blanc)';
-
-  @override
-  String get sponsor2Name => 'Nom du sponsor 2 (côté noir)';
-
-  @override
-  String get sponsor => 'Sponsor';
-
-  @override
-  String get sponsor1 => 'Sponsor 1';
-
-  @override
-  String get sponsor2 => 'Sponsor 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'Nom sur les pièces (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'Nom sur les pièces blanches (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'Nom sur les pièces noires (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'Jusqu\'à $n lettres, lisibilité vérifiée';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'Total sponsor : $price';
-  }
-
-  @override
-  String get logoRules =>
-      'Logos : PNG, JPG ou WebP, moins de 2 Mo. Chaque logo est vérifié par une personne (pas de contenu adulte, pas de fausses marques) avant que d\'autres joueurs puissent le voir.';
+  String get secSponsor => '6. Publicité (facultatif)';
 
   @override
   String get upload => 'Importer';
 
   @override
   String get fromLink => 'Depuis un lien';
-
-  @override
-  String get logoColour => 'Couleur du logo';
-
-  @override
-  String get logoAdded =>
-      'La couleur du logo est maintenant celle du tournoi. Le logo attend une vérification par une personne : d\'ici là, vous seul pouvez le voir.';
 
   @override
   String get linkTitle => 'Ajouter une image depuis un lien';
@@ -952,11 +881,6 @@ class LFr extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'Habillage sponsor : $amount';
-  }
-
-  @override
   String get confirmRules =>
       'Si le tournoi est annulé avant de commencer, chaque joueur récupère son inscription et votre cagnotte vous revient. Une fois commencé, la cagnotte reste bloquée jusqu\'au paiement des gagnants.';
 
@@ -1009,40 +933,6 @@ class LFr extends L {
   String p_prizesNeedPlayers(int n) {
     return '$n prix demandent au moins $n joueurs.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'Ce damier et ces pièces ne sont pas assez lisibles. Choisissez une autre paire.';
-
-  @override
-  String get p_sponsorName => 'Indiquez le nom du sponsor.';
-
-  @override
-  String get p_sponsor2Name => 'Indiquez le nom du deuxième sponsor.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'Pièces blanches : $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'Pièces noires : $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'Tapez un nom court (jusqu\'à $n lettres).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'Trop long : $n lettres au plus pour que la couronne de la dame reste visible.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'Ce nom serait difficile à lire sur ces pièces. Choisissez d\'autres pièces.';
 
   @override
   String get e_svg =>
@@ -2460,7 +2350,7 @@ class LFr extends L {
   String get tooEarly => 'Revenez 10 minutes avant l\'heure';
 
   @override
-  String get sponsorLink => 'Site du sponsor (facultatif)';
+  String get sponsorLink => 'Site web (facultatif)';
 
   @override
   String get sponsorLinkBad =>
@@ -3006,4 +2896,191 @@ class LFr extends L {
   @override
   String get voiceFull =>
       'Trop de personnes parlent en direct. Utilisez l\'appel radio pendant une minute.';
+
+  @override
+  String get adPlain => 'Tournoi simple';
+
+  @override
+  String get adPlainSub => 'L\'apparence normale de Licheckers.';
+
+  @override
+  String get adWith => 'Tournoi avec publicité';
+
+  @override
+  String adWithSub(String price) {
+    return 'Votre marque sur la page du tournoi et dans chaque partie. À partir de $price.';
+  }
+
+  @override
+  String get adDesign => 'Créer l\'apparence';
+
+  @override
+  String get adTryFree =>
+      'Essayez toutes les apparences gratuitement. Vous payez seulement à la création du tournoi.';
+
+  @override
+  String get adOne => 'Une marque';
+
+  @override
+  String get adTwo => 'Deux marques';
+
+  @override
+  String adTwoSub(String price) {
+    return 'Chaque marque paie $price et a son propre côté des pions.';
+  }
+
+  @override
+  String get adBrand1 => 'Marque 1 (pions clairs)';
+
+  @override
+  String get adBrand2 => 'Marque 2 (pions foncés)';
+
+  @override
+  String get adBrand => 'Votre marque';
+
+  @override
+  String get adName => 'Nom de la marque';
+
+  @override
+  String get adPicture => 'Logo ou image';
+
+  @override
+  String get adPictureSub =>
+      'PNG, JPG ou WebP, moins de 2 Mo. Une personne la vérifie avant que les joueurs la voient.';
+
+  @override
+  String get adColour => 'Couleur du tournoi';
+
+  @override
+  String get adPieces => 'Sur les pions';
+
+  @override
+  String get adNothing => 'Rien';
+
+  @override
+  String get adWords => 'Mots';
+
+  @override
+  String get adLogo => 'Logo';
+
+  @override
+  String get adWordsOn => 'Mots sur les pions';
+
+  @override
+  String get adTwoWords => 'D\'autres mots sur les pions foncés';
+
+  @override
+  String get adDarkWords => 'Mots sur les pions foncés';
+
+  @override
+  String get adFits => 'Bonne taille.';
+
+  @override
+  String get adSmall =>
+      'Ça rentre, mais c\'est petit. Des mots plus courts se lisent mieux.';
+
+  @override
+  String get adTooSmall =>
+      'Trop long pour être lu sur un téléphone. Utilisez moins de lettres.';
+
+  @override
+  String get adLogoOk =>
+      'Votre logo est imprimé en une couleur, donc net des deux côtés.';
+
+  @override
+  String get adLogoNeeds => 'Ajoutez d\'abord un logo ou une image.';
+
+  @override
+  String get adLogoNo =>
+      'Cette image n\'est pas nette sur un petit pion, vos mots sont donc utilisés. Un logo simple sur un fond uni convient le mieux.';
+
+  @override
+  String get adPieceColours => 'Couleurs des pions';
+
+  @override
+  String get adClassic => 'Classique';
+
+  @override
+  String get adBrandColours => 'Couleurs de la marque';
+
+  @override
+  String get adOwn => 'Les miennes';
+
+  @override
+  String get adLight => 'Côté clair';
+
+  @override
+  String get adDark => 'Côté foncé';
+
+  @override
+  String get adMoved =>
+      'Nous ajustons un peu les couleurs pour que personne ne confonde les deux côtés.';
+
+  @override
+  String get adWall => 'Image derrière les pages';
+
+  @override
+  String get adWallSub => 'Douce et calme. Elle ne touche jamais le damier.';
+
+  @override
+  String get adWallOther => 'Utiliser une autre image';
+
+  @override
+  String get adBoard => 'Damier pour tous';
+
+  @override
+  String get adPage => 'Page';
+
+  @override
+  String get adGame => 'Partie';
+
+  @override
+  String get adSee => 'Voit-on bien la partie ?';
+
+  @override
+  String get adcText => 'Textes et boutons';
+
+  @override
+  String get adcLight => 'Pions clairs sur le damier';
+
+  @override
+  String get adcDark => 'Pions foncés sur le damier';
+
+  @override
+  String get adcSides => 'Les deux côtés sont bien distincts';
+
+  @override
+  String get adcCalm => 'Un fond calme';
+
+  @override
+  String get adNotReady =>
+      'La publicité n\'est pas complète. Ouvrez-la et corrigez-la.';
+
+  @override
+  String get adNeedName => 'Écrivez le nom de la marque.';
+
+  @override
+  String get adNeedWords => 'Écrivez les mots pour les pions.';
+
+  @override
+  String get adUse => 'Utiliser cette apparence';
+
+  @override
+  String adCost(String price) {
+    return 'Publicité : $price';
+  }
+
+  @override
+  String get adRules =>
+      'Le propriétaire de Licheckers vérifie la publicité avant que les joueurs la voient. Si elle est refusée, l\'argent de la publicité revient dans votre portefeuille. Si le tournoi est annulé après l\'approbation, cet argent ne revient pas.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'La publicité change l\'apparence de ce tournoi seulement. Pas de fenêtres, de vidéos ni de sons, et rien ne couvre le damier ou les pendules. Hors du tournoi, l\'application reste normale.\n\nBandeau et couleurs : $theme par marque.\nMots, logo ou couleurs sur les pions : $pieces par marque.\nImage derrière les pages : $wall.\n\nLe tournoi doit commencer dans au moins 6 heures, pour qu\'une personne vérifie la publicité.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

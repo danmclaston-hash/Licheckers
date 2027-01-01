@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:checkers_core/checkers_core.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +9,10 @@ import '../i18n.dart';
 import '../info_tip.dart';
 import '../screens/home.dart';
 import '../online/online_tournaments.dart';
+import '../online/sponsor.dart';
 import '../owner/owner_api.dart';
+import 'advert.dart';
+import 'advert_screen.dart';
 import 'sponsor_logo.dart';
 import 'tournament_rules.dart';
 import 'widgets.dart';
@@ -38,9 +40,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
   final _max = TextEditingController(text: '200');
   final _fee = TextEditingController(text: '5000');
   final _pool = TextEditingController(text: '100000');
-  final _sa = TextEditingController();
-  final _sb = TextEditingController();
-  final _la = TextEditingController(), _lb = TextEditingController();
   double _whatIf = 30;
 
   @override
@@ -57,7 +56,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _min, _max, _fee, _pool, _sa, _sb, _la, _lb]) {
+    for (final c in [_name, _min, _max, _fee, _pool]) {
       c.dispose();
     }
     super.dispose();
@@ -71,10 +70,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
         d.maxPlayers = _n(_max);
         d.feeUgx = _n(_fee);
         d.poolUgx = _n(_pool);
-        d.sponsorA = _sa.text;
-        d.sponsorB = _sb.text;
-        d.linkA = _la.text;
-        d.linkB = _lb.text;
         if (d.format == TFormat.swiss) {
           final m = d.maxRounds;
           if (m >= 3 && d.rounds > m) d.rounds = m;
@@ -104,22 +99,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
 
   bool _busy = false;
 
-  /// Stores a checked logo and makes its main colour the sponsor colour.
-  Future<void> _useLogo(bool first, Uint8List bytes) async {
-    final colour = await logoColour(bytes); // also proves it is a picture
-    setState(() {
-      if (first) {
-        d.logoA = bytes;
-        d.logoColourA = colour;
-        d.colourA = 'Logo';
-      } else {
-        d.logoB = bytes;
-        d.logoColourB = colour;
-        d.colourB = 'Logo';
-      }
-    });
-  }
-
   Future<void> _run(Future<void> Function() job) async {
     final l = context.l; // read before waiting: the page may change after
     setState(() => _busy = true);
@@ -140,105 +119,12 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
         .showSnackBar(SnackBar(content: Text(m), duration: const Duration(seconds: 6)));
   }
 
-  Future<void> _upload(bool first) => _run(() async {
-        final f = await FilePicker.pickFile(type: FileType.image);
-        if (f == null) return;
-        final bytes = await f.xFile.readAsBytes();
-        final err = logoFileProblem(f.name, bytes.length);
-        if (err != null) throw LogoError(err);
-        await _useLogo(first, bytes);
-      });
-
-  Future<void> _fromLink(bool first) async {
-    final c = TextEditingController();
-    final l = context.l;
-    final link = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.linkTitle),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: c,
-            autofocus: true,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(
-                hintText: 'https://example.com/logo.png',
-                border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 8),
-          Text(l.linkHelp, style: const TextStyle(fontSize: 12)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, c.text), child: Text(l.add)),
-        ],
-      ),
-    );
-    c.dispose();
-    if (link == null || link.trim().isEmpty) return;
-    await _run(() async => _useLogo(first, await fetchLogo(link)));
-  }
-
-  void _removeLogo(bool first) => setState(() {
-        if (first) {
-          d.logoA = null;
-          d.logoColourA = null;
-          if (d.colourA == 'Logo') d.colourA = 'Blue';
-        } else {
-          d.logoB = null;
-          d.logoColourB = null;
-          if (d.colourB == 'Logo') d.colourB = 'Red';
-        }
-      });
-
-  Widget _logoRow(ThemeData t, bool first) {
-    final l = context.l;
-    final logo = first ? d.logoA : d.logoB;
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: t.dividerColor),
-            ),
-            padding: const EdgeInsets.all(4),
-            child: logo == null
-                ? const Icon(Icons.image_outlined, color: Colors.black38)
-                : Image.memory(logo, fit: BoxFit.contain),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _upload(first),
-                  icon: const Icon(Icons.upload, size: 18),
-                  label: Text(l.upload)),
-              OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _fromLink(first),
-                  icon: const Icon(Icons.link, size: 18),
-                  label: Text(l.fromLink)),
-              if (logo != null)
-                TextButton(
-                    onPressed: () => _removeLogo(first), child: Text(l.remove)),
-            ]),
-          ),
-        ]),
-        if (_busy) const LinearProgressIndicator(),
-        if (logo != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-                l.logoAdded,
-                style: t.textTheme.bodySmall),
-          ),
-      ]),
-    );
+  /// Opens the page where the look is made. Leaving it without "Use this
+  /// look" changes nothing.
+  Future<void> _design() async {
+    final done = await Navigator.of(context).push<Advert>(
+        MaterialPageRoute(builder: (_) => AdvertScreen(d.advert, d, free: _owner)));
+    if (done != null && mounted) setState(() => d.advert = done);
   }
 
   bool get _owner => ref.read(isOwnerProvider).valueOrNull ?? false;
@@ -255,8 +141,8 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
             : '${l.confirmPay(ugx(pay))}\n'
                 '  ${l.confirmPool(ugx(d.poolUgx))}\n'
                 '  ${l.confirmFee(ugx(creationFeeUgx))}\n'
-                '${d.sponsorFee > 0 ? '  ${l.confirmSponsor(ugx(d.sponsorFee))}\n' : ''}'
-                '\n${l.confirmRules}\n\n${l.paidFromWallet}'),
+                '${d.sponsorFee > 0 ? '  ${l.adCost(ugx(d.sponsorFee))}\n' : ''}'
+                '\n${d.sponsorFee > 0 ? '${l.adRules}\n\n' : ''}${l.confirmRules}\n\n${l.paidFromWallet}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.back)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.create)),
@@ -293,7 +179,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     final problems = [for (final p in d.problems(isOwner: owner)) problemText(l, p, d)];
     final pay = d.totalToPay(isOwner: owner);
     final range = clockRanges[d.clock]!;
-    final skin = d.sponsor == SponsorMode.none ? null : d.sponsorColourA;
 
     final form = ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -453,32 +338,16 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
           child: _money(t),
         ),
 
-        // ---- 7. Sponsor
+        // ---- 6. Advertising
         SectionCard(
           title: l.secSponsor,
           trailing: InfoTip(
-              title: l.sponsoredTitle,
-              text: l.sponsoredInfo(ugx(themeFeeUgx), ugx(piecesAddOnUgx))),
-          child: _sponsor(t),
+              title: l.adWith,
+              text: l.adInfo(ugx(themeFeeUgx), ugx(piecesAddOnUgx), ugx(wallAddOnUgx))),
+          child: _advert(t, owner),
         ),
 
-        // What the players of a sponsored tournament see.
-        if (d.sponsor != SponsorMode.none)
-          SectionCard(
-            child: Column(children: [
-              d.sponsor == SponsorMode.half
-                  ? Row(children: [
-                      Expanded(child: SponsorStrip(d.sponsorA.isEmpty ? l.sponsor1 : d.sponsorA, d.sponsorColourA, logo: d.logoA)),
-                      const SizedBox(width: 6),
-                      Expanded(child: SponsorStrip(d.sponsorB.isEmpty ? l.sponsor2 : d.sponsorB, d.sponsorColourB, logo: d.logoB)),
-                    ])
-                  : SponsorStrip(d.sponsorA.isEmpty ? l.sponsor : l.presentedBy(d.sponsorA), d.sponsorColourA, logo: d.logoA),
-              const SizedBox(height: 8),
-              BoardPreview(d, size: 250),
-            ]),
-          ),
-
-        // ---- 8. Options
+        // ---- 7. Options
         SectionCard(
           title: l.secOptions,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -523,6 +392,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
                 ),
               ),
             ),
+          if (_busy) const Padding(padding: EdgeInsets.only(bottom: 8), child: LinearProgressIndicator()),
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -537,7 +407,8 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
               flex: 2,
               child: FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: problems.isEmpty ? _create : null,
+                // Once only: uploading the pictures takes a moment.
+                onPressed: problems.isEmpty && !_busy ? _create : null,
                 child: Text(pay == 0 ? l.create : l.lockAndCreate,
                     textAlign: TextAlign.center, maxLines: 2),
               ),
@@ -547,7 +418,7 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
       ),
     );
 
-    final scaffold = Scaffold(
+    return Scaffold(
       appBar: AppBar(title: Text(l.createTitle)),
       body: Align(
         alignment: Alignment.topCenter,
@@ -555,9 +426,6 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
       ),
       bottomNavigationBar: bottom,
     );
-    // Always wrap in a Theme (even without a sponsor), so choosing a sponsor
-    // only changes colours and never rebuilds the page or loses the scroll.
-    return Theme(data: skin == null ? t : skinTheme(t, skin), child: scaffold);
   }
 
   Widget _num2(TextEditingController c, String label, {String? prefix}) => TextField(
@@ -645,121 +513,39 @@ class _CreateState extends ConsumerState<CreateTournamentScreen> {
     ]);
   }
 
-  Widget _linkField(TextEditingController c) => TextField(
-        controller: c,
-        keyboardType: TextInputType.url,
-        autocorrect: false,
-        decoration: InputDecoration(
-            labelText: context.l.sponsorLink,
-            hintText: 'https://',
-            errorText: linkOk(c.text) ? null : context.l.sponsorLinkBad,
-            border: const OutlineInputBorder()),
-        onChanged: (_) => _sync(),
-      );
-
-  Widget _sponsor(ThemeData t) {
-    final l = context.l;
-    Widget colours(String current, Color? logoColour, void Function(String) pick) =>
-        Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (logoColour != null)
-            Tooltip(
-              message: l.logoColour,
-              child: GestureDetector(
-                onTap: () => pick('Logo'),
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    color: logoColour,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        width: current == 'Logo' ? 3 : 1,
-                        color: current == 'Logo' ? t.colorScheme.onSurface : Colors.black26),
-                  ),
-                  child: const Icon(Icons.image, size: 14, color: Colors.white),
-                ),
-              ),
-            ),
-          for (final e in sponsorColours.entries)
-            GestureDetector(
-              onTap: () => pick(e.key),
-              child: Container(
-                width: 28,
-                height: 28,
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                decoration: BoxDecoration(
-                  color: e.value,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      width: current == e.key ? 3 : 1,
-                      color: current == e.key ? t.colorScheme.onSurface : Colors.black26),
-                ),
-              ),
-            ),
-        ]);
-    final half = d.sponsor == SponsorMode.half;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Wrap(spacing: 8, children: [
-        ChoiceChip(
-            label: Text(l.noSponsor),
-            selected: d.sponsor == SponsorMode.none,
-            onSelected: (_) => setState(() => d.sponsor = SponsorMode.none)),
-        ChoiceChip(
-            label: Text(l.oneSponsor),
-            selected: d.sponsor == SponsorMode.single,
-            onSelected: (_) => setState(() => d.sponsor = SponsorMode.single)),
-        ChoiceChip(
-            label: Text(l.twoSponsors),
-            selected: half,
-            onSelected: (_) => setState(() => d.sponsor = SponsorMode.half)),
-      ]),
-      if (d.sponsor != SponsorMode.none) ...[
-        const SizedBox(height: 12),
-        TextField(
-          controller: _sa,
-          maxLength: 20,
-          decoration: InputDecoration(
-              labelText: half ? l.sponsor1Name : l.sponsorName,
-              border: const OutlineInputBorder()),
-          onChanged: (_) => _sync(),
-        ),
-        _linkField(_la),
-        _logoRow(t, true),
-        colours(d.colourA, d.logoColourA, (c) => setState(() => d.colourA = c)),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(half ? l.nameOnWhite(ugx(piecesAddOnUgx)) : l.nameOnPieces(ugx(piecesAddOnUgx))),
-          subtitle: Text(l.upToLetters(maxLabelLength)),
-          value: d.piecesA,
-          onChanged: (v) => setState(() => d.piecesA = v),
-        ),
-        if (half) ...[
-          const SizedBox(height: 8),
-          TextField(
-            controller: _sb,
-            maxLength: 20,
-            decoration: InputDecoration(
-                labelText: l.sponsor2Name, border: const OutlineInputBorder()),
-            onChanged: (_) => _sync(),
-          ),
-          _linkField(_lb),
-          _logoRow(t, false),
-          colours(d.colourB, d.logoColourB, (c) => setState(() => d.colourB = c)),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.nameOnBlack(ugx(piecesAddOnUgx))),
-            value: d.piecesB,
-            onChanged: (v) => setState(() => d.piecesB = v),
-          ),
+  Widget _advert(ThemeData t, bool owner) {
+    final l = context.l, ad = d.advert;
+    final on = ad.mode != SponsorMode.none;
+    final sponsor = Sponsor.preview(ad, placeholder: l.adBrand);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      RadioGroup<bool>(
+        groupValue: on,
+        onChanged: (v) => v == true ? _design() : setState(() => d.advert.mode = SponsorMode.none),
+        child: Column(children: [
+          RadioListTile<bool>(
+              value: false,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l.adPlain),
+              subtitle: Text(l.adPlainSub)),
+          RadioListTile<bool>(
+              value: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l.adWith),
+              subtitle: Text(l.adWithSub(ugx(owner ? 0 : themeFeeUgx)))),
+        ]),
+      ),
+      if (sponsor != null) ...[
+        const SizedBox(height: 10),
+        BrandStrips(sponsor.brands),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+            onPressed: _design, icon: const Icon(Icons.brush_outlined, size: 18), label: Text(l.adDesign)),
+        if (!owner) ...[
+          const SizedBox(height: 10),
+          Text(l.adCost(ugx(d.sponsorFee)), style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(l.adRules, style: t.textTheme.bodySmall),
         ],
-        const SizedBox(height: 8),
-        Text(l.sponsorTotal(ugx(d.sponsorFee)),
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(
-            l.logoRules,
-            style: t.textTheme.bodySmall),
       ],
     ]);
   }

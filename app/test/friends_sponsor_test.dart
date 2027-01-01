@@ -17,7 +17,7 @@ import 'package:licheckers/src/push/push.dart';
 import 'package:licheckers/src/settings.dart';
 import 'package:licheckers/src/theme.dart';
 import 'package:licheckers/src/tournament/sponsor_logo.dart';
-import 'package:licheckers/src/tournament/tournament_rules.dart';
+import 'package:licheckers/src/tournament/advert.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -219,7 +219,7 @@ void main() {
   test('the sponsor as the database keeps it', () {
     final s = Sponsor.fromRow(row('approved'))!;
     expect((s.a.name, s.a.colour, s.b!.name), ('Kiosk', const Color(0xFFAA2200), 'Boda'));
-    expect((s.whiteLabel, s.blackLabel), ('Kiosk', null));
+    expect((s.light!.words, s.dark), ('Kiosk', null), reason: 'only the first brand paid for its pieces');
     expect(Sponsor.fromRow(row('waiting'))!.approved, isFalse);
     expect(Sponsor.fromRow(row('something new'))!.approved, isFalse, reason: 'unknown is never shown');
     expect(Sponsor.fromRow({'sponsor': null}), isNull);
@@ -247,7 +247,7 @@ void main() {
           tournament: 'T-$state',
           child: Builder(builder: (c) {
             primary = Theme.of(c).colorScheme.primary;
-            onWhite = SponsorPieces.of(c)?.white;
+            onWhite = SponsorPieces.of(c)?.brand?.light?.words;
             return const Text('game');
           }),
         ),
@@ -257,7 +257,7 @@ void main() {
         ],
       );
       final shown = state == 'approved';
-      expect(find.text(l10nEn.presentedBy('Kiosk')), shown ? findsOneWidget : findsNothing);
+      expect(find.text('Kiosk'), shown ? findsOneWidget : findsNothing);
       expect(primary == appTheme(Brightness.light).colorScheme.primary, !shown);
       expect(onWhite, shown ? 'Kiosk' : null);
       expect(sponsors.told, shown ? ['T-approved false'] : isEmpty);

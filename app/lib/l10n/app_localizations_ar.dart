@@ -804,84 +804,13 @@ class LAr extends L {
   }
 
   @override
-  String get secSponsor => '6. الراعي (اختياري)';
-
-  @override
-  String get sponsoredTitle => 'البطولات المرعيّة';
-
-  @override
-  String sponsoredInfo(String theme, String pieces) {
-    return 'يغيّر الراعي مظهر التطبيق في هذه البطولة فقط: الألوان والشعار وشريط الاسم، واسمه على القطع إن أراد. لا تتغير مربعات الرقعة أبدًا. لا نوافذ منبثقة ولا فيديو ولا أصوات أبدًا، ولا شيء يغطي الرقعة أو الساعات. عندما يغادر اللاعب البطولة يعود التطبيق إلى طبيعته.\n\nالسعر: $theme لكل راعٍ، و$pieces إضافية لكل راعٍ لوضع اسمه على القطع. تُراجَع الصور أولًا، لذا يجب أن تبدأ البطولة المرعيّة بعد 6 ساعات على الأقل من الآن.';
-  }
-
-  @override
-  String get noSponsor => 'بلا راعٍ';
-
-  @override
-  String get oneSponsor => 'راعٍ واحد';
-
-  @override
-  String get twoSponsors => 'راعيان (النصف لكل منهما)';
-
-  @override
-  String get sponsorName => 'اسم الراعي';
-
-  @override
-  String get sponsor1Name => 'اسم الراعي 1 (الجانب الأبيض)';
-
-  @override
-  String get sponsor2Name => 'اسم الراعي 2 (الجانب الأسود)';
-
-  @override
-  String get sponsor => 'الراعي';
-
-  @override
-  String get sponsor1 => 'الراعي 1';
-
-  @override
-  String get sponsor2 => 'الراعي 2';
-
-  @override
-  String nameOnPieces(String price) {
-    return 'الاسم على القطع (+$price)';
-  }
-
-  @override
-  String nameOnWhite(String price) {
-    return 'الاسم على القطع البيضاء (+$price)';
-  }
-
-  @override
-  String nameOnBlack(String price) {
-    return 'الاسم على القطع السوداء (+$price)';
-  }
-
-  @override
-  String upToLetters(int n) {
-    return 'حتى $n أحرف، مع فحص الوضوح';
-  }
-
-  @override
-  String sponsorTotal(String price) {
-    return 'مجموع الرعاية: $price';
-  }
-
-  @override
-  String get logoRules =>
-      'الشعارات: PNG أو JPG أو WebP، أقل من 2 ميغابايت. يراجع شخصٌ كل شعار (لا محتوى للبالغين، لا علامات مزيفة) قبل أن يراه اللاعبون الآخرون.';
+  String get secSponsor => '6. الإعلان (اختياري)';
 
   @override
   String get upload => 'رفع';
 
   @override
   String get fromLink => 'من رابط';
-
-  @override
-  String get logoColour => 'لون من الشعار';
-
-  @override
-  String get logoAdded =>
-      'لون الشعار هو الآن لون البطولة. ينتظر الشعار مراجعة أمان من شخص: وحتى ذلك الحين تراه أنت فقط.';
 
   @override
   String get linkTitle => 'أضف صورة من رابط';
@@ -949,11 +878,6 @@ class LAr extends L {
   }
 
   @override
-  String confirmSponsor(String amount) {
-    return 'مظهر الراعي: $amount';
-  }
-
-  @override
   String get confirmRules =>
       'إذا أُلغيت البطولة قبل أن تبدأ، يسترد كل لاعب رسوم دخوله وتعود إليك الجوائز. بعد أن تبدأ، تبقى الجوائز محجوزة حتى يُدفع للفائزين.';
 
@@ -1004,40 +928,6 @@ class LAr extends L {
   String p_prizesNeedPlayers(int n) {
     return '$n جوائز تحتاج $n لاعبين على الأقل.';
   }
-
-  @override
-  String get p_boardUnclear =>
-      'هذه الرقعة وهذه القطع ليست واضحة بما يكفي. اختر زوجًا آخر.';
-
-  @override
-  String get p_sponsorName => 'أدخل اسم الراعي.';
-
-  @override
-  String get p_sponsor2Name => 'أدخل اسم الراعي الثاني.';
-
-  @override
-  String p_whiteLabel(String problem) {
-    return 'القطع البيضاء: $problem';
-  }
-
-  @override
-  String p_blackLabel(String problem) {
-    return 'القطع السوداء: $problem';
-  }
-
-  @override
-  String lbl_empty(int n) {
-    return 'اكتب اسمًا قصيرًا (حتى $n أحرف).';
-  }
-
-  @override
-  String lbl_tooLong(int n) {
-    return 'طويل جدًا: $n أحرف على الأكثر حتى يبقى تاج الملك ظاهرًا.';
-  }
-
-  @override
-  String get lbl_unreadable =>
-      'سيكون هذا الاسم صعب القراءة على هذه القطع. اختر قطعًا أخرى.';
 
   @override
   String get e_svg =>
@@ -2432,7 +2322,7 @@ class LAr extends L {
   String get tooEarly => 'عُد قبل الموعد بعشر دقائق';
 
   @override
-  String get sponsorLink => 'موقع الراعي (اختياري)';
+  String get sponsorLink => 'الموقع (اختياري)';
 
   @override
   String get sponsorLinkBad => 'اكتب عنوان الموقع كاملًا. يبدأ بـ https://';
@@ -2962,4 +2852,185 @@ class LAr extends L {
   @override
   String get voiceFull =>
       'كثيرون يتحدثون مباشرة الآن. استخدم النداء اللاسلكي لدقيقة.';
+
+  @override
+  String get adPlain => 'بطولة عادية';
+
+  @override
+  String get adPlainSub => 'شكل Licheckers العادي.';
+
+  @override
+  String get adWith => 'بطولة مع إعلان';
+
+  @override
+  String adWithSub(String price) {
+    return 'علامتك على صفحة البطولة وفي كل مباراة. ابتداءً من $price.';
+  }
+
+  @override
+  String get adDesign => 'صمّم الشكل';
+
+  @override
+  String get adTryFree => 'جرّب كل الأشكال مجانًا. تدفع فقط عند إنشاء البطولة.';
+
+  @override
+  String get adOne => 'علامة واحدة';
+
+  @override
+  String get adTwo => 'علامتان';
+
+  @override
+  String adTwoSub(String price) {
+    return 'تدفع كل علامة $price ولها جانبها من القطع.';
+  }
+
+  @override
+  String get adBrand1 => 'العلامة 1 (القطع الفاتحة)';
+
+  @override
+  String get adBrand2 => 'العلامة 2 (القطع الداكنة)';
+
+  @override
+  String get adBrand => 'علامتك';
+
+  @override
+  String get adName => 'اسم العلامة';
+
+  @override
+  String get adPicture => 'شعار أو صورة';
+
+  @override
+  String get adPictureSub =>
+      'PNG أو JPG أو WebP، أقل من 2 ميغابايت. يراجعها شخص قبل أن يراها اللاعبون.';
+
+  @override
+  String get adColour => 'لون البطولة';
+
+  @override
+  String get adPieces => 'على القطع';
+
+  @override
+  String get adNothing => 'لا شيء';
+
+  @override
+  String get adWords => 'كلمات';
+
+  @override
+  String get adLogo => 'شعار';
+
+  @override
+  String get adWordsOn => 'الكلمات على القطع';
+
+  @override
+  String get adTwoWords => 'كلمات مختلفة على القطع الداكنة';
+
+  @override
+  String get adDarkWords => 'الكلمات على القطع الداكنة';
+
+  @override
+  String get adFits => 'مناسب تمامًا.';
+
+  @override
+  String get adSmall => 'مناسب لكنه صغير. الكلمات الأقصر أسهل في القراءة.';
+
+  @override
+  String get adTooSmall => 'طويل جدًا للقراءة على الهاتف. استخدم حروفًا أقل.';
+
+  @override
+  String get adLogoOk => 'يُطبع شعارك بلون واحد ليكون واضحًا على الجانبين.';
+
+  @override
+  String get adLogoNeeds => 'أضف شعارًا أو صورة أولًا.';
+
+  @override
+  String get adLogoNo =>
+      'هذه الصورة غير واضحة على قطعة صغيرة، لذلك تُستخدم كلماتك. الأفضل شعار بسيط على خلفية سادة.';
+
+  @override
+  String get adPieceColours => 'ألوان القطع';
+
+  @override
+  String get adClassic => 'كلاسيكية';
+
+  @override
+  String get adBrandColours => 'ألوان العلامة';
+
+  @override
+  String get adOwn => 'ألواني';
+
+  @override
+  String get adLight => 'الجانب الفاتح';
+
+  @override
+  String get adDark => 'الجانب الداكن';
+
+  @override
+  String get adMoved => 'نغيّر الألوان قليلًا حتى لا يخلط أحد بين الجانبين.';
+
+  @override
+  String get adWall => 'صورة خلف الصفحات';
+
+  @override
+  String get adWallSub => 'ناعمة وهادئة. لا تلمس الرقعة أبدًا.';
+
+  @override
+  String get adWallOther => 'استخدم صورة أخرى';
+
+  @override
+  String get adBoard => 'الرقعة للجميع';
+
+  @override
+  String get adPage => 'الصفحة';
+
+  @override
+  String get adGame => 'المباراة';
+
+  @override
+  String get adSee => 'هل يرى الناس اللعبة بوضوح؟';
+
+  @override
+  String get adcText => 'النصوص والأزرار';
+
+  @override
+  String get adcLight => 'القطع الفاتحة على الرقعة';
+
+  @override
+  String get adcDark => 'القطع الداكنة على الرقعة';
+
+  @override
+  String get adcSides => 'الجانبان مختلفان بوضوح';
+
+  @override
+  String get adcCalm => 'خلفية هادئة';
+
+  @override
+  String get adNotReady => 'الإعلان غير مكتمل. افتحه وصحّحه.';
+
+  @override
+  String get adNeedName => 'اكتب اسم العلامة.';
+
+  @override
+  String get adNeedWords => 'اكتب الكلمات للقطع.';
+
+  @override
+  String get adUse => 'استخدم هذا الشكل';
+
+  @override
+  String adCost(String price) {
+    return 'الإعلان: $price';
+  }
+
+  @override
+  String get adRules =>
+      'يراجع مالك Licheckers الإعلان قبل أن يراه اللاعبون. إذا رُفض، يعود مال الإعلان إلى محفظتك. إذا أُلغيت البطولة بعد الموافقة على الإعلان، فلا يعود مال الإعلان.';
+
+  @override
+  String adInfo(String theme, String pieces, String wall) {
+    return 'يغيّر الإعلان شكل هذه البطولة فقط. لا نوافذ منبثقة ولا فيديو ولا أصوات، ولا شيء يغطي الرقعة أو الساعات. خارج البطولة يبقى التطبيق عاديًا.\n\nالشريط والألوان: $theme لكل علامة.\nكلمات أو شعار أو ألوان على القطع: $pieces لكل علامة.\nصورة خلف الصفحات: $wall.\n\nيجب أن تبدأ البطولة بعد 6 ساعات على الأقل من الآن حتى يراجع شخص الإعلان.';
+  }
+
+  @override
+  String adAdds(String price) {
+    return '+ $price';
+  }
 }

@@ -1493,110 +1493,8 @@ abstract class L {
   /// No description provided for @secSponsor.
   ///
   /// In en, this message translates to:
-  /// **'6. Sponsor (optional)'**
+  /// **'6. Advertising (optional)'**
   String get secSponsor;
-
-  /// No description provided for @sponsoredTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsored tournaments'**
-  String get sponsoredTitle;
-
-  /// No description provided for @sponsoredInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'A sponsor changes the look of the app for this tournament only: colours, a logo and a name strip, and optionally their name on the pieces. The board squares never change. There are never pop-ups, videos or sounds, and nothing ever covers the board or the clocks. When a player leaves the tournament, the app looks normal again.\n\nPrice: {theme} per sponsor, plus {pieces} per sponsor to put their name on the pieces. Artwork is checked first, so a sponsored tournament must start at least 6 hours from now.'**
-  String sponsoredInfo(String theme, String pieces);
-
-  /// No description provided for @noSponsor.
-  ///
-  /// In en, this message translates to:
-  /// **'No sponsor'**
-  String get noSponsor;
-
-  /// No description provided for @oneSponsor.
-  ///
-  /// In en, this message translates to:
-  /// **'One sponsor'**
-  String get oneSponsor;
-
-  /// No description provided for @twoSponsors.
-  ///
-  /// In en, this message translates to:
-  /// **'Two sponsors (half each)'**
-  String get twoSponsors;
-
-  /// No description provided for @sponsorName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor name'**
-  String get sponsorName;
-
-  /// No description provided for @sponsor1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor 1 name (white side)'**
-  String get sponsor1Name;
-
-  /// No description provided for @sponsor2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor 2 name (black side)'**
-  String get sponsor2Name;
-
-  /// No description provided for @sponsor.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor'**
-  String get sponsor;
-
-  /// No description provided for @sponsor1.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor 1'**
-  String get sponsor1;
-
-  /// No description provided for @sponsor2.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor 2'**
-  String get sponsor2;
-
-  /// No description provided for @nameOnPieces.
-  ///
-  /// In en, this message translates to:
-  /// **'Name on pieces (+{price})'**
-  String nameOnPieces(String price);
-
-  /// No description provided for @nameOnWhite.
-  ///
-  /// In en, this message translates to:
-  /// **'Name on white pieces (+{price})'**
-  String nameOnWhite(String price);
-
-  /// No description provided for @nameOnBlack.
-  ///
-  /// In en, this message translates to:
-  /// **'Name on black pieces (+{price})'**
-  String nameOnBlack(String price);
-
-  /// No description provided for @upToLetters.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {n} letters, checked for readability'**
-  String upToLetters(int n);
-
-  /// No description provided for @sponsorTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor total: {price}'**
-  String sponsorTotal(String price);
-
-  /// No description provided for @logoRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Logos: PNG, JPG or WebP, under 2 MB. Every logo is checked by a person (no adult content, no fake brands) before other players can see it.'**
-  String get logoRules;
 
   /// No description provided for @upload.
   ///
@@ -1609,18 +1507,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'From a link'**
   String get fromLink;
-
-  /// No description provided for @logoColour.
-  ///
-  /// In en, this message translates to:
-  /// **'Colour from the logo'**
-  String get logoColour;
-
-  /// No description provided for @logoAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'The logo colour is now the tournament colour. The logo waits for a safety check by a person: until then only you can see it.'**
-  String get logoAdded;
 
   /// No description provided for @linkTitle.
   ///
@@ -1724,12 +1610,6 @@ abstract class L {
   /// **'Creation fee: {amount}'**
   String confirmFee(String amount);
 
-  /// No description provided for @confirmSponsor.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsor look: {amount}'**
-  String confirmSponsor(String amount);
-
   /// No description provided for @confirmRules.
   ///
   /// In en, this message translates to:
@@ -1807,54 +1687,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{n} prizes need at least {n} players.'**
   String p_prizesNeedPlayers(int n);
-
-  /// No description provided for @p_boardUnclear.
-  ///
-  /// In en, this message translates to:
-  /// **'This board and piece pair is not clear enough. Pick another pair.'**
-  String get p_boardUnclear;
-
-  /// No description provided for @p_sponsorName.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the sponsor name.'**
-  String get p_sponsorName;
-
-  /// No description provided for @p_sponsor2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the second sponsor name.'**
-  String get p_sponsor2Name;
-
-  /// No description provided for @p_whiteLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'White pieces: {problem}'**
-  String p_whiteLabel(String problem);
-
-  /// No description provided for @p_blackLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Black pieces: {problem}'**
-  String p_blackLabel(String problem);
-
-  /// No description provided for @lbl_empty.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a short name (up to {n} letters).'**
-  String lbl_empty(int n);
-
-  /// No description provided for @lbl_tooLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Too long: at most {n} letters so the king crown stays visible.'**
-  String lbl_tooLong(int n);
-
-  /// No description provided for @lbl_unreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'This name would be hard to read on these pieces. Pick other pieces.'**
-  String get lbl_unreadable;
 
   /// No description provided for @e_svg.
   ///
@@ -4349,7 +4181,7 @@ abstract class L {
   /// No description provided for @sponsorLink.
   ///
   /// In en, this message translates to:
-  /// **'Website of the sponsor (optional)'**
+  /// **'Website (optional)'**
   String get sponsorLink;
 
   /// No description provided for @sponsorLinkBad.
@@ -5257,6 +5089,342 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Too many people talk live now. Use the radio call for a minute.'**
   String get voiceFull;
+
+  /// No description provided for @adPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain tournament'**
+  String get adPlain;
+
+  /// No description provided for @adPlainSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The normal look of Licheckers.'**
+  String get adPlainSub;
+
+  /// No description provided for @adWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Tournament with advertising'**
+  String get adWith;
+
+  /// No description provided for @adWithSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your brand on the tournament page and in every game. From {price}.'**
+  String adWithSub(String price);
+
+  /// No description provided for @adDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Design the look'**
+  String get adDesign;
+
+  /// No description provided for @adTryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Try every look for free. You pay only when you create the tournament.'**
+  String get adTryFree;
+
+  /// No description provided for @adOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One brand'**
+  String get adOne;
+
+  /// No description provided for @adTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Two brands'**
+  String get adTwo;
+
+  /// No description provided for @adTwoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each brand pays {price} and has its own side of the pieces.'**
+  String adTwoSub(String price);
+
+  /// No description provided for @adBrand1.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand 1 (light pieces)'**
+  String get adBrand1;
+
+  /// No description provided for @adBrand2.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand 2 (dark pieces)'**
+  String get adBrand2;
+
+  /// No description provided for @adBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Your brand'**
+  String get adBrand;
+
+  /// No description provided for @adName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the brand'**
+  String get adName;
+
+  /// No description provided for @adPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo or picture'**
+  String get adPicture;
+
+  /// No description provided for @adPictureSub.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG, JPG or WebP, under 2 MB. A person checks it before players see it.'**
+  String get adPictureSub;
+
+  /// No description provided for @adColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour of the tournament'**
+  String get adColour;
+
+  /// No description provided for @adPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'On the pieces'**
+  String get adPieces;
+
+  /// No description provided for @adNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get adNothing;
+
+  /// No description provided for @adWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get adWords;
+
+  /// No description provided for @adLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get adLogo;
+
+  /// No description provided for @adWordsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Words on the pieces'**
+  String get adWordsOn;
+
+  /// No description provided for @adTwoWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Different words on the dark pieces'**
+  String get adTwoWords;
+
+  /// No description provided for @adDarkWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words on the dark pieces'**
+  String get adDarkWords;
+
+  /// No description provided for @adFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits well.'**
+  String get adFits;
+
+  /// No description provided for @adSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'It fits, but it is small. Shorter words are easier to read.'**
+  String get adSmall;
+
+  /// No description provided for @adTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long to read on a phone. Use fewer letters.'**
+  String get adTooSmall;
+
+  /// No description provided for @adLogoOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your logo is printed in one colour, so it is clear on both sides.'**
+  String get adLogoOk;
+
+  /// No description provided for @adLogoNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a logo or picture first.'**
+  String get adLogoNeeds;
+
+  /// No description provided for @adLogoNo.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is not clear on a small piece, so your words are used. A simple logo on a plain background works best.'**
+  String get adLogoNo;
+
+  /// No description provided for @adPieceColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours of the pieces'**
+  String get adPieceColours;
+
+  /// No description provided for @adClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get adClassic;
+
+  /// No description provided for @adBrandColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand colours'**
+  String get adBrandColours;
+
+  /// No description provided for @adOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My own'**
+  String get adOwn;
+
+  /// No description provided for @adLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light side'**
+  String get adLight;
+
+  /// No description provided for @adDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark side'**
+  String get adDark;
+
+  /// No description provided for @adMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'We move the colours a little, so nobody mixes up the two sides.'**
+  String get adMoved;
+
+  /// No description provided for @adWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture behind the pages'**
+  String get adWall;
+
+  /// No description provided for @adWallSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft and calm. It never touches the board.'**
+  String get adWallSub;
+
+  /// No description provided for @adWallOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another picture'**
+  String get adWallOther;
+
+  /// No description provided for @adBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board for everybody'**
+  String get adBoard;
+
+  /// No description provided for @adPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get adPage;
+
+  /// No description provided for @adGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get adGame;
+
+  /// No description provided for @adSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Can people see the game?'**
+  String get adSee;
+
+  /// No description provided for @adcText.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts and buttons'**
+  String get adcText;
+
+  /// No description provided for @adcLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light pieces on the board'**
+  String get adcLight;
+
+  /// No description provided for @adcDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark pieces on the board'**
+  String get adcDark;
+
+  /// No description provided for @adcSides.
+  ///
+  /// In en, this message translates to:
+  /// **'The two sides look different'**
+  String get adcSides;
+
+  /// No description provided for @adcCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'A calm background'**
+  String get adcCalm;
+
+  /// No description provided for @adNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The advert is not complete. Open it and correct it.'**
+  String get adNotReady;
+
+  /// No description provided for @adNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the name of the brand.'**
+  String get adNeedName;
+
+  /// No description provided for @adNeedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the words for the pieces.'**
+  String get adNeedWords;
+
+  /// No description provided for @adUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this look'**
+  String get adUse;
+
+  /// No description provided for @adCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertising: {price}'**
+  String adCost(String price);
+
+  /// No description provided for @adRules.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner of Licheckers checks the advert before players see it. If it is refused, the advertising money comes back to your wallet. If the tournament is cancelled after the advert was approved, the advertising money does not come back.'**
+  String get adRules;
+
+  /// No description provided for @adInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertising changes the look for this tournament only. There are no pop-ups, videos or sounds, and nothing covers the board or the clocks. Outside the tournament the app looks normal.\n\nStrip and colours: {theme} for each brand.\nWords, a logo or colours on the pieces: {pieces} for each brand.\nA picture behind the pages: {wall}.\n\nThe tournament must start at least 6 hours from now, so that a person can check the advert.'**
+  String adInfo(String theme, String pieces, String wall);
+
+  /// No description provided for @adAdds.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {price}'**
+  String adAdds(String price);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -369,9 +369,16 @@ class PieceStyle {
 
   /// Also use the rendered picture when looking from above.
   final bool rendered;
+
+  /// The classic set in the colours of a sponsor.
+  final bool tinted;
+
+  /// A thin light edge around the dark pieces: clear on every board.
+  final bool edged;
   const PieceStyle(this.id, this.name, this.whiteA, this.whiteB, this.blackA,
       this.blackB, this.crown,
-      {this.glossy = false, this.flat = false, this.rendered = false});
+      {this.glossy = false, this.flat = false, this.rendered = false, this.tinted = false,
+      this.edged = false});
 
   /// The picture of this set. The 3D board always needs one.
   String get art => 'pieces_${flat ? 'classic' : id}';
@@ -395,6 +402,22 @@ const pieceStyles = [
   PieceStyle('flat', 'Flat', Color(0xFFF5F5F5), Color(0xFFF5F5F5),
       Color(0xFF2B2B2B), Color(0xFF2B2B2B), Color(0xFFE2B33C), flat: true),
 ];
+
+/// The classic pieces as they are in an advertised tournament.
+const edgedPieces = PieceStyle('classic', 'Classic', Color(0xFFFDFBF5), Color(0xFFD8D0BC),
+    Color(0xFF4A4A4A), Color(0xFF1C1C1C), Color(0xFFE2B33C), edged: true);
+
+/// The same in other colours.
+PieceStyle tintedPieces(Color light, Color dark) {
+  Color shade(Color c, Color to, double t) => Color.lerp(c, to, t)!;
+  const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
+  return PieceStyle('classic', 'Sponsor', shade(light, white, .3), shade(light, black, .1),
+      shade(dark, white, .1), shade(dark, black, .35), pieceStyles.first.crown,
+      tinted: true, edged: true);
+}
+
+/// The colour of that edge.
+const pieceEdge = Color(0xFFECE8DE);
 
 PieceStyle pieceStyleById(String id) =>
     pieceStyles.firstWhere((t) => t.id == id, orElse: () => pieceStyles.first);

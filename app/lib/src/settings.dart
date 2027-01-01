@@ -12,9 +12,6 @@ import 'theme.dart';
 /// at a table in a [Place].
 enum BoardLook { flat, seat, place }
 
-/// Everything the user can change in Settings. Saved on the device, so it
-/// works offline, and in the player's account when signed in (cloud_sync).
-/// Each player's choices only change THEIR screen.
 /// Three ways to talk.
 enum VoiceMode {
   /// Live while the button is held; letting go mutes.
@@ -27,6 +24,9 @@ enum VoiceMode {
   open,
 }
 
+/// Everything the user can change in Settings. Saved on the device, so it
+/// works offline, and in the player's account when signed in (cloud_sync).
+/// Each player's choices only change THEIR screen.
 class AppSettings {
   final ThemeMode themeMode;
 

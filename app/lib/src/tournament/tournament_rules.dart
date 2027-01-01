@@ -1,18 +1,22 @@
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:checkers_core/checkers_core.dart';
 import 'package:flutter/painting.dart';
 
 import '../theme.dart';
+import 'advert.dart';
+import 'balance.dart';
+
+export 'balance.dart' show contrastRatio;
 
 // ---------------------------------------------------------------------------
 // Prices and limits. Kept in one place so they can become server settings.
 // ---------------------------------------------------------------------------
 
 const platformCutPercent = 15; // of the HOST'S PROFIT (entries minus prize pool)
-const themeFeeUgx = 15000; // sponsor look for one tournament (one sponsor)
-const piecesAddOnUgx = 3000; // sponsor name on that sponsor's pieces
+const themeFeeUgx = 120000; // strip and colours, for each brand
+const piecesAddOnUgx = 40000; // words, logo or colours on a brand's pieces
+const wallAddOnUgx = 20000; // a soft picture behind the pages
 const creationFeeUgx = 3700; // about USD 1; the owner pays nothing
 const minDurationMin = 30;
 const minPoolUgx = 10000;
@@ -23,8 +27,6 @@ const sponsoredLeadMin = 360; // sponsor art needs 6 hours for the safety check
 enum TFormat { arena, swiss }
 
 enum ClockType { bullet, blitz, rapid, classic }
-
-enum SponsorMode { none, single, half }
 
 class ClockRange {
   final String name;
@@ -96,15 +98,6 @@ List<int> prizeAmounts(int pool, List<int> percents) {
   return a;
 }
 
-int sponsorFeeUgx(SponsorMode m, {bool piecesA = false, bool piecesB = false}) =>
-    switch (m) {
-      SponsorMode.none => 0,
-      SponsorMode.single => themeFeeUgx + (piecesA ? piecesAddOnUgx : 0),
-      SponsorMode.half => 2 * themeFeeUgx +
-          (piecesA ? piecesAddOnUgx : 0) +
-          (piecesB ? piecesAddOnUgx : 0),
-    };
-
 /// 15000 -> "UGX 15,000"
 String ugx(int v) {
   final s = v.abs().toString();
@@ -120,19 +113,9 @@ String ugx(int v) {
 // Board readability guard
 // ---------------------------------------------------------------------------
 
-double contrastRatio(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  return (max(la, lb) + .05) / (min(la, lb) + .05);
-}
-
 Color _mean(Color a, Color b) => Color.lerp(a, b, .5)!;
 
-// Starting limits. Tune them on real phone screens.
-const minPieceOnSquare = 3.0;
-const minSideApart = 4.5;
 const minSquaresApart = 2.0;
-const minLabelOnPiece = 4.5;
-const maxLabelLength = 6;
 
 enum CheckKind { whiteOnDark, blackOnDark, sidesApart, squaresApart }
 
@@ -150,7 +133,7 @@ List<Check> boardChecks(BoardTheme b, PieceStyle p) {
       contrastRatio(piece, b.darkA), contrastRatio(piece, b.darkB));
   return [
     Check(CheckKind.whiteOnDark, onDark(white), minPieceOnSquare),
-    Check(CheckKind.blackOnDark, onDark(black), minPieceOnSquare),
+    Check(CheckKind.blackOnDark, max(onDark(black), p.edged ? onDark(pieceEdge) : 0), minPieceOnSquare),
     Check(CheckKind.sidesApart, contrastRatio(white, black), minSideApart),
     Check(
         CheckKind.squaresApart,
@@ -162,60 +145,23 @@ List<Check> boardChecks(BoardTheme b, PieceStyle p) {
 bool boardApproved(BoardTheme b, PieceStyle p) =>
     boardChecks(b, p).every((c) => c.ok);
 
-/// Best text colour (black or white) for a label on this piece, and how
-/// readable it is.
-(Color, double) labelColourFor(Color pieceA, Color pieceB) {
-  final fill = _mean(pieceA, pieceB);
-  final w = contrastRatio(const Color(0xFFFFFFFF), fill);
-  final k = contrastRatio(const Color(0xFF000000), fill);
-  return w >= k ? (const Color(0xFFFFFFFF), w) : (const Color(0xFF000000), k);
-}
-
-enum LabelIssue { empty, tooLong, unreadable }
-
-/// null = fine, otherwise why a sponsor name cannot go on the pieces.
-LabelIssue? labelProblem(String text, Color pieceA, Color pieceB) {
-  final t = text.trim();
-  if (t.isEmpty) return LabelIssue.empty;
-  if (t.length > maxLabelLength) return LabelIssue.tooLong;
-  if (labelColourFor(pieceA, pieceB).$2 < minLabelOnPiece) {
-    return LabelIssue.unreadable;
-  }
-  return null;
-}
-
 /// Why a draft cannot be created yet. A code (not English text), so every
 /// screen can show it in the user's language.
 enum ProblemCode {
   nameShort, clockRange, lengthRange, startSoon, sponsoredStartSoon,
   swissFew, swissTooMany, arenaTooSlow, minPlayers, maxBelowMin,
-  poolTooSmall, prizesNeedPlayers, boardUnclear, sponsorName, sponsor2Name, sponsorLink,
-  whiteLabel, blackLabel,
+  poolTooSmall, prizesNeedPlayers, advert,
 }
 
 class Problem {
   final ProblemCode code;
   final int n; // a number the message needs (rounds, prizes, amount)
-  final LabelIssue? label;
-  const Problem(this.code, {this.n = 0, this.label});
+  const Problem(this.code, {this.n = 0});
 }
 
 // ---------------------------------------------------------------------------
 // The draft the host fills in
 // ---------------------------------------------------------------------------
-
-const sponsorColours = <String, Color>{
-  'Amber': Color(0xFFE0A800),
-  'Red': Color(0xFFD32F2F),
-  'Blue': Color(0xFF1976D2),
-  'Green': Color(0xFF2E7D32),
-  'Purple': Color(0xFF7B1FA2),
-  'Teal': Color(0xFF00796B),
-};
-
-/// Empty, or a normal secure web address (the database checks the same).
-bool linkOk(String s) =>
-    s.trim().isEmpty || RegExp(r'^https://[^\s"<>@]{4,200}$').hasMatch(s.trim());
 
 class TournamentDraft {
   String name = '';
@@ -232,26 +178,7 @@ class TournamentDraft {
   int feeUgx = 5000;
   int poolUgx = 100000;
   String split = 'Top 3';
-  String boardId = 'clear-green';
-  String pieceId = 'flat';
-  SponsorMode sponsor = SponsorMode.none;
-  String sponsorA = '', sponsorB = '';
-  String linkA = '', linkB = ''; // the sponsors' websites, may be empty
-  String colourA = 'Blue', colourB = 'Red'; // a name in sponsorColours, or 'Logo'
-  /// Sponsor logos (pictures) and the main colour found in each.
-  Uint8List? logoA, logoB;
-  Color? logoColourA, logoColourB;
-
-  /// Until a person approves the logo, only the host can see it.
-  bool get logosWaitingForCheck => logoA != null || logoB != null;
-
-  Color get sponsorColourA => colourA == 'Logo' && logoColourA != null
-      ? logoColourA!
-      : sponsorColours[colourA] ?? sponsorColours['Blue']!;
-  Color get sponsorColourB => colourB == 'Logo' && logoColourB != null
-      ? logoColourB!
-      : sponsorColours[colourB] ?? sponsorColours['Red']!;
-  bool piecesA = false, piecesB = false;
+  Advert advert = Advert();
   bool voiceAllowed = true;
 
   TournamentDraft({DateTime? now}) {
@@ -261,8 +188,7 @@ class TournamentDraft {
   DateTime get end => start.add(Duration(minutes: durationMin));
   int get maxRounds => swissRoundsFit(durationMin, baseMin, incSec);
   List<int> get percents => splitPresets[split]!;
-  int get sponsorFee =>
-      sponsorFeeUgx(sponsor, piecesA: piecesA, piecesB: piecesB);
+  int get sponsorFee => advert.fee;
 
   /// What the host pays now: creation fee + the whole prize pool (locked)
   /// + the sponsor fee. The owner of Licheckers pays nothing: the platform
@@ -274,8 +200,7 @@ class TournamentDraft {
   List<Problem> problems({DateTime? now, bool isOwner = false}) {
     final t = now ?? DateTime.now();
     final p = <Problem>[];
-    void add(ProblemCode c, {int n = 0, LabelIssue? label}) =>
-        p.add(Problem(c, n: n, label: label));
+    void add(ProblemCode c, {int n = 0}) => p.add(Problem(c, n: n));
     if (name.trim().length < 3) add(ProblemCode.nameShort);
     final r = clockRanges[clock]!;
     if (baseMin < r.minBase || baseMin > r.maxBase ||
@@ -285,9 +210,9 @@ class TournamentDraft {
     if (durationMin < minDurationMin || durationMin > maxDurationMin) {
       add(ProblemCode.lengthRange);
     }
-    final lead = sponsor == SponsorMode.none ? minStartLeadMin : sponsoredLeadMin;
+    final lead = advert.mode == SponsorMode.none ? minStartLeadMin : sponsoredLeadMin;
     if (start.isBefore(t.add(Duration(minutes: lead)))) {
-      add(sponsor == SponsorMode.none
+      add(advert.mode == SponsorMode.none
           ? ProblemCode.startSoon
           : ProblemCode.sponsoredStartSoon);
     }
@@ -306,25 +231,7 @@ class TournamentDraft {
     if (percents.length > minPlayers) {
       add(ProblemCode.prizesNeedPlayers, n: percents.length);
     }
-    final board = boardThemeById(boardId), piece = pieceStyleById(pieceId);
-    if (!boardApproved(board, piece)) add(ProblemCode.boardUnclear);
-    if (sponsor != SponsorMode.none) {
-      if (sponsorA.trim().isEmpty) add(ProblemCode.sponsorName);
-      if (!linkOk(linkA) || (sponsor == SponsorMode.half && !linkOk(linkB))) {
-        add(ProblemCode.sponsorLink);
-      }
-      if (piecesA) {
-        final e = labelProblem(sponsorA, piece.whiteA, piece.whiteB);
-        if (e != null) add(ProblemCode.whiteLabel, label: e);
-      }
-      if (sponsor == SponsorMode.half) {
-        if (sponsorB.trim().isEmpty) add(ProblemCode.sponsor2Name);
-        if (piecesB) {
-          final e = labelProblem(sponsorB, piece.blackA, piece.blackB);
-          if (e != null) add(ProblemCode.blackLabel, label: e);
-        }
-      }
-    }
+    if (advert.issues.isNotEmpty) add(ProblemCode.advert);
     return p;
   }
 }
