@@ -1,7 +1,8 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licheckers/src/theme.dart';
 import 'package:licheckers/src/tournament/tournament_rules.dart';
+import 'package:licheckers/src/tournament/widgets.dart';
 
 void main() {
   test('money: 30 players x 5,000 with a 100,000 pool', () {
@@ -138,5 +139,21 @@ void main() {
       expect(d.totalToPay(), creationFeeUgx + 100000 + 18000);
       expect(d.totalToPay(isOwner: true), 0);
     });
+  });
+
+  test('every sponsor colour can be read, in light and in dark', () {
+    for (final mode in Brightness.values) {
+      for (final seed in [
+        ...sponsorColours.values,
+        const Color(0xFFFFCB05), const Color(0xFFFFFFFF), const Color(0xFF000000), const Color(0xFF00E5FF),
+      ]) {
+        final c = skinTheme(appTheme(mode), seed).colorScheme;
+        for (final on in [c.surface, c.surfaceContainer, c.surfaceContainerHigh, c.primaryContainer]) {
+          expect(contrastRatio(c.primary, on), greaterThanOrEqualTo(4.5), reason: '$mode $seed');
+          expect(contrastRatio(c.onSurface, on), greaterThanOrEqualTo(4.5), reason: '$mode $seed text');
+        }
+        expect(contrastRatio(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5), reason: '$mode $seed button');
+      }
+    }
   });
 }
