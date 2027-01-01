@@ -172,16 +172,41 @@ class BoardPreview extends StatelessWidget {
   }
 }
 
+/// The shade of [c] nearest to it that people can read on every one of [on].
+Color readableOn(Color c, List<Color> on, {required bool dark}) {
+  final end = dark ? Colors.white : Colors.black;
+  for (var step = 0; step < 20; step++) {
+    final shade = Color.lerp(c, end, step / 20)!;
+    if (on.every((b) => contrastRatio(shade, b) >= 4.5)) return shade;
+  }
+  return end;
+}
+
 /// A sponsor-coloured version of the app look, only for the tournament's own
 /// screens. The board is drawn from its own theme, so it is never affected.
+///
+/// The strip shows the exact colour of the brand. Texts and buttons get a
+/// shade of it that can be read: yellow on white cannot.
 ThemeData skinTheme(ThemeData base, Color seed) {
   final dark = base.brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: dark ? Brightness.dark : Brightness.light)
-      .copyWith(
-    primary: seed,
-    surface: Color.lerp(base.colorScheme.surface, seed, dark ? .10 : .07),
-    surfaceContainer: Color.lerp(base.colorScheme.surfaceContainer, seed, dark ? .16 : .05),
-    surfaceContainerHigh: Color.lerp(base.colorScheme.surfaceContainerHigh, seed, .2),
+  final old = base.colorScheme;
+  final surface = Color.lerp(old.surface, seed, dark ? .10 : .07)!;
+  final card = Color.lerp(old.surfaceContainer, seed, dark ? .16 : .05)!;
+  final high = Color.lerp(old.surfaceContainerHigh, seed, .2)!;
+  final tint = Color.lerp(card, seed, dark ? .22 : .35)!;
+  final primary = readableOn(seed, [surface, card, high, tint], dark: dark);
+  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: base.brightness).copyWith(
+    primary: primary,
+    onPrimary: contrastRatio(primary, Colors.white) >= contrastRatio(primary, Colors.black)
+        ? Colors.white
+        : Colors.black,
+    primaryContainer: tint,
+    onPrimaryContainer: old.onSurface,
+    surface: surface,
+    onSurface: old.onSurface,
+    onSurfaceVariant: old.onSurfaceVariant,
+    surfaceContainer: card,
+    surfaceContainerHigh: high,
   );
   return base.copyWith(
     colorScheme: scheme,

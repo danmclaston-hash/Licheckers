@@ -454,6 +454,7 @@ class _Labels {
         text: TextSpan(
           text: text,
           style: TextStyle(
+              fontFamily: appFont,
             fontSize: max(10, cell * .2),
             fontWeight: FontWeight.w700,
             color: colour,
@@ -990,6 +991,7 @@ void _label(
       text: text,
       style: TextStyle(
         fontSize: r * .62,
+        fontFamily: appFont,
         fontWeight: FontWeight.w800,
         color: ink,
       ),
@@ -1003,6 +1005,7 @@ void _label(
         text: text,
         style: TextStyle(
           fontSize: r * .62 * maxW / tp.width,
+          fontFamily: appFont,
           fontWeight: FontWeight.w800,
           color: ink,
         ),
