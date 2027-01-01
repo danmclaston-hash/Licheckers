@@ -19,6 +19,21 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Every plugin is built with the same Android tools as the app. Some plugins
+// (mp_audio_stream) ask for tools that are too old for their neighbours.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension> {
+            finalizeDsl { plugin ->
+                val app = project(":app").extensions
+                    .getByType<com.android.build.api.dsl.ApplicationExtension>()
+                plugin.ndkVersion = app.ndkVersion
+                plugin.compileSdk = maxOf(plugin.compileSdk ?: 0, app.compileSdk!!)
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

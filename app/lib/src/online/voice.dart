@@ -466,6 +466,7 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
       child: Row(children: [
         Expanded(
           child: Semantics(
+            container: true, // else the whole page becomes this button
             button: true,
             label: text,
             onTap: _toggle,

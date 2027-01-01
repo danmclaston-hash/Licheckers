@@ -185,6 +185,8 @@ void main() {
 
   testWidgets('live: heard while the button is held, mute when it is let go', (tester) async {
     await show(tester, both, live: both);
+    final button = tester.getSemantics(find.bySemanticsLabel('Hold to talk'));
+    expect(button.rect.height, lessThan(80), reason: 'not the whole page');
     final hold = await tester.startGesture(tester.getCenter(find.text('Hold to talk')));
     await tester.pump();
     expect(find.text('You are live. Let go to mute.'), findsOneWidget);
