@@ -840,5 +840,11 @@
   "reportName": "Signaler ce nom",
   "reportSent": "Merci. Une personne va regarder.",
   "olderGames": "Parties plus anciennes",
-  "onlineGamesFailed": "Impossible de charger vos parties en ligne. Vérifiez votre connexion."
+  "onlineGamesFailed": "Impossible de charger vos parties en ligne. Vérifiez votre connexion.",
+  "viewPlaces": "Lieux",
+  "choosePlace": "Où voulez-vous jouer ? Le plateau, les pions, la lumière et le son vont avec le lieu.",
+  "place_bench": "Banc du village",
+  "place_stage": "Station de motos",
+  "place_veranda": "Véranda la nuit",
+  "place_desk": "Bureau"
 }

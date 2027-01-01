@@ -5149,6 +5149,42 @@ abstract class L {
   /// In en, this message translates to:
   /// **'We could not load your online games. Check your internet.'**
   String get onlineGamesFailed;
+
+  /// No description provided for @viewPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get viewPlaces;
+
+  /// No description provided for @choosePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to play? The board, pieces, light and sound come with the place.'**
+  String get choosePlace;
+
+  /// No description provided for @place_bench.
+  ///
+  /// In en, this message translates to:
+  /// **'Village bench'**
+  String get place_bench;
+
+  /// No description provided for @place_stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Boda stage'**
+  String get place_stage;
+
+  /// No description provided for @place_veranda.
+  ///
+  /// In en, this message translates to:
+  /// **'Veranda at night'**
+  String get place_veranda;
+
+  /// No description provided for @place_desk.
+  ///
+  /// In en, this message translates to:
+  /// **'Study desk'**
+  String get place_desk;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -5,8 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 /// The rendered pictures of pieces and boards (assets/art, made by
-/// tools/pieces3d). Each is read once and kept: a board needs them on every
-/// frame. Until one is ready the board draws its plain colours.
+/// tools/pieces3d and tools/places). Each is read once and kept: a board needs
+/// them on every frame. Until one is ready the board draws its plain colours.
 abstract final class Art {
   static final _ready = <String, ui.Image>{};
   static final _loading = <String, Future<void>>{};
@@ -26,7 +26,15 @@ abstract final class Art {
     try {
       final data = await rootBundle.load('assets/art/$name.webp');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      _ready[name] = (await codec.getNextFrame()).image;
+      final image = (await codec.getNextFrame()).image;
+      // The table of a place is big. Only the last one is kept; one that is
+      // still on a page lives as long as that page.
+      if (name.startsWith('place_')) {
+        final of = name.split('_')[1];
+        _ready.removeWhere((n, _) => n.startsWith('place_') && n.split('_')[1] != of);
+        _loading.removeWhere((n, _) => n.startsWith('place_') && n.split('_')[1] != of);
+      }
+      _ready[name] = image;
     } catch (_) {
       _loading.remove(name); // try again the next time it is asked for
     }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../board_view.dart';
 import '../i18n.dart';
+import '../places.dart';
 import '../settings.dart';
 import '../sounds.dart';
 import '../game_controller.dart' show GameSound;
@@ -196,7 +197,10 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
                 label: Text(l.puzzleLevel(z.rating))),
           ]),
           const SizedBox(height: 8),
-          BoardView(
+          OnTable(
+            place: s.shownPlace,
+            beat: t.moveSerial,
+            child: BoardView(
             position: t.game.position,
             previous: t.prevPosition,
             lastMove: t.lastMove,
@@ -215,6 +219,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
             onDrop: t.state == PuzzleState.playing ? t.drop : null,
             onDragCancel: t.cancelDrag,
             route: t.route,
+          ),
           ),
           const SizedBox(height: 12),
           Text(msg,

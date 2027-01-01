@@ -100,6 +100,13 @@ String boardName(L l, String id) => switch (id) {
       _ => id,
     };
 
+String placeName(L l, String id) => switch (id) {
+      'stage' => l.place_stage,
+      'veranda' => l.place_veranda,
+      'desk' => l.place_desk,
+      _ => l.place_bench,
+    };
+
 String pieceName(L l, String id) => switch (id) {
       'classic' => l.piece_classic,
       'wood' => l.piece_wood,

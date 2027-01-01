@@ -616,4 +616,10 @@ T.update({
 "reportSent": "Weebale. Omuntu ajja kukitunuulira.",
 "olderGames": "Emizannyo egy'edda",
 "onlineGamesFailed": "Tetusobodde kuleeta emizannyo gyo egy'oku yintaneeti. Kebera yintaneeti yo.",
+"viewPlaces": "Ebifo",
+"choosePlace": "Oyagala kuzannyira wa? Olubaawo, empiki, ekitangaala n'eddoboozi bijja n'ekifo.",
+"place_bench": "Entebe y'omu kyalo",
+"place_stage": "Siteegi ya boda",
+"place_veranda": "Ku lubalaza ekiro",
+"place_desk": "Emmeeza y'okusomerako",
 })

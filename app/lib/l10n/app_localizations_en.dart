@@ -2919,4 +2919,23 @@ class LEn extends L {
   @override
   String get onlineGamesFailed =>
       'We could not load your online games. Check your internet.';
+
+  @override
+  String get viewPlaces => 'Places';
+
+  @override
+  String get choosePlace =>
+      'Where do you want to play? The board, pieces, light and sound come with the place.';
+
+  @override
+  String get place_bench => 'Village bench';
+
+  @override
+  String get place_stage => 'Boda stage';
+
+  @override
+  String get place_veranda => 'Veranda at night';
+
+  @override
+  String get place_desk => 'Study desk';
 }

@@ -2935,4 +2935,23 @@ class LEs extends L {
   @override
   String get onlineGamesFailed =>
       'No pudimos cargar tus partidas en línea. Revisa tu conexión.';
+
+  @override
+  String get viewPlaces => 'Lugares';
+
+  @override
+  String get choosePlace =>
+      '¿Dónde quieres jugar? El tablero, las piezas, la luz y el sonido vienen con el lugar.';
+
+  @override
+  String get place_bench => 'Banco del pueblo';
+
+  @override
+  String get place_stage => 'Parada de motos';
+
+  @override
+  String get place_veranda => 'Porche de noche';
+
+  @override
+  String get place_desk => 'Escritorio';
 }

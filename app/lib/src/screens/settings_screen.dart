@@ -37,7 +37,9 @@ List<(String, List<_Entry>)> _menu(L l, AppSettings s) {
       _Entry(Icons.palette_outlined, l.appearance, '${styleName(l, s.appStyle)} · $mode',
           const AppearancePage()),
       _Entry(Icons.grid_on, l.boardAndPieces,
-          '${boardName(l, s.shownBoard.id)} · ${pieceName(l, s.shownPieces.id)}',
+          s.shownPlace != null
+              ? '${l.viewPlaces} · ${placeName(l, s.place)}'
+              : '${boardName(l, s.shownBoard.id)} · ${pieceName(l, s.shownPieces.id)}',
           const BoardPage()),
       _Entry(Icons.translate, l.language, language, const LanguagePage()),
     ]),

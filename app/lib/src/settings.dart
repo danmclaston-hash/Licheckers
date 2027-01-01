@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'places.dart';
 import 'theme.dart';
+
+/// How to look at the board: from above, from your seat, or from your seat
+/// at a table in a [Place].
+enum BoardLook { flat, seat, place }
 
 /// Everything the user can change in Settings. Saved on the device, so it
 /// works offline, and in the player's account when signed in (cloud_sync).
@@ -18,8 +23,10 @@ class AppSettings {
   final String boardTheme;
   final String pieceStyle;
 
-  /// Look at the board from your seat (3D) and not from above.
-  final bool view3d;
+  final BoardLook look;
+
+  /// The place chosen last (see [places]).
+  final String place;
 
   /// Milliseconds a piece takes to slide one step. 0 = no animation.
   final int animMs;
@@ -74,7 +81,8 @@ class AppSettings {
     this.appStyle = 'green',
     this.boardTheme = 'timber',
     this.pieceStyle = 'classic',
-    this.view3d = false,
+    this.look = BoardLook.flat,
+    this.place = 'bench',
     this.animMs = 220,
     this.squareNames = SquareNames.edges,
     this.showLegalMoves = true,
@@ -98,9 +106,13 @@ class AppSettings {
   static const _version = 2;
 
   // What the boards really use, after the accessibility choices.
-  BoardTheme get shownBoard => boardThemeById(highContrast ? 'contrast' : boardTheme);
-  PieceStyle get shownPieces => pieceStyleById(highContrast ? 'flat' : pieceStyle);
-  bool get shown3d => view3d && !highContrast;
+  Place? get shownPlace =>
+      look == BoardLook.place && !highContrast ? placeById(place) : null;
+  BoardTheme get shownBoard =>
+      shownPlace?.board ?? boardThemeById(highContrast ? 'contrast' : boardTheme);
+  PieceStyle get shownPieces =>
+      shownPlace?.pieces ?? pieceStyleById(highContrast ? 'flat' : pieceStyle);
+  bool get shown3d => look != BoardLook.flat && !highContrast;
   int get shownAnimMs => reduceMotion ? 0 : animMs;
 
   AppSettings copyWith({
@@ -108,7 +120,8 @@ class AppSettings {
     String? appStyle,
     String? boardTheme,
     String? pieceStyle,
-    bool? view3d,
+    BoardLook? look,
+    String? place,
     int? animMs,
     SquareNames? squareNames,
     bool? showLegalMoves,
@@ -132,7 +145,8 @@ class AppSettings {
         appStyle: appStyle ?? this.appStyle,
         boardTheme: boardTheme ?? this.boardTheme,
         pieceStyle: pieceStyle ?? this.pieceStyle,
-        view3d: view3d ?? this.view3d,
+        look: look ?? this.look,
+        place: place ?? this.place,
         animMs: animMs ?? this.animMs,
         squareNames: squareNames ?? this.squareNames,
         showLegalMoves: showLegalMoves ?? this.showLegalMoves,
@@ -158,7 +172,8 @@ class AppSettings {
         'appStyle': appStyle,
         'boardTheme': boardTheme,
         'pieceStyle': pieceStyle,
-        'view3d': view3d,
+        'look': look.name,
+        'place': place,
         'animMs': animMs,
         'squareNames': squareNames.name,
         'showLegalMoves': showLegalMoves,
@@ -202,7 +217,10 @@ class AppSettings {
       appStyle: j['appStyle'] as String? ?? d.appStyle,
       boardTheme: j['boardTheme'] as String? ?? d.boardTheme,
       pieceStyle: j['pieceStyle'] as String? ?? d.pieceStyle,
-      view3d: j['view3d'] as bool? ?? d.view3d,
+      // Older saves only knew 3D or not.
+      look: BoardLook.values.firstWhere((v) => v.name == j['look'],
+          orElse: () => j['view3d'] == true ? BoardLook.seat : d.look),
+      place: j['place'] as String? ?? d.place,
       animMs: j['animMs'] as int? ?? d.animMs,
       squareNames: SquareNames.values.firstWhere(
           (m) => m.name == j['squareNames'],

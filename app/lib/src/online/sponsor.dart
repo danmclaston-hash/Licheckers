@@ -151,13 +151,18 @@ final sponsorReportProvider = FutureProvider.autoDispose
 /// of the game screen).
 class SponsorPieces extends InheritedWidget {
   final String? white, black;
-  const SponsorPieces({super.key, this.white, this.black, required super.child});
+
+  /// A sponsor pays for the look of this page.
+  final bool on;
+  const SponsorPieces(
+      {super.key, this.on = false, this.white, this.black, required super.child});
 
   static SponsorPieces? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SponsorPieces>();
 
   @override
-  bool updateShouldNotify(SponsorPieces old) => old.white != white || old.black != black;
+  bool updateShouldNotify(SponsorPieces old) => 
+      old.on != on || old.white != white || old.black != black;
 }
 
 /// Everything inside a sponsored tournament (its page and its games) wears
@@ -195,6 +200,7 @@ class _SponsorLookState extends ConsumerState<SponsorLook> {
     return Theme(
       data: on ? skinTheme(base, s.a.colour) : base,
       child: SponsorPieces(
+        on: on,
         white: on ? s.whiteLabel : null,
         black: on ? s.blackLabel : null,
         child: Column(children: [

@@ -1672,5 +1672,11 @@
   "reportName": "Report this name",
   "reportSent": "Thank you. A person will look at it.",
   "olderGames": "Older games",
-  "onlineGamesFailed": "We could not load your online games. Check your internet."
+  "onlineGamesFailed": "We could not load your online games. Check your internet.",
+  "viewPlaces": "Places",
+  "choosePlace": "Where do you want to play? The board, pieces, light and sound come with the place.",
+  "place_bench": "Village bench",
+  "place_stage": "Boda stage",
+  "place_veranda": "Veranda at night",
+  "place_desk": "Study desk"
 }

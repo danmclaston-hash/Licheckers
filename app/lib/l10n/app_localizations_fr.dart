@@ -2943,4 +2943,23 @@ class LFr extends L {
   @override
   String get onlineGamesFailed =>
       'Impossible de charger vos parties en ligne. Vérifiez votre connexion.';
+
+  @override
+  String get viewPlaces => 'Lieux';
+
+  @override
+  String get choosePlace =>
+      'Où voulez-vous jouer ? Le plateau, les pions, la lumière et le son vont avec le lieu.';
+
+  @override
+  String get place_bench => 'Banc du village';
+
+  @override
+  String get place_stage => 'Station de motos';
+
+  @override
+  String get place_veranda => 'Véranda la nuit';
+
+  @override
+  String get place_desk => 'Bureau';
 }

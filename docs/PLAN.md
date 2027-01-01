@@ -9,6 +9,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 |---|---|
 | Play on one phone, against the computer, lessons, puzzles, 9 variants | Works |
 | Online games, ratings, chat, tournaments, accounts, Google sign-in | Works. Three full games were played with a friend on 31 December |
+| Places: a third board view (village bench, boda stage, veranda at night, study desk) with its own board, pieces, light and sound. Pictures: tools/places | Works. Not yet tried on a cheap phone |
 | My games: games on this device and online games in one list, on every device | Works |
 | Wallet: country code, network, add money, take money out | Works with **pretend money**. Only the network keys are missing |
 | Owner pages, free tournaments for the owner, reports, cheating hints | Works |
