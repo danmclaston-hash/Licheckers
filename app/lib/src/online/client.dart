@@ -43,8 +43,9 @@ class Invite {
 class OnlineClient extends ChangeNotifier {
   final Uri server;
 
-  /// The sign-in token, or null to play as a guest.
-  final String? Function() token;
+  /// A sign-in token that is valid now, or null to play as a guest. With
+  /// [renew] the server has just refused the last one: get a new one.
+  final FutureOr<String?> Function({bool renew}) token;
 
   /// A random id kept on this device, so a guest finds their game again.
   final String guestId;
@@ -97,9 +98,12 @@ class OnlineClient extends ChangeNotifier {
 
   WebSocketChannel? _ch;
   StreamSubscription<dynamic>? _sub;
-  Timer? _retry, _ping, _alive;
+  Timer? _retry, _ping, _alive, _answer;
   int _failures = 0;
   bool _wanted = false;
+
+  /// The server did not accept our sign-in the last time.
+  bool _refused = false;
 
   /// The connection opens on the first online action, not with the app. So
   /// "not connected" is only a problem once somebody asked to connect.
@@ -119,11 +123,29 @@ class OnlineClient extends ChangeNotifier {
       ch.ready.ignore(); // a failed start also ends the stream, handled below
       _sub = ch.stream.listen(_onData,
           onDone: _onClosed, onError: (_) => _onClosed(), cancelOnError: true);
-      final t = token();
-      _raw({'t': Msg.hello, 'token': ?t, if (t == null) 'guestId': guestId});
+      // No welcome: whatever went wrong, start again. Never wait forever.
+      _answer = Timer(const Duration(seconds: 15), _startAgain);
+      unawaited(_hello(ch));
     } catch (_) {
       _onClosed();
     }
+  }
+
+  /// Say who we are. A sign-in lasts an hour, so the saved one may have to be
+  /// renewed first.
+  Future<void> _hello(WebSocketChannel ch) async {
+    try {
+      final t = await token(renew: _refused);
+      if (!identical(ch, _ch)) return; // closed meanwhile
+      _raw({'t': Msg.hello, 'token': ?t, if (t == null) 'guestId': guestId});
+    } catch (_) {
+      if (identical(ch, _ch)) _startAgain(); // no internet to renew it
+    }
+  }
+
+  void _startAgain() {
+    _ch?.sink.close();
+    _onClosed();
   }
 
   /// The app is on the screen again. A phone cuts the connection of an app
@@ -139,9 +161,8 @@ class OnlineClient extends ChangeNotifier {
     if (link != Link.online) return;
     _alive?.cancel();
     _alive = Timer(const Duration(seconds: 4), () {
-      _ch?.sink.close();
       _failures = 0;
-      _onClosed();
+      _startAgain();
     });
     _raw({'t': Msg.ping});
   }
@@ -149,6 +170,7 @@ class OnlineClient extends ChangeNotifier {
   void disconnect() {
     _wanted = false;
     _retry?.cancel();
+    _answer?.cancel();
     _alive?.cancel();
     _ping?.cancel();
     _sub?.cancel();
@@ -167,6 +189,7 @@ class OnlineClient extends ChangeNotifier {
   }
 
   void _onClosed() {
+    _answer?.cancel();
     _alive?.cancel();
     _ping?.cancel();
     _sub?.cancel();
@@ -204,6 +227,8 @@ class OnlineClient extends ChangeNotifier {
         me = Me(u['id'] as String, u['name'] as String, u['guest'] == true);
         link = Link.online;
         _failures = 0;
+        _refused = false;
+        _answer?.cancel();
         _lobby(m['lobby'] as Map<String, dynamic>?);
         invites.clear();
         ((m['invites'] as List?) ?? const []).cast<Map<String, dynamic>>().forEach(_invite);
@@ -225,6 +250,11 @@ class OnlineClient extends ChangeNotifier {
         if (m['played'] == true) starting = m['code'] as String?;
       case Msg.gameState || Msg.tvGame:
         _gameState(m);
+      // The answer to our hello was no: renew the sign-in and come back.
+      case Msg.error when link == Link.connecting:
+        _refused = m['code'] == ErrorCode.notSignedIn;
+        _startAgain();
+        return;
       case Msg.error when m['for'] == Msg.voiceLive:
         games[m['game']]?.handle(m);
       case Msg.error when _waits(m):

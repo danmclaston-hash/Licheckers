@@ -98,8 +98,14 @@ class AccountNotifier extends Notifier<Account?> {
         off: off);
   }
 
-  /// The token the game server and payment functions check.
-  String? get token => _sb?.auth.currentSession?.accessToken;
+  /// The token the game server checks: valid now, and renewed when it is
+  /// not (or when [renew] says so). Null for a guest.
+  Future<String?> token({bool renew = false}) async {
+    final auth = _sb?.auth;
+    if (auth?.currentSession == null) return null;
+    final s = renew ? (await auth!.refreshSession()).session : await auth!.getSession();
+    return s?.accessToken;
+  }
 
   Future<void> signUp(String email, String password, String username) async {
     await _sb!.auth.signUp(
@@ -147,7 +153,7 @@ class AccountNotifier extends Notifier<Account?> {
 
   /// The sign-in of this device.
   String? get _session {
-    final t = token;
+    final t = _sb?.auth.currentSession?.accessToken;
     if (t == null) return null;
     final body = utf8.decode(base64Url.decode(base64Url.normalize(t.split('.')[1])));
     return (jsonDecode(body) as Map)['session_id'] as String?;

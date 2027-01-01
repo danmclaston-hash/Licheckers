@@ -322,29 +322,19 @@ class PlannedGameScreen extends ConsumerStatefulWidget {
   ConsumerState<PlannedGameScreen> createState() => _PlannedGameScreenState();
 }
 
-class _PlannedGameScreenState extends ConsumerState<PlannedGameScreen> {
-  OnlineClient? _client;
-
+class _PlannedGameScreenState extends ConsumerState<PlannedGameScreen>
+    with WaitingRoom<PlannedGameScreen> {
   @override
-  void initState() {
-    super.initState();
-    _client = ref.read(onlineClientProvider);
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _client?.readyForMatch(widget.game.id));
-  }
-
+  void enter(OnlineClient c) => c.readyForMatch(widget.game.id);
   @override
-  void dispose() {
-    _client?.leaveMatch(widget.game.id);
-    super.dispose();
-  }
+  void leave(OnlineClient c) => c.leaveMatch(widget.game.id);
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final t = Theme.of(context);
     final g = widget.game;
-    final error = ref.watch(onlineClientProvider)?.error;
+    final error = watchClient()?.error;
     return Scaffold(
       appBar: AppBar(title: Text(l.gameWith(g.name))),
       body: Center(

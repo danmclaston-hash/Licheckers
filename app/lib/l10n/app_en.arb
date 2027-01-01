@@ -1735,5 +1735,9 @@
   "newWithGoogle": "New here? One tap with Google makes your account.",
   "leakedPassword": "Thieves know this password: it is on a public list. Choose another one.",
   "samePassword": "This is your password already. Choose a new one.",
-  "wrongSignIn": "The email or the password is not right."
+  "wrongSignIn": "The email or the password is not right.",
+  "seatHere": "Here",
+  "seatNotYet": "Not here yet",
+  "yourFriend": "Your friend",
+  "ownLink": "You opened your own link. Your friend must open it, on their phone and with their own account or as a guest."
 }

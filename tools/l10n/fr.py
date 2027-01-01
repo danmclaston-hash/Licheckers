@@ -702,4 +702,8 @@ T.update({
 "leakedPassword": "Les voleurs connaissent ce mot de passe : il est sur une liste publique. Choisissez-en un autre.",
 "samePassword": "C'est déjà votre mot de passe. Choisissez-en un nouveau.",
 "wrongSignIn": "L'adresse ou le mot de passe est incorrect.",
+"seatHere": "Là",
+"seatNotYet": "Pas encore là",
+"yourFriend": "Votre ami",
+"ownLink": "Vous avez ouvert votre propre lien. Votre ami doit l'ouvrir, sur son téléphone, avec son propre compte ou comme invité.",
 })

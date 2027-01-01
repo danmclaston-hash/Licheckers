@@ -3120,4 +3120,17 @@ class LSw extends L {
 
   @override
   String get wrongSignIn => 'Barua pepe au nenosiri si sahihi.';
+
+  @override
+  String get seatHere => 'Yupo';
+
+  @override
+  String get seatNotYet => 'Bado hajafika';
+
+  @override
+  String get yourFriend => 'Rafiki yako';
+
+  @override
+  String get ownLink =>
+      'Umefungua kiungo chako mwenyewe. Rafiki yako ndiye anapaswa kukifungua, kwenye simu yake, kwa akaunti yake au kama mgeni.';
 }

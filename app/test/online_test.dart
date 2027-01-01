@@ -44,8 +44,8 @@ void main() {
       hub = Hub(auth: DevAuthenticator(), store: MemoryStore());
       server = await serve(hub, port: 0, address: InternetAddress.loopbackIPv4);
       final url = Uri.parse('ws://127.0.0.1:${server.port}/ws');
-      a = OnlineClient(server: url, token: () => 'u1:Amina', guestId: 'g_x');
-      b = OnlineClient(server: url, token: () => 'u2:Kato', guestId: 'g_y');
+      a = OnlineClient(server: url, token: ({renew = false}) => 'u1:Amina', guestId: 'g_x');
+      b = OnlineClient(server: url, token: ({renew = false}) => 'u2:Kato', guestId: 'g_y');
       a.connect();
       b.connect();
       await until(() => a.link == Link.online && b.link == Link.online);
@@ -167,7 +167,7 @@ void main() {
 
     test('"offline" means a lost connection, not one nobody asked for', () async {
       final c = OnlineClient(
-          server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: 'g_z');
+          server: Uri.parse('ws://127.0.0.1:1/ws'), token: ({renew = false}) => null, guestId: 'g_z');
       expect(c.offline, isFalse); // the app just opened
       expect(a.offline, isFalse); // connected
       c.connect();
@@ -193,7 +193,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     OnlineGame player(String id, String name) => OnlineGame(
-        OnlineClient(server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: id)
+        OnlineClient(server: Uri.parse('ws://127.0.0.1:1/ws'), token: ({renew = false}) => null, guestId: id)
           ..me = Me(id, name, false),
         const GameSnapshot(
           id: 'g1', variant: 'russian',
@@ -279,7 +279,7 @@ void main() {
       });
       final prefs = await SharedPreferences.getInstance();
       final client = OnlineClient(
-          server: Uri.parse('ws://127.0.0.1:1/ws'), token: () => null, guestId: 'g_z');
+          server: Uri.parse('ws://127.0.0.1:1/ws'), token: ({renew = false}) => null, guestId: 'g_z');
       client.me = const Me('u1', 'Amina', false);
       final g = OnlineGame(
         client,

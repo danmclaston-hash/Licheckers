@@ -28,7 +28,7 @@ class _Wire extends StreamChannelMixin<dynamic> implements WebSocketChannel, Web
 
   /// The phone cut the connection without telling the app.
   bool dead = false;
-  late final Conn conn = Conn((t) => _in.isClosed || dead ? null : _in.add(t), () {});
+  late final Conn conn = Conn((t) => _in.isClosed || dead ? null : _in.add(t), () => unawaited(close()));
   _Wire(this.hub) {
     hub.connected(conn);
   }
@@ -61,6 +61,24 @@ class _Wire extends StreamChannelMixin<dynamic> implements WebSocketChannel, Web
   String? get closeReason => null;
 }
 
+class _Auth extends DevAuthenticator {
+  final String? old;
+  int fails, hangs;
+  _Auth({this.old, this.fails = 0, this.hangs = 0});
+  @override
+  Future<Identity?> verify(String token) {
+    if (fails > 0) {
+      fails--;
+      throw StateError('sign-in check: 503');
+    }
+    if (hangs > 0) {
+      hangs--;
+      return Completer<Identity?>().future;
+    }
+    return token == old ? Future.value() : super.verify(token);
+  }
+}
+
 /// One phone with the online part of the app.
 class _Phone {
   final String name;
@@ -68,7 +86,7 @@ class _Phone {
   final SharedPreferences prefs;
   final nav = GlobalKey<NavigatorState>();
   late final client = OnlineClient(
-      server: Uri.parse('ws://test/ws'), token: () => '$name:$name', guestId: 'g',
+      server: Uri.parse('ws://test/ws'), token: ({renew = false}) => '$name:$name', guestId: 'g',
       open: (_) => _Wire(hub));
   _Phone(this.name, this.hub, this.prefs);
 
@@ -241,7 +259,7 @@ void main() {
     final hub = Hub(auth: DevAuthenticator(), store: MemoryStore());
     final wires = <_Wire>[];
     OnlineClient client(String name) => OnlineClient(
-        server: Uri.parse('ws://test/ws'), token: () => '$name:$name', guestId: 'g',
+        server: Uri.parse('ws://test/ws'), token: ({renew = false}) => '$name:$name', guestId: 'g',
         open: (_) => (wires..add(_Wire(hub))).last);
     final a = client('Amina'), b = client('Kato');
     a.connect();
@@ -272,6 +290,110 @@ void main() {
     expect(wires, hasLength(3));
     a.dispose();
     b.dispose();
+    hub.stop();
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  /// Like Supabase: a sign-in that is too old is refused, and the database
+  /// sometimes does not answer.
+  for (final (what, auth, renewed) in [
+    ('the sign-in of the friend is too old', _Auth(old: 'old'), true),
+    ('the sign-in check does not answer the first time', _Auth(fails: 1), false),
+    ('the server never answers the first time', _Auth(hangs: 1), false),
+  ]) {
+    testWidgets('$what: the game still starts by itself', (tester) async {
+      final hub = Hub(auth: auth, store: MemoryStore());
+      final asked = <bool>[];
+      final a = OnlineClient(server: Uri.parse('ws://t/ws'), token: ({renew = false}) => null,
+          guestId: 'g_12345678901234567890', open: (_) => _Wire(hub));
+      final b = OnlineClient(
+          server: Uri.parse('ws://t/ws'),
+          token: ({renew = false}) {
+            asked.add(renew);
+            return auth.old == null || renew ? 'Kato:Kato' : 'old';
+          },
+          guestId: 'g', open: (_) => _Wire(hub));
+      a.connect();
+      await tester.pump(const Duration(milliseconds: 10));
+      a.createChallenge('russian', const Pool(5, 3));
+      await tester.pump(const Duration(milliseconds: 10));
+      final code = a.challengeCode!;
+      a.enterInvite(code);
+      b.enterInvite(code);
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(b.link, isNot(Link.online));
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(b.error, isNull);
+      expect(a.games, hasLength(1));
+      expect(b.games.keys, a.games.keys);
+      expect(asked.contains(true), renewed);
+      a.dispose();
+      b.dispose();
+      await tester.pump(const Duration(seconds: 20));
+      expect(hub.isOnline('Kato'), isFalse, reason: 'no ghost of a closed connection');
+      hub.stop();
+      await tester.pump(const Duration(minutes: 11));
+    });
+  }
+
+  testWidgets('no internet to renew the sign-in: it tries again', (tester) async {
+    final hub = Hub(auth: DevAuthenticator(), store: MemoryStore());
+    var tries = 0;
+    final c = OnlineClient(
+        server: Uri.parse('ws://t/ws'),
+        token: ({renew = false}) async => tries++ < 2 ? throw StateError('offline') : 'u:Musa',
+        guestId: 'g', open: (_) => _Wire(hub));
+    c.connect();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+    expect((tries, c.link), (3, Link.online));
+    c.dispose();
+    hub.stop();
+  });
+
+  testWidgets('signed out or in while waiting: the new connection enters the room too',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final hub = Hub(auth: DevAuthenticator(), store: MemoryStore());
+    OnlineClient client(String id) => OnlineClient(
+        server: Uri.parse('ws://t/ws'), token: ({renew = false}) => '$id:$id', guestId: 'g',
+        open: (_) => _Wire(hub));
+    final a = client('Amina')..connect();
+    await tester.pump(const Duration(milliseconds: 10));
+    a.createChallenge('russian', const Pool(5, 3));
+    await tester.pump(const Duration(milliseconds: 10));
+    final code = a.challengeCode!;
+    final who = StateProvider<String>((_) => 'Amina');
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        prefsProvider.overrideWithValue(await SharedPreferences.getInstance()),
+        onlineClientProvider.overrideWith((ref) => client(ref.watch(who))),
+      ],
+      child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: InviteScreen(code: code, opened: true)),
+    ));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    // The same account on both phones: it says what is wrong.
+    expect(find.text(l.ownLink), findsOneWidget);
+    expect(find.text(l.seatNotYet), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+    a.enterInvite(code);
+    ProviderScope.containerOf(tester.element(find.byType(InviteScreen))).read(who.notifier).state = 'Kato';
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(a.games, hasLength(1), reason: 'Kato is in the room');
+    await tester.pumpWidget(const SizedBox());
+    a.dispose();
     hub.stop();
     await tester.pump(const Duration(minutes: 1));
   });

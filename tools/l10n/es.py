@@ -702,4 +702,8 @@ T.update({
 "leakedPassword": "Los ladrones conocen esta contraseña: está en una lista pública. Elige otra.",
 "samePassword": "Esta ya es tu contraseña. Elige una nueva.",
 "wrongSignIn": "El correo o la contraseña no es correcto.",
+"seatHere": "Aquí",
+"seatNotYet": "Aún no ha llegado",
+"yourFriend": "Tu amigo",
+"ownLink": "Has abierto tu propio enlace. Tu amigo tiene que abrirlo en su teléfono, con su cuenta o como invitado.",
 })

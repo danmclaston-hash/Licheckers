@@ -3090,4 +3090,17 @@ class LAr extends L {
 
   @override
   String get wrongSignIn => 'البريد أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get seatHere => 'موجود';
+
+  @override
+  String get seatNotYet => 'لم يصل بعد';
+
+  @override
+  String get yourFriend => 'صديقك';
+
+  @override
+  String get ownLink =>
+      'لقد فتحت رابطك أنت. يجب أن يفتحه صديقك على هاتفه، بحسابه أو كضيف.';
 }

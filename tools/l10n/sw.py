@@ -702,4 +702,8 @@ T.update({
 "leakedPassword": "Wezi wanajua nenosiri hili: liko kwenye orodha ya wazi. Chagua lingine.",
 "samePassword": "Hili tayari ni nenosiri lako. Chagua jipya.",
 "wrongSignIn": "Barua pepe au nenosiri si sahihi.",
+"seatHere": "Yupo",
+"seatNotYet": "Bado hajafika",
+"yourFriend": "Rafiki yako",
+"ownLink": "Umefungua kiungo chako mwenyewe. Rafiki yako ndiye anapaswa kukifungua, kwenye simu yake, kwa akaunti yake au kama mgeni.",
 })

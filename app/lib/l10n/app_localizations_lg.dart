@@ -3138,4 +3138,17 @@ class LLg extends L {
 
   @override
   String get wrongSignIn => 'Email oba ekigambo ky\'okuyingira si kituufu.';
+
+  @override
+  String get seatHere => 'Ali wano';
+
+  @override
+  String get seatNotYet => 'Tannatuuka';
+
+  @override
+  String get yourFriend => 'Mukwano gwo';
+
+  @override
+  String get ownLink =>
+      'Oggudde linki yo ggwe kennyini. Mukwano gwo y\'alina okugiggulawo, ku ssimu ye, n\'akawunti ye oba ng\'omugenyi.';
 }

@@ -704,4 +704,8 @@ T.update({
 "leakedPassword": "Ababbi bamanyi ekigambo kino: kiri ku lukalala olw'olwatu. Londa ekirala.",
 "samePassword": "Kino kye kigambo kyo. Londa ekipya.",
 "wrongSignIn": "Email oba ekigambo ky'okuyingira si kituufu.",
+"seatHere": "Ali wano",
+"seatNotYet": "Tannatuuka",
+"yourFriend": "Mukwano gwo",
+"ownLink": "Oggudde linki yo ggwe kennyini. Mukwano gwo y'alina okugiggulawo, ku ssimu ye, n'akawunti ye oba ng'omugenyi.",
 })

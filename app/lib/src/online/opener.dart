@@ -77,10 +77,11 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
     openTournament(nav, id);
   }
 
-  void _openInvite(String code) {
+  /// [opened]: with the link itself, as a friend does.
+  void _openInvite(String code, {bool opened = false}) {
     if (_client?.isIn(code) ?? false) return;
     widget.navigator.currentState
-        ?.push(MaterialPageRoute<void>(builder: (_) => InviteScreen(code: code)));
+        ?.push(MaterialPageRoute<void>(builder: (_) => InviteScreen(code: code, opened: opened)));
   }
 
   void _attach(OnlineClient? c) {
@@ -123,7 +124,7 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
       final (invite, watch, tour) = (_invite, _watch, _tour);
       _invite = _watch = _tour = null;
       if (tour != null) _openTour(tour);
-      if (invite != null) _openInvite(invite);
+      if (invite != null) _openInvite(invite, opened: Uri.base.queryParameters.containsKey('c'));
       if (watch != null) c.watch(watch);
     });
   }

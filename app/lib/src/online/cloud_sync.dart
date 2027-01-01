@@ -83,6 +83,7 @@ class CloudSync {
     try {
       saved = await _store.load();
     } catch (_) {
+      if (_ref.read(accountProvider)?.id != id) return; // signed out meanwhile
       // No internet: try again later; everything keeps working meanwhile.
       _timer = Timer(const Duration(minutes: 1), () => _signedIn(id));
       return;

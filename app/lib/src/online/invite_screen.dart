@@ -32,8 +32,8 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
     super.dispose();
   }
 
-  void _room(String code) => Navigator.of(context)
-      .pushReplacement(MaterialPageRoute<void>(builder: (_) => InviteScreen(code: code)));
+  void _room(String code, {bool opened = false}) => Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => InviteScreen(code: code, opened: opened)));
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +105,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                   final v = _code.text.trim();
                   // Accept a pasted link too: keep only the code.
                   final m = RegExp(r'c=([A-Za-z0-9]+)').firstMatch(v);
-                  if (v.isNotEmpty) _room(m?.group(1) ?? v);
+                  if (v.isNotEmpty) _room(m?.group(1) ?? v, opened: true);
                 },
                 child: Text(l.join),
               ),
@@ -122,14 +122,16 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
 /// is safe to leave: the link stays, and whoever comes back is let in.
 class InviteScreen extends ConsumerStatefulWidget {
   final String code;
-  const InviteScreen({super.key, required this.code});
+
+  /// We came here with the link or the code, as a friend does.
+  final bool opened;
+  const InviteScreen({super.key, required this.code, this.opened = false});
 
   @override
   ConsumerState<InviteScreen> createState() => _InviteScreenState();
 }
 
-class _InviteScreenState extends ConsumerState<InviteScreen> {
-  OnlineClient? _client;
+class _InviteScreenState extends ConsumerState<InviteScreen> with WaitingRoom<InviteScreen> {
   late final AppLifecycleListener _life;
 
   /// This link was open while we were in here (so its end is no error).
@@ -138,20 +140,22 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   @override
   void initState() {
     super.initState();
-    _client = ref.read(onlineClientProvider);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _client?.enterInvite(widget.code));
     // In the background nobody can make a first move: step out of the room,
     // so a game never starts without us.
     _life = AppLifecycleListener(
-      onHide: () => _client?.leaveInvite(widget.code),
-      onShow: () => _client?.enterInvite(widget.code),
+      onHide: () => client?.leaveInvite(widget.code),
+      onShow: () => client?.enterInvite(widget.code),
     );
   }
 
   @override
+  void enter(OnlineClient c) => c.enterInvite(widget.code);
+  @override
+  void leave(OnlineClient c) => c.leaveInvite(widget.code);
+
+  @override
   void dispose() {
     _life.dispose();
-    _client?.leaveInvite(widget.code);
     super.dispose();
   }
 
@@ -165,7 +169,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   Widget build(BuildContext context) {
     final l = context.l;
     final t = Theme.of(context);
-    final c = ref.watch(onlineClientProvider);
+    final c = watchClient();
     ref.listen(onlineClientProvider.select((c) => c?.invites[widget.code]?.otherHere ?? false),
         (_, here) {
       if (here) Sounds.instance.play(GameSound.king);
@@ -181,7 +185,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     final String status;
     if (error != null) {
       status = onlineError(l, error);
-    } else if (i == null) {
+    } else if (i == null || !online) {
       status = l.connecting;
     } else if (i.other == null) {
       status = l.waitingForFriend;
@@ -204,10 +208,15 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(children: [
-                  if (error == null)
+                  if (error != null)
+                    Icon(Icons.link_off, size: 36, color: t.colorScheme.error)
+                  else if (i == null || !online)
                     const SizedBox(width: 36, height: 36, child: CircularProgressIndicator())
                   else
-                    Icon(Icons.link_off, size: 36, color: t.colorScheme.error),
+                    Row(children: [
+                      Expanded(child: _Seat(name: l.you, here: true)),
+                      Expanded(child: _Seat(name: i.other ?? l.yourFriend, here: i.otherHere)),
+                    ]),
                   const SizedBox(height: 16),
                   Text(status, textAlign: TextAlign.center, style: t.textTheme.titleMedium),
                   if (i != null) ...[
@@ -220,6 +229,10 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
             ),
             if (i != null && i.mine) ...[
               const SizedBox(height: 16),
+              if (widget.opened) ...[
+                Text(l.ownLink, style: t.textTheme.bodyMedium),
+                const SizedBox(height: 16),
+              ],
               Text(l.sendThisLink, style: t.textTheme.titleSmall),
               const SizedBox(height: 8),
               SelectableText(link, style: t.textTheme.bodyMedium),
@@ -247,6 +260,36 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// One of the two places in the waiting room: filled, or still empty.
+class _Seat extends StatelessWidget {
+  final String name;
+  final bool here;
+  const _Seat({required this.name, required this.here});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context), s = t.colorScheme;
+    return MergeSemantics(
+      child: Column(children: [
+        CircleAvatar(
+          radius: 28,
+          backgroundColor: here ? s.primary : s.surfaceContainerHighest,
+          foregroundColor: here ? s.onPrimary : s.onSurfaceVariant,
+          child: Icon(here ? Icons.check : Icons.person_outline, size: 28),
+        ),
+        const SizedBox(height: 8),
+        Text(name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: t.textTheme.titleSmall),
+        Text(here ? context.l.seatHere : context.l.seatNotYet,
+            textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+      ]),
     );
   }
 }

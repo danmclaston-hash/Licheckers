@@ -3131,4 +3131,17 @@ class LPt extends L {
 
   @override
   String get wrongSignIn => 'O email ou a senha está incorreto.';
+
+  @override
+  String get seatHere => 'Aqui';
+
+  @override
+  String get seatNotYet => 'Ainda não chegou';
+
+  @override
+  String get yourFriend => 'O seu amigo';
+
+  @override
+  String get ownLink =>
+      'Você abriu o seu próprio link. O seu amigo é que tem de o abrir, no telefone dele, com a conta dele ou como convidado.';
 }

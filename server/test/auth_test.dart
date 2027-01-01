@@ -35,5 +35,7 @@ void main() {
 
   test('a bad token is nobody', () async {
     expect(await auth(status: 401).verify('token'), isNull);
+    // No answer is not a no: the player is not signed out for it.
+    await expectLater(auth(status: 503).verify('token'), throwsStateError);
   });
 }
