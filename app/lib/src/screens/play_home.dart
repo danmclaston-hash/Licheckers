@@ -14,8 +14,7 @@ import '../settings.dart';
 import '../theme.dart';
 import '../top_bar.dart';
 import '../widgets.dart';
-import '../tournament/tournament_detail_screen.dart';
-import '../tournament/tournament_store.dart';
+import '../online/online_tournaments.dart';
 import '../tournament/widgets.dart';
 import 'game_screen.dart';
 import 'games_screen.dart';
@@ -271,7 +270,7 @@ class DailyPuzzleCard extends ConsumerWidget {
   }
 }
 
-/// The soonest tournament that has not finished, with its live countdown.
+/// The next tournament: ours first, then the soonest one.
 class NextTournamentCard extends ConsumerWidget {
   const NextTournamentCard({super.key});
 
@@ -279,30 +278,28 @@ class NextTournamentCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final t = Theme.of(context);
-    final now = DateTime.now();
     final open = [
-      for (final x in ref.watch(tournamentsProvider))
-        if (x.d.end.isAfter(now)) x
-    ]..sort((a, b) => a.d.start.compareTo(b.d.start));
+      for (final x in ref.watch(onlineTournamentsProvider).valueOrNull ?? const <OnlineTournament>[])
+        if (!x.over && x.endsAt.isAfter(DateTime.now())) x
+    ];
     if (open.isEmpty) return const SizedBox.shrink();
-    final x = open.first;
+    final x = open.where((x) => x.entered).firstOrNull ?? open.first;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => TournamentDetailScreen(id: x.id))),
+          onTap: () => openTournament(Navigator.of(context), x.id),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: CardHeading(
               icon: Icons.emoji_events_outlined,
               colour: t.colorScheme.secondary,
-              title: x.d.name,
-              sub: '${l.nextTournament} · ${clockText(l, x.d)}',
+              title: x.name,
+              sub: '${x.entered ? l.joinedTag : l.nextTournament} · ${x.clock(l)}',
               trailing: Countdown(
-                start: x.d.start,
-                end: x.d.end,
+                start: x.startsAt,
+                end: x.endsAt,
                 style: t.textTheme.labelLarge?.copyWith(
                     color: t.colorScheme.primary,
                     fontFeatures: const [FontFeature.tabularFigures()]),

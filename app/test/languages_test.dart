@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:licheckers/main.dart';
 import 'package:licheckers/src/fonts.dart';
 import 'package:licheckers/src/i18n.dart';
 import 'package:licheckers/src/settings.dart';
+import 'package:licheckers/src/tournament/create_tournament_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Opens every main screen in every language on a phone-sized screen.
@@ -99,10 +102,9 @@ void main() {
         }
       }
 
-      // Tournaments, then the create form, scrolled all the way down.
-      await tester.tap(find.byType(NavigationDestination).at(1));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l.createTournament));
+      // The create form, scrolled all the way down.
+      unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(
+          MaterialPageRoute<void>(builder: (_) => const CreateTournamentScreen())));
       await tester.pumpAndSettle();
       expect(find.text(l.createTitle), findsOneWidget);
       for (var i = 0; i < 12; i++) {

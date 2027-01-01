@@ -56,3 +56,8 @@ Deno.test("a call to an invite link opens its waiting room", () => {
   const m = noticeMessage({ kind: "invite_here", lang: "en", data: { name: "Kato", code: "abcd2345" } });
   eq([m.open, m.tag], ["invite-abcd2345", "abcd2345"]);
 });
+
+Deno.test("a reminder opens the page of its tournament", () => {
+  const m = noticeMessage({ kind: "tour_now", lang: "en", data: { name: "Friday Cup", tour: "AB12CD34" } });
+  eq([m.open, m.tag, m.body], ["tour-AB12CD34", "AB12CD34", "Friday Cup starts now. Tap to play"]);
+});

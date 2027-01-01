@@ -27,7 +27,8 @@ class _Seek {
 class Keeper {
   /// What was saved before this start: "tour:id" -> [LiveTournament.save],
   /// "room:id" -> [Room.save] with the ratings before the game,
-  /// "invite:code" -> [Invite.save].
+  /// "invite:code" -> [Invite.save], "save:..." -> a result that has not
+  /// reached the database yet.
   final Map<String, dynamic> saved;
 
   /// Save (or with null, forget) one of them.
@@ -72,7 +73,9 @@ class Hub {
 
   /// Start the once-a-second housekeeping (pairing, tournaments).
   void start() {
+    _restoreSaves();
     _restoreRooms();
+    _restoreTours();
     _restoreInvites();
     _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => tick());
     unawaited(refreshTournaments());
@@ -162,10 +165,13 @@ class Hub {
     String? err;
     try {
       err = await _dispatch(c, who, type as String?, m);
-    } catch (e) {
+    } on TypeError {
       err = ErrorCode.badMessage;
+    } catch (e) {
+      print('$type: $e');
+      err = ErrorCode.busy;
     }
-    if (err != null) c.send({'t': Msg.error, 'code': err, 'for': type});
+    if (err != null) c.send({'t': Msg.error, 'code': err, 'for': type, 'id': ?m['id']});
   }
 
   Future<String?> _dispatch(
@@ -266,7 +272,7 @@ class Hub {
         _sendTour(t);
         return null;
       case Msg.tourWatch:
-        final t = tours[m['id']];
+        final t = await _tour(m['id']);
         if (t == null) return ErrorCode.noSuchTournament;
         c.watchingTours.add(t.spec.id);
         c.send({'t': Msg.tourState, 'tour': t.toJson()});
@@ -564,6 +570,31 @@ class Hub {
   // Games
   // ---------------------------------------------------------------------
 
+  /// Ratings on their way to the database. The next game may start before
+  /// they have arrived.
+  final _newRatings = <String, Rating>{};
+
+  Future<Rating> _rating(Identity who, String perf) async {
+    if (who.guest) return const Rating();
+    final key = '${who.id}|$perf';
+    for (var left = 2;; left--) {
+      try {
+        return _newRatings[key] ??
+            await store.rating(who.id, perf).timeout(const Duration(seconds: 4));
+      } catch (_) {
+        if (left == 0) rethrow;
+      }
+    }
+  }
+
+  Future<void> _saveRating(String id, String perf, Rating r) async {
+    final key = '$id|$perf';
+    _newRatings[key] = r;
+    await _save('rating:$key', [r.rating, r.deviation, r.volatility, r.games],
+        () => store.saveRating(id, perf, r));
+    if (identical(_newRatings[key], r)) _newRatings.remove(key);
+  }
+
   Future<Room> _startGame({
     required String variant,
     required Identity white,
@@ -579,11 +610,19 @@ class Hub {
     String? invite,
   }) async {
     final perf = ratingKey(variant, speedOf(base, inc));
-    final wr = white.guest ? const Rating() : await store.rating(white.id, perf);
-    final br = black.guest ? const Rating() : await store.rating(black.id, perf);
+    Rating wr = const Rating(), br = const Rating();
+    // Two people who are ready always play. Without an answer from the
+    // database the game does not count for the rating.
+    var known = true;
+    try {
+      [wr, br] = await Future.wait([_rating(white, perf), _rating(black, perf)]);
+    } catch (e) {
+      print('ratings not read: $e');
+      known = false;
+    }
     PlayerInfo info(Identity i, Rating r) => PlayerInfo(i.id, i.name,
         avatar: i.avatar,
-        rating: i.guest ? null : r.shown,
+        rating: i.guest || !known ? null : r.shown,
         provisional: r.provisional,
         guest: i.guest);
     final id = _newId(10);
@@ -596,7 +635,7 @@ class Hub {
       black: info(black, br),
       baseMin: base,
       incSec: inc,
-      rated: rated && !white.guest && !black.guest,
+      rated: rated && known && !white.guest && !black.guest,
       tournament: tournament,
       canTalk: withFriend || (tours[tournament]?.spec.voice ?? false),
       letWatch: letWatch,
@@ -702,11 +741,11 @@ class Hub {
         'white': [rr.$1.shown, w.shown],
         'black': [rr.$2.shown, b.shown],
       };
-      unawaited(_safe(() => store.saveRating(r.whiteId.id, rr.$3, w)));
-      unawaited(_safe(() => store.saveRating(r.blackId.id, rr.$3, b)));
+      unawaited(_saveRating(r.whiteId.id, rr.$3, w));
+      unawaited(_saveRating(r.blackId.id, rr.$3, b));
     }
     if (!aborted && r.started && !(r.whiteId.guest && r.blackId.guest)) {
-      unawaited(_safe(() => store.saveGame(GameRecord(
+      unawaited(_saveGame(GameRecord(
             id: r.id,
             variant: r.rules.id,
             white: r.whiteId.id,
@@ -732,7 +771,7 @@ class Hub {
             blackRatingAfter: (r.ratingChange?['black'] as List?)?[1] as int?,
             whiteTimes: r.thinking[0],
             blackTimes: r.thinking[1],
-          ))));
+          )));
     }
     final t = tours[r.tournament];
     if (t != null && !aborted) {
@@ -752,6 +791,47 @@ class Hub {
       gone?.dispose();
       _roomRatings.remove(r.id);
     });
+  }
+
+  Future<void> _saveGame(GameRecord g) =>
+      _save('game:${g.id}', g.toRow(), () => store.saveGame(g));
+
+  /// A finished game is worth more than one try, also after a restart:
+  /// [data] is kept until the database has it.
+  Future<void> _save(String key, Object data, Future<void> Function() f) async {
+    keeper?.keep('save:$key', jsonEncode(data));
+    for (final wait in const [1, 5, 20, 60, 300, 0]) {
+      try {
+        await f();
+        break;
+      } catch (e) {
+        print('not saved yet: $e');
+        await Future<void>.delayed(Duration(seconds: wait));
+      }
+    }
+    keeper?.keep('save:$key', null);
+  }
+
+  void _restoreSaves() {
+    final k = keeper;
+    if (k == null) return;
+    for (final key in k.saved.keys.where((x) => x.startsWith('save:')).toList()) {
+      final data = k.saved.remove(key);
+      try {
+        final what = key.substring(key.indexOf(':', 5) + 1);
+        if (key.startsWith('save:game:')) {
+          unawaited(_saveGame(GameRecord.fromRow(data as Map<String, dynamic>)));
+        } else {
+          final [id, ...perf] = what.split('|');
+          final n = (data as List).cast<num>();
+          unawaited(_saveRating(id, perf.join('|'),
+              Rating(rating: n[0].toDouble(), deviation: n[1].toDouble(), volatility: n[2].toDouble(), games: n[3].toInt())));
+        }
+      } catch (e) {
+        print('kept result $key not restored: $e');
+        k.keep(key, null);
+      }
+    }
   }
 
   Future<void> _safe(Future<void> Function() f) async {
@@ -851,38 +931,90 @@ class Hub {
   // Tournaments
   // ---------------------------------------------------------------------
 
-  Future<void> refreshTournaments() async {
+  /// Everybody who asks at the same moment waits for the same answer.
+  Future<void> refreshTournaments() =>
+      _reading ??= _readTournaments().whenComplete(() => _reading = null);
+  Future<void>? _reading;
+
+  Future<void> _readTournaments() async {
     try {
-      for (final s in await store.upcomingTournaments()) {
-        tours.putIfAbsent(s.id, () {
-          final t = LiveTournament(s);
-          final before = keeper?.saved.remove('tour:${s.id}');
-          if (before is Map<String, dynamic>) t.restore(before);
-          // The restored games of this tournament go on.
-          for (final r in rooms.values) {
-            if (r.tournament != s.id || r.over) continue;
-            t.playing[r.whiteId.id] = r.id;
-            t.playing[r.blackId.id] = r.id;
-          }
-          return t;
-        });
+      final open = await store.upcomingTournaments();
+      // Cancelled by the host: tell the people who wait for it.
+      final ids = {for (final s in open) s.id};
+      for (final t in tours.values) {
+        if (t.status != TourStatus.waiting || t.busy || ids.contains(t.spec.id)) continue;
+        t.callOff();
+        keeper?.keep('tour:${t.spec.id}', null);
+        _sendTour(t);
       }
+      for (final s in open) {
+        final known = tours[s.id];
+        if (known == null) {
+          tours[s.id] = _newTour(s);
+        } else if (known.status == TourStatus.waiting) {
+          known.spec = s;
+        }
+      }
+      _toursMissing = false;
     } catch (e) {
+      _toursMissing = true;
       print('tournament refresh failed: $e');
+    }
+    _toursRead = DateTime.now();
+  }
+
+  LiveTournament _newTour(TournamentSpec s) =>
+      LiveTournament(s, pause: times.tourPause, patience: times.tourPatience);
+
+  /// Tournaments go on after a restart without waiting for the database: one
+  /// of their games may end before it answers. Comes after the games.
+  void _restoreTours() {
+    final k = keeper;
+    if (k == null) return;
+    for (final key in k.saved.keys.where((x) => x.startsWith('tour:')).toList()) {
+      try {
+        final m = k.saved.remove(key) as Map<String, dynamic>;
+        final t = _newTour(TournamentSpec.fromRow(m['spec'] as Map<String, dynamic>))..restore(m);
+        for (final r in rooms.values) {
+          if (r.tournament == t.spec.id && !r.over) t.resume(r.whiteId.id, r.blackId.id, r.id);
+        }
+        tours[t.spec.id] = t;
+      } catch (e) {
+        print('saved tournament $key not restored: $e');
+        k.keep(key, null);
+      }
     }
   }
 
+  /// The last reading failed: try again soon, not after a minute.
+  bool _toursMissing = false;
+  DateTime _toursRead = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The tournament, also when it was made a moment ago.
+  Future<LiveTournament?> _tour(Object? id) async {
+    if (tours[id] == null && _reading != null) await _reading;
+    if (tours[id] == null &&
+        DateTime.now().difference(_toursRead) > const Duration(seconds: 3)) {
+      await refreshTournaments();
+    }
+    return tours[id];
+  }
+
   Future<String?> _tourJoin(Conn c, Identity who, String id) async {
-    final t = tours[id];
+    final t = await _tour(id);
     if (t == null) return ErrorCode.noSuchTournament;
     if (t.status == TourStatus.finished) return ErrorCode.tournamentClosed;
-    if (t.spec.rated && who.guest) return ErrorCode.needsAccount;
-    if (t.spec.feeUgx > 0 && !await store.isEntered(id, who.id)) {
-      return ErrorCode.needsEntryFee;
+    if (who.guest) return ErrorCode.needsAccount;
+    // Also for free ones: the database keeps the number of players, and
+    // nobody else may win a prize.
+    var rating = t.entrants[who.id]?.rating;
+    if (rating == null) {
+      if (!await store.isEntered(id, who.id)) {
+        return t.spec.feeUgx > 0 ? ErrorCode.needsEntryFee : ErrorCode.notEntered;
+      }
+      rating = (await _rating(who, ratingKey(t.spec.variant, speedOf(t.spec.baseMin, t.spec.incSec)))).shown;
     }
-    final perf = ratingKey(t.spec.variant, speedOf(t.spec.baseMin, t.spec.incSec));
-    final r = who.guest ? const Rating() : await store.rating(who.id, perf);
-    if (!t.join(who.id, who.name, r.shown, DateTime.now())) {
+    if (!t.join(who.id, who.name, rating, DateTime.now())) {
       return ErrorCode.tournamentFull;
     }
     c.watchingTours.add(id);
@@ -900,16 +1032,16 @@ class Hub {
 
   /// Give the final table to the database, which pays the prizes. Safe to
   /// repeat: it pays once.
-  Future<void> _record(LiveTournament t) => _safe(() async {
-        await store.finishTournament(t.spec.id, [
-          for (final s in t.finalPlaces()) TournamentPlace(s.entrant.id, s.rank, s.points)
-        ]);
-        t.recorded = true;
-        keeper?.keep('tour:${t.spec.id}', null);
-      });
+  Future<void> _record(LiveTournament t) async {
+    await store.finishTournament(t.spec.id, [
+      for (final s in t.finalPlaces()) TournamentPlace(s.entrant.id, s.rank, s.points)
+    ]);
+    t.recorded = true;
+    keeper?.keep('tour:${t.spec.id}', null);
+  }
 
-  /// Once a second: pair seekers whose allowed gap has grown, start
-  /// tournament games, finish tournaments, and refresh the event list.
+  /// Once a second: pair seekers whose allowed gap has grown, run the
+  /// tournaments, and refresh the event list.
   Future<void> tick() async {
     _ticks++;
     final now = DateTime.now();
@@ -926,37 +1058,6 @@ class Hub {
         r.sendCount();
       }
     }
-    for (final t in tours.values.toList()) {
-      final before = t.status;
-      final pairs = t.due(now);
-      for (final p in pairs) {
-        if (p.isBye) {
-          t.bye(p.white, now);
-          continue;
-        }
-        final w = t.entrants[p.white]!, b = t.entrants[p.black]!;
-        final room = await _startGame(
-          variant: t.spec.variant,
-          white: Identity(w.id, w.name, guest: w.id.startsWith('g_')),
-          black: Identity(b.id, b.name, guest: b.id.startsWith('g_')),
-          base: t.spec.baseMin,
-          inc: t.spec.incSec,
-          rated: t.spec.rated,
-          tournament: t.spec.id,
-        );
-        t.playing[w.id] = room.id;
-        t.playing[b.id] = room.id;
-      }
-      if (t.shouldFinish(now)) {
-        t.status = TourStatus.finished;
-        unawaited(_record(t));
-      } else if (t.status == TourStatus.finished && !t.recorded && _ticks % 30 == 0) {
-        unawaited(_record(t)); // the database did not answer before
-      } else if (t.recorded && now.difference(t.spec.endsAt) > const Duration(hours: 1)) {
-        tours.remove(t.spec.id);
-      }
-      if (before != t.status || pairs.isNotEmpty) _sendTour(t);
-    }
     if (_ticks % 5 == 0) {
       // Measure each device's network delay (see Room.move).
       final ping = {'t': Msg.lagPing, 'at': now.millisecondsSinceEpoch};
@@ -970,6 +1071,69 @@ class Hub {
         c.send(lobby);
       }
     }
-    if (_ticks % 60 == 0) unawaited(refreshTournaments());
+    if (_ticks % (_toursMissing ? 5 : 60) == 0) unawaited(refreshTournaments());
+    await Future.wait([for (final t in tours.values.toList()) _runTour(t, now)]);
+  }
+
+  /// What one tournament needs now: its start, its next games, its end.
+  Future<void> _runTour(LiveTournament t, DateTime now) async {
+    if (t.busy || now.isBefore(t.spec.startsAt)) return;
+    if (t.recorded) {
+      if (now.difference(t.spec.endsAt) > const Duration(hours: 1)) tours.remove(t.spec.id);
+      return;
+    }
+    t.busy = true;
+    try {
+      var changed = false;
+      if (t.status == TourStatus.waiting) {
+        if (await store.startTournament(t.spec.id)) {
+          t.begin(await store.entered(t.spec.id));
+        } else {
+          t.callOff();
+          keeper?.keep('tour:${t.spec.id}', null);
+        }
+        changed = true;
+      }
+      final pairs = t.due(now);
+      for (final p in pairs) {
+        p.isBye ? t.bye(p.white, now) : t.drawn.add(p);
+      }
+      if (changed || pairs.isNotEmpty) _sendTour(t);
+      final open = t.toOpen(now);
+      await Future.wait([for (final p in open) _startPair(t, p)]);
+      if (open.isNotEmpty) _sendTour(t);
+      if (t.shouldFinish(now)) {
+        t.status = TourStatus.finished;
+        _sendTour(t);
+      }
+      if (t.status == TourStatus.finished && !t.recorded) {
+        await _record(t);
+        _sendTour(t);
+      }
+      t.failures = 0;
+    } catch (e) {
+      // The database did not answer: nothing was changed, so the next try
+      // does the same again.
+      print('tournament ${t.spec.id}: $e');
+      await Future<void>.delayed(Duration(seconds: min(60, 2 << min(t.failures++, 5))));
+    } finally {
+      t.busy = false;
+    }
+  }
+
+  Future<void> _startPair(LiveTournament t, Pairing p) async {
+    Identity who(String id) =>
+        _byUser[id]?.firstOrNull?.who ?? Identity(id, t.entrants[id]!.name);
+    final room = await _startGame(
+      variant: t.spec.variant,
+      white: who(p.white),
+      black: who(p.black!),
+      base: t.spec.baseMin,
+      inc: t.spec.incSec,
+      rated: t.spec.rated,
+      tournament: t.spec.id,
+    );
+    t.drawn.remove(p);
+    t.playing[p.white] = t.playing[p.black!] = room.id;
   }
 }

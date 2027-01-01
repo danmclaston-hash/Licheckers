@@ -8,7 +8,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Part | State |
 |---|---|
 | Play on one phone, against the computer, lessons, puzzles, 9 variants | Works |
-| Online games, ratings, chat, tournaments, accounts, Google sign-in | Works. Three full games were played with a friend on 31 December |
+| Online games, ratings, chat, accounts, Google sign-in | Works. Three full games were played with a friend on 31 December. No rated game between real people yet |
+| Tournaments: enter, share the link, reminders, play, break, final table, cancel | Works with robot players, also with a slow database and a restart in the middle (`tools/rehearsal/run.sh`, 1 January). No event with real people yet |
 | Places: a third board view (village bench, boda stage, veranda at night, study desk) with its own board, pieces, light and sound. Pictures: tools/places | Works. Not yet tried on a cheap phone |
 | My games: games on this device and online games in one list, on every device | Works |
 | Wallet: country code, network, add money, take money out | Works with **pretend money**. Only the network keys are missing |

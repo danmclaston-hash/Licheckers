@@ -54,6 +54,23 @@ class TournamentSpec {
         feeUgx: (r['fee_ugx'] as num?)?.toInt() ?? 0,
         voice: r['voice'] != false,
       );
+
+  /// The same shape as the database row.
+  Map<String, Object?> toRow() => {
+        'id': id,
+        'name': name,
+        'variant': variant,
+        'format': format,
+        'base_min': baseMin,
+        'inc_sec': incSec,
+        'rated': rated,
+        'starts_at': startsAt.toUtc().toIso8601String(),
+        'duration_min': durationMin,
+        'rounds': rounds,
+        'max_players': maxPlayers,
+        'fee_ugx': feeUgx,
+        'voice': voice,
+      };
 }
 
 enum TourStatus { waiting, running, finished }
@@ -61,7 +78,11 @@ enum TourStatus { waiting, running, finished }
 /// A tournament being played right now. The hub calls [due] every second
 /// and starts the games it returns.
 class LiveTournament {
-  final TournamentSpec spec;
+  /// May still change before the start.
+  TournamentSpec spec;
+
+  /// Time for the players to see their result before the next game.
+  final Duration pause;
   TourStatus status = TourStatus.waiting;
   final entrants = <String, Entrant>{};
 
@@ -70,20 +91,59 @@ class LiveTournament {
 
   /// Player id -> the game they are in.
   final playing = <String, String>{};
+
+  /// Drawn, but the game is not open yet.
+  final drawn = <Pairing>[];
   int round = 0;
   DateTime _lastPairing = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// The final table is safely in the database.
   bool recorded = false;
 
-  LiveTournament(this.spec);
+  /// It did not take place (too few players, or the host cancelled it).
+  bool cancelled = false;
+
+  /// The hub is waiting for the database about this tournament. Nothing new
+  /// starts in that time, or a slow answer would make two rounds at once.
+  bool busy = false;
+
+  /// Failed questions in a row: the next try waits longer.
+  int failures = 0;
+
+  /// Swiss: how long a round waits for somebody who should be here (a phone
+  /// that lost the network for a moment must not cost a round).
+  final Duration patience;
+  final expected = <String>{};
+  DateTime? _waitingSince;
+
+  LiveTournament(this.spec, {this.pause = Duration.zero, this.patience = Duration.zero});
+
+  /// [entered]: who the database has on the list (null: not checked). People
+  /// who took their place back do not play.
+  void begin(Set<String>? entered) {
+    if (entered != null) {
+      entrants.removeWhere((id, _) => !entered.contains(id));
+      present.retainAll(entered);
+    }
+    expected
+      ..clear()
+      ..addAll(entered ?? entrants.keys);
+    status = TourStatus.running;
+  }
+
+  void callOff() {
+    status = TourStatus.finished;
+    cancelled = recorded = true;
+  }
 
   /// Everything needed to go on after the server restarts (every new
   /// release restarts it). The games being played are saved by themselves
   /// (Room.save).
   Map<String, Object?> save() => {
+        'spec': spec.toRow(),
         'status': status.name,
         'round': round,
+        'drawn': [for (final p in drawn) [p.white, p.black]],
         'entrants': [
           for (final e in entrants.values)
             [e.id, e.name, e.rating, e.joinedAt,
@@ -103,7 +163,27 @@ class LiveTournament {
                   asWhite: g[2] as bool, endedAt: g[3] as int)
           ]);
     }
+    for (final p in ((m['drawn'] as List?) ?? const []).cast<List<dynamic>>()) {
+      drawn.add(Pairing(p[0] as String, p[1] as String));
+    }
+    expected.addAll(entrants.keys);
   }
+
+  /// A game of this tournament that goes on after a restart.
+  void resume(String white, String black, String game) {
+    playing[white] = playing[black] = game;
+    drawn.removeWhere((p) => p.white == white || p.black == white);
+  }
+
+  /// The drawn games to open now. After a restart they wait a moment for the
+  /// two players to come back.
+  List<Pairing> toOpen(DateTime now) => [
+        for (final p in drawn)
+          if ((present.contains(p.white) && present.contains(p.black)) ||
+              now.difference(_since) >= patience)
+            p
+      ];
+  final _since = DateTime.now();
 
   /// The final places: only players who really played (or had a bye).
   List<Standing> finalPlaces() =>
@@ -117,25 +197,41 @@ class LiveTournament {
     entrants.putIfAbsent(
         id, () => Entrant(id, name, rating, joinedAt: now.millisecondsSinceEpoch));
     present.add(id);
+    expected.add(id);
     return true;
   }
 
-  void leave(String id) => present.remove(id);
+  /// Takes a break, or did not show up.
+  void leave(String id) {
+    present.remove(id);
+    expected.remove(id);
+  }
+
+  /// Saw the result of the last game long enough?
+  bool _rested(Entrant e, DateTime now) =>
+      e.games.isEmpty ||
+      now.millisecondsSinceEpoch - e.games.last.endedAt >= pause.inMilliseconds;
 
   /// Pairings to start now (empty most of the time).
   List<Pairing> due(DateTime now) {
-    if (status == TourStatus.finished) return const [];
-    if (status == TourStatus.waiting) {
-      if (now.isBefore(spec.startsAt)) return const [];
-      status = TourStatus.running;
-    }
+    if (status != TourStatus.running || drawn.isNotEmpty) return const [];
     if (spec.isSwiss) {
       if (playing.isNotEmpty || round >= spec.rounds) return const [];
       final list = [
         for (final e in entrants.values)
           if (present.contains(e.id)) e
       ];
-      if (list.length < 2) return const [];
+      if (list.length < 2 || expected.any((id) => !present.contains(id))) {
+        final since = _waitingSince ??= now;
+        // The first round waits longer: people are still opening the app.
+        final limit = round == 0 ? patience * 3 : patience;
+        if (list.length < 2 || now.difference(since) < limit) return const [];
+      }
+      if (!list.every((e) => _rested(e, now))) return const [];
+      _waitingSince = null;
+      expected
+        ..clear()
+        ..addAll(present);
       round++;
       return swissPairings(list);
     }
@@ -144,7 +240,7 @@ class LiveTournament {
     if (now.difference(_lastPairing) < const Duration(seconds: 3)) return const [];
     final free = [
       for (final id in present)
-        if (!playing.containsKey(id)) entrants[id]!
+        if (!playing.containsKey(id) && _rested(entrants[id]!, now)) entrants[id]!
     ];
     if (free.length < 2) return const [];
     _lastPairing = now;
@@ -173,10 +269,12 @@ class LiveTournament {
   /// Finished when time is up (arena) or all rounds are played (Swiss),
   /// and no game is still running.
   bool shouldFinish(DateTime now) {
-    if (status != TourStatus.running || playing.isNotEmpty) return false;
+    if (status != TourStatus.running || playing.isNotEmpty || drawn.isNotEmpty) return false;
     if (spec.isSwiss) {
+      final since = _waitingSince;
       return round >= spec.rounds ||
-          (now.isAfter(spec.endsAt.add(const Duration(minutes: 30))));
+          // Nobody left to play against.
+          (since != null && now.difference(since) > const Duration(minutes: 10));
     }
     return !now.isBefore(spec.endsAt);
   }
@@ -191,6 +289,9 @@ class LiveTournament {
         'startsAt': spec.startsAt.millisecondsSinceEpoch,
         'endsAt': spec.endsAt.millisecondsSinceEpoch,
         'status': status.name,
+        'cancelled': cancelled,
+        // The final table can be read from the database now.
+        'recorded': recorded,
         'round': round,
         'rounds': spec.rounds,
         'standings': [

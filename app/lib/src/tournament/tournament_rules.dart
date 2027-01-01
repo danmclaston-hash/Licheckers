@@ -40,6 +40,11 @@ const clockRanges = <ClockType, ClockRange>{
   ClockType.classic: ClockRange('Classic', 20, 30, 5, 30),
 };
 
+/// The type of a clock with this many minutes for each player.
+ClockType clockOf(int baseMin) =>
+    clockRanges.entries.lastWhere((e) => baseMin >= e.value.minBase,
+        orElse: () => clockRanges.entries.first).key;
+
 /// "3+2" style label.
 String clockLabel(int baseMin, int incSec) => '$baseMin+$incSec';
 

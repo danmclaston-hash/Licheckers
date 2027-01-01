@@ -616,18 +616,8 @@ class LPt extends L {
   String get createTournament => 'Criar um torneio';
 
   @override
-  String get demoNote =>
-      'Demonstração: torneios de exemplo e ainda sem dinheiro real. O jogo online e os pagamentos chegam com o servidor.';
-
-  @override
-  String get clockTypesTitle => 'Tipos de relógio';
-
-  @override
   String get clockTypesText =>
       'Bullet: 1 a 2 minutos cada, muito rápido.\nBlitz: 3 a 5 minutos cada.\nRápido: 10 a 15 minutos cada.\nClássico: 20 a 30 minutos cada.\n\nUm segundo número como 3+2 quer dizer que se somam 2 segundos depois de cada jogada.';
-
-  @override
-  String get noTournamentsOfType => 'Ainda não há torneios deste tipo.';
 
   @override
   String get yours => 'Seu';
@@ -816,43 +806,7 @@ class LPt extends L {
   }
 
   @override
-  String get secBoard => '6. Tabuleiro e peças';
-
-  @override
-  String get whyOnlyThese => 'Porque só estes?';
-
-  @override
-  String get whyOnlyTheseInfo =>
-      'Todos no torneio jogam no mesmo tabuleiro, para verem sempre bem as casas e as peças. Só oferecemos tabuleiros e peças que passam nos nossos testes de legibilidade. Os patrocinadores nunca podem mudar o tabuleiro.';
-
-  @override
-  String piecesNamed(String name) {
-    return 'Peças $name';
-  }
-
-  @override
-  String get check_whiteOnDark =>
-      'As peças brancas destacam-se das casas escuras';
-
-  @override
-  String get check_blackOnDark =>
-      'As peças pretas destacam-se das casas escuras';
-
-  @override
-  String get check_sidesApart =>
-      'É fácil distinguir as peças brancas das pretas';
-
-  @override
-  String get check_squaresApart =>
-      'É fácil distinguir as casas claras das escuras';
-
-  @override
-  String checkLine(String label, String value, String need) {
-    return '$label ($value : 1, precisa de $need)';
-  }
-
-  @override
-  String get secSponsor => '7. Patrocinador (opcional)';
+  String get secSponsor => '6. Patrocinador (opcional)';
 
   @override
   String get sponsoredTitle => 'Torneios patrocinados';
@@ -944,7 +898,7 @@ class LPt extends L {
   }
 
   @override
-  String get secOptions => '8. Opções';
+  String get secOptions => '7. Opções';
 
   @override
   String get allowVoice => 'Permitir conversa por voz nos jogos';
@@ -1005,9 +959,6 @@ class LPt extends L {
   @override
   String get confirmRules =>
       'Se o torneio for cancelado antes de começar, cada jogador recebe a inscrição de volta e o prémio volta para si. Depois de começar, o prémio fica bloqueado até os vencedores serem pagos.';
-
-  @override
-  String get demoNoMoney => 'Demonstração: ainda não se move dinheiro real.';
 
   @override
   String get p_nameShort => 'Dê um nome ao torneio (3 letras ou mais).';
@@ -1135,31 +1086,13 @@ class LPt extends L {
   }
 
   @override
-  String get joinForFreeQ => 'Entrar grátis?';
-
-  @override
-  String joinForQ(String price) {
-    return 'Entrar por $price?';
-  }
-
-  @override
-  String get refundNote =>
-      'Se o torneio for cancelado antes de começar, recebe a inscrição de volta.';
-
-  @override
   String get created =>
       'Torneio criado. Partilhe o link abaixo para as pessoas entrarem.';
-
-  @override
-  String get logoPending => 'Logótipo à espera de verificação: só você o vê';
 
   @override
   String fromTo(String start, String end, String d) {
     return '$start até $end  ($d)';
   }
-
-  @override
-  String get youreIn => 'Está inscrito';
 
   @override
   String get invitePeople => 'Convidar pessoas';
@@ -1169,7 +1102,7 @@ class LPt extends L {
 
   @override
   String get shareLinkInfo =>
-      'Envie este link pelo WhatsApp ou onde quiser. Quem já tem a app abre este torneio. Os novos têm de se registar primeiro e depois entrar.\n\nO link começa a funcionar quando o jogo online estiver ativo.';
+      'Envie este link no WhatsApp ou em qualquer lugar. Ele abre este torneio. Quem é novo cria uma conta primeiro e depois entra.';
 
   @override
   String get copyLink => 'Copiar link';
@@ -1197,7 +1130,7 @@ class LPt extends L {
 
   @override
   String get arenaShort =>
-      'Arena: entre quando quiser. Jogue o máximo de jogos que puder. Quem tiver mais pontos no fim do relógio vence.';
+      'Arena: jogue quantas partidas puder. Ganha quem tiver mais pontos quando o tempo acabar.';
 
   @override
   String swissShort(int n) {
@@ -1221,28 +1154,6 @@ class LPt extends L {
   String watchDelayed(int n) {
     return 'A transmissão tem $n segundos de atraso.';
   }
-
-  @override
-  String get boardYouPlay => 'O tabuleiro em que vai jogar';
-
-  @override
-  String get sameBoardTitle => 'O mesmo tabuleiro para todos';
-
-  @override
-  String get sameBoardInfo =>
-      'Todos neste torneio veem este tabuleiro e estas peças, para o jogo ser sempre claro. A sua escolha volta quando sair.';
-
-  @override
-  String get yourMoney => 'O seu dinheiro (organizador)';
-
-  @override
-  String get feesSoFar => 'Inscrições até agora';
-
-  @override
-  String get poolLocked => 'Prémio bloqueado';
-
-  @override
-  String get youWouldEnd => 'Ficaria com';
 
   @override
   String get quickEasy => 'Fácil';
@@ -1730,8 +1641,7 @@ class LPt extends L {
   String get errNeedsAccount => 'Entre na conta para fazer isto.';
 
   @override
-  String get errNeedsEntry =>
-      'Inscreva-se primeiro no torneio (separador Torneios).';
+  String get errNeedsEntry => 'Entre no torneio primeiro.';
 
   @override
   String get errTournamentFull => 'O torneio está cheio.';
@@ -1932,16 +1842,10 @@ class LPt extends L {
   String get ledgerSponsor => 'Visual do patrocinador';
 
   @override
-  String get liveTournaments => 'Torneios online';
-
-  @override
   String get signInToEnter => 'Entre para participar';
 
   @override
   String get enterTournament => 'Participar';
-
-  @override
-  String get enterFree => 'Este torneio é grátis. Participar?';
 
   @override
   String enterPays(String amount) {
@@ -1950,9 +1854,6 @@ class LPt extends L {
 
   @override
   String get youAreIn => 'Está inscrito! Volte à hora de início.';
-
-  @override
-  String get readyToPlay => 'Estou aqui, emparelhem-me';
 
   @override
   String get leaveRefund => 'Sair e receber a inscrição';
@@ -1984,10 +1885,6 @@ class LPt extends L {
 
   @override
   String get paidFromWallet => 'Isto é pago agora da sua carteira.';
-
-  @override
-  String get tournamentCreated =>
-      'Torneio criado. Partilhe-o com os jogadores!';
 
   @override
   String get premoveTitle => 'Pré-lance';
@@ -2952,4 +2849,95 @@ class LPt extends L {
 
   @override
   String get place_desk => 'Secretária';
+
+  @override
+  String get tourLate => 'Você ainda pode entrar até a metade do tempo.';
+
+  @override
+  String get tourGone => 'Este torneio não existe.';
+
+  @override
+  String get tourLoadError =>
+      'Não foi possível carregar os torneios. Verifique a sua internet.';
+
+  @override
+  String get tourCalledOff =>
+      'Este torneio não aconteceu. Havia poucos jogadores, ou o organizador o cancelou. Todas as taxas de entrada foram devolvidas.';
+
+  @override
+  String get tourInBefore =>
+      'Você está dentro. Esteja no app no início: as suas partidas abrem sozinhas.';
+
+  @override
+  String get tourStarting => 'Começa em instantes…';
+
+  @override
+  String get tourReady =>
+      'Você está pronto. A sua próxima partida abre sozinha.';
+
+  @override
+  String get tourPlaying => 'A sua partida está em andamento.';
+
+  @override
+  String get tourOpenGame => 'Abrir a minha partida';
+
+  @override
+  String get tourBreak => 'Fazer uma pausa';
+
+  @override
+  String get tourOnBreak =>
+      'Você está em pausa. Não recebe nova partida até voltar.';
+
+  @override
+  String get tourBack => 'Voltei, quero jogar';
+
+  @override
+  String tourPlace(int n) {
+    return 'Você terminou em $nº lugar';
+  }
+
+  @override
+  String get tourFinalTable => 'Tabela final';
+
+  @override
+  String tourWho(int n) {
+    return 'Jogadores inscritos ($n)';
+  }
+
+  @override
+  String tourRound(int n, int m) {
+    return 'Rodada $n de $m';
+  }
+
+  @override
+  String get tourCancel => 'Cancelar o torneio';
+
+  @override
+  String get tourCancelAsk =>
+      'Todos recebem a taxa de volta e uma mensagem. Não dá para desfazer.';
+
+  @override
+  String get tourCancelled => 'O torneio foi cancelado.';
+
+  @override
+  String get tourLeft => 'Você saiu do torneio.';
+
+  @override
+  String get tourLeave => 'Sair do torneio';
+
+  @override
+  String get tourNone => 'Nenhum torneio agora. Crie um e compartilhe o link.';
+
+  @override
+  String get tourOver => 'Torneios terminados';
+
+  @override
+  String get tourNoPrize =>
+      'Sem prêmio em dinheiro. Joga-se pelo primeiro lugar.';
+
+  @override
+  String get tourReturn => 'Voltar ao torneio';
+
+  @override
+  String get tourShut => 'Já não é possível entrar neste torneio.';
 }

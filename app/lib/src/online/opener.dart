@@ -8,13 +8,16 @@ import 'package:licheckers_shared/licheckers_shared.dart';
 import '../i18n.dart';
 import '../push/push.dart';
 import '../settings.dart';
+import 'account.dart';
 import 'client.dart';
 import 'invite_screen.dart';
 import 'online_providers.dart';
 import 'online_screens.dart';
+import 'online_tournaments.dart';
+import 'tournament_page.dart' show pendingTournamentKey;
 
 /// Opens what comes from outside, over any page: a game that starts, a
-/// friend's link (?c=CODE), a game to watch (?w=GAME), and the call "your
+/// friend's link (?c=CODE), a game to watch (?w=GAME), a tournament (?t=ID), and the call "your
 /// friend is here" from the server or from a notification.
 class OnlineGameOpener extends ConsumerStatefulWidget {
   final Widget child;
@@ -32,7 +35,7 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
   OnlineClient? _client;
 
   /// From the address of the page; used once.
-  String? _invite, _watch;
+  String? _invite, _watch, _tour;
 
   /// "Something is waiting for me online": a game or a link that was open
   /// when the app closed. Then the app connects by itself at the start.
@@ -45,10 +48,13 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
     String? id(String? s) => s != null && RegExp(r'^[A-Za-z0-9]{4,12}$').hasMatch(s) ? s : null;
     _invite = id(q['c']) ?? id(_inviteOf(q['open'] ?? ''));
     _watch = id(q['w']);
+    _tour = id(q['t']) ?? id(_tourOf(q['open'] ?? ''));
     _push = pushArrived.listen((open) {
       _client?.wake();
       final code = _inviteOf(open);
       if (code != null) _openInvite(code);
+      final tour = _tourOf(open);
+      if (tour != null) _openTour(tour);
     });
     _life = AppLifecycleListener(onResume: () => _client?.wake());
   }
@@ -56,6 +62,19 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
   /// A notification about a link says "invite-CODE".
   static String? _inviteOf(String open) =>
       open.startsWith('invite-') ? open.substring('invite-'.length) : null;
+
+  /// A notification about a tournament says "tour-ID".
+  static String? _tourOf(String open) =>
+      open.startsWith('tour-') ? open.substring('tour-'.length) : null;
+
+  void _openTour(String id) {
+    final nav = widget.navigator.currentState;
+    if (nav == null) return;
+    // Not in the middle of a game: it opens by itself when the game is over.
+    if (_client?.games.values.any((g) => !g.spectating && g.result == GameResult.ongoing) ?? false) return;
+    nav.popUntil((r) => r.isFirst);
+    openTournament(nav, id);
+  }
 
   void _openInvite(String code) {
     if (_client?.isIn(code) ?? false) return;
@@ -84,15 +103,19 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
       ..add(c.messages.where((m) => m['t'] == Msg.error && m['for'] == Msg.watch).listen((m) {
         if (mounted) _say(SnackBar(content: Text(onlineError(context.l, m['code'] as String))));
       }));
-    if (_invite == null && _watch == null &&
-        !(ref.read(prefsProvider).getBool(_backKey) ?? false)) {
+    // Signing in with Google left the page of a tournament: go back to it.
+    final prefs = ref.read(prefsProvider);
+    if (ref.read(accountProvider) != null) _tour ??= prefs.getString(pendingTournamentKey);
+    if (_invite == null && _watch == null && _tour == null &&
+        !(prefs.getBool(_backKey) ?? false)) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !identical(c, _client)) return;
       c.connect();
-      final (invite, watch) = (_invite, _watch);
-      _invite = _watch = null;
+      final (invite, watch, tour) = (_invite, _watch, _tour);
+      _invite = _watch = _tour = null;
+      if (tour != null) _openTour(tour);
       if (invite != null) _openInvite(invite);
       if (watch != null) c.watch(watch);
     });

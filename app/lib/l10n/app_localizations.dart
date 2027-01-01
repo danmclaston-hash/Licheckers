@@ -1178,29 +1178,11 @@ abstract class L {
   /// **'Create a tournament'**
   String get createTournament;
 
-  /// No description provided for @demoNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo: sample tournaments and no real money yet. Online play and payments come with the server.'**
-  String get demoNote;
-
-  /// No description provided for @clockTypesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clock types'**
-  String get clockTypesTitle;
-
   /// No description provided for @clockTypesText.
   ///
   /// In en, this message translates to:
   /// **'Bullet: 1 to 2 minutes each, very fast.\nBlitz: 3 to 5 minutes each.\nRapid: 10 to 15 minutes each.\nClassic: 20 to 30 minutes each.\n\nA second number like 3+2 means 2 seconds are added after every move.'**
   String get clockTypesText;
-
-  /// No description provided for @noTournamentsOfType.
-  ///
-  /// In en, this message translates to:
-  /// **'No tournaments of this type yet.'**
-  String get noTournamentsOfType;
 
   /// No description provided for @yours.
   ///
@@ -1508,64 +1490,10 @@ abstract class L {
   /// **'You break even at {n} players. Below that you lose part of the pool.'**
   String breakEven(int n);
 
-  /// No description provided for @secBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'6. Board and pieces'**
-  String get secBoard;
-
-  /// No description provided for @whyOnlyThese.
-  ///
-  /// In en, this message translates to:
-  /// **'Why only these?'**
-  String get whyOnlyThese;
-
-  /// No description provided for @whyOnlyTheseInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone in the tournament plays on the same board, so players can always see the squares and pieces clearly. Only boards and pieces that pass our readability tests are offered. Sponsors can never change the board.'**
-  String get whyOnlyTheseInfo;
-
-  /// No description provided for @piecesNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} pieces'**
-  String piecesNamed(String name);
-
-  /// No description provided for @check_whiteOnDark.
-  ///
-  /// In en, this message translates to:
-  /// **'White pieces stand out from the dark squares'**
-  String get check_whiteOnDark;
-
-  /// No description provided for @check_blackOnDark.
-  ///
-  /// In en, this message translates to:
-  /// **'Black pieces stand out from the dark squares'**
-  String get check_blackOnDark;
-
-  /// No description provided for @check_sidesApart.
-  ///
-  /// In en, this message translates to:
-  /// **'White and black pieces are easy to tell apart'**
-  String get check_sidesApart;
-
-  /// No description provided for @check_squaresApart.
-  ///
-  /// In en, this message translates to:
-  /// **'Light and dark squares are easy to tell apart'**
-  String get check_squaresApart;
-
-  /// No description provided for @checkLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{label} ({value} : 1, needs {need})'**
-  String checkLine(String label, String value, String need);
-
   /// No description provided for @secSponsor.
   ///
   /// In en, this message translates to:
-  /// **'7. Sponsor (optional)'**
+  /// **'6. Sponsor (optional)'**
   String get secSponsor;
 
   /// No description provided for @sponsoredTitle.
@@ -1715,7 +1643,7 @@ abstract class L {
   /// No description provided for @secOptions.
   ///
   /// In en, this message translates to:
-  /// **'8. Options'**
+  /// **'7. Options'**
   String get secOptions;
 
   /// No description provided for @allowVoice.
@@ -1807,12 +1735,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'If the tournament is cancelled before it starts, every player gets their entry fee back and your prize pool returns to you. Once it starts, the prize pool stays locked until the winners are paid.'**
   String get confirmRules;
-
-  /// No description provided for @demoNoMoney.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo: no real money moves yet.'**
-  String get demoNoMoney;
 
   /// No description provided for @p_nameShort.
   ///
@@ -2000,47 +1922,17 @@ abstract class L {
   /// **'Join for {price}'**
   String joinFor(String price);
 
-  /// No description provided for @joinForFreeQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Join for free?'**
-  String get joinForFreeQ;
-
-  /// No description provided for @joinForQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Join for {price}?'**
-  String joinForQ(String price);
-
-  /// No description provided for @refundNote.
-  ///
-  /// In en, this message translates to:
-  /// **'If the tournament is cancelled before it starts, you get your entry fee back.'**
-  String get refundNote;
-
   /// No description provided for @created.
   ///
   /// In en, this message translates to:
   /// **'Tournament created. Share the link below so people can join.'**
   String get created;
 
-  /// No description provided for @logoPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Logo waiting for safety check: only you can see it'**
-  String get logoPending;
-
   /// No description provided for @fromTo.
   ///
   /// In en, this message translates to:
   /// **'{start} to {end}  ({d})'**
   String fromTo(String start, String end, String d);
-
-  /// No description provided for @youreIn.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re in'**
-  String get youreIn;
 
   /// No description provided for @invitePeople.
   ///
@@ -2057,7 +1949,7 @@ abstract class L {
   /// No description provided for @shareLinkInfo.
   ///
   /// In en, this message translates to:
-  /// **'Send this link on WhatsApp or anywhere. People who already have the app open this tournament. New people are asked to sign up first, then join.\n\nThe link starts working when online play is live.'**
+  /// **'Send this link on WhatsApp or anywhere. It opens this tournament. New people make an account first, then they enter.'**
   String get shareLinkInfo;
 
   /// No description provided for @copyLink.
@@ -2105,7 +1997,7 @@ abstract class L {
   /// No description provided for @arenaShort.
   ///
   /// In en, this message translates to:
-  /// **'Arena: join any time. Play as many games as you can. Most points when the clock ends wins.'**
+  /// **'Arena: play as many games as you can. Most points when the clock ends wins.'**
   String get arenaShort;
 
   /// No description provided for @swissShort.
@@ -2143,48 +2035,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Live watching is {n} seconds late.'**
   String watchDelayed(int n);
-
-  /// No description provided for @boardYouPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'The board you will play on'**
-  String get boardYouPlay;
-
-  /// No description provided for @sameBoardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Same board for everyone'**
-  String get sameBoardTitle;
-
-  /// No description provided for @sameBoardInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone in this tournament sees this board and these pieces, so the game is always clear. Your own board choice returns when you leave.'**
-  String get sameBoardInfo;
-
-  /// No description provided for @yourMoney.
-  ///
-  /// In en, this message translates to:
-  /// **'Your money (host)'**
-  String get yourMoney;
-
-  /// No description provided for @feesSoFar.
-  ///
-  /// In en, this message translates to:
-  /// **'Entry fees so far'**
-  String get feesSoFar;
-
-  /// No description provided for @poolLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Prize pool locked'**
-  String get poolLocked;
-
-  /// No description provided for @youWouldEnd.
-  ///
-  /// In en, this message translates to:
-  /// **'You would end with'**
-  String get youWouldEnd;
 
   /// No description provided for @quickEasy.
   ///
@@ -3053,7 +2903,7 @@ abstract class L {
   /// No description provided for @errNeedsEntry.
   ///
   /// In en, this message translates to:
-  /// **'Enter the tournament first (Tournaments tab).'**
+  /// **'Enter the tournament first.'**
   String get errNeedsEntry;
 
   /// No description provided for @errTournamentFull.
@@ -3434,12 +3284,6 @@ abstract class L {
   /// **'Sponsor look'**
   String get ledgerSponsor;
 
-  /// No description provided for @liveTournaments.
-  ///
-  /// In en, this message translates to:
-  /// **'Online tournaments'**
-  String get liveTournaments;
-
   /// No description provided for @signInToEnter.
   ///
   /// In en, this message translates to:
@@ -3452,12 +3296,6 @@ abstract class L {
   /// **'Enter'**
   String get enterTournament;
 
-  /// No description provided for @enterFree.
-  ///
-  /// In en, this message translates to:
-  /// **'This tournament is free. Enter?'**
-  String get enterFree;
-
   /// No description provided for @enterPays.
   ///
   /// In en, this message translates to:
@@ -3469,12 +3307,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'You are in! Come back at the start time.'**
   String get youAreIn;
-
-  /// No description provided for @readyToPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m here, pair me'**
-  String get readyToPlay;
 
   /// No description provided for @leaveRefund.
   ///
@@ -3517,12 +3349,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'This is paid from your wallet now.'**
   String get paidFromWallet;
-
-  /// No description provided for @tournamentCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Tournament created. Share it with players!'**
-  String get tournamentCreated;
 
   /// No description provided for @premoveTitle.
   ///
@@ -5185,6 +5011,162 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Study desk'**
   String get place_desk;
+
+  /// No description provided for @tourLate.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still enter until half of the time is over.'**
+  String get tourLate;
+
+  /// No description provided for @tourGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This tournament does not exist.'**
+  String get tourGone;
+
+  /// No description provided for @tourLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load the tournaments. Check your internet.'**
+  String get tourLoadError;
+
+  /// No description provided for @tourCalledOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This tournament did not take place. There were too few players, or the host cancelled it. Every entry fee was given back.'**
+  String get tourCalledOff;
+
+  /// No description provided for @tourInBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in. Be in the app at the start: your games open by themselves.'**
+  String get tourInBefore;
+
+  /// No description provided for @tourStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'It starts in a moment…'**
+  String get tourStarting;
+
+  /// No description provided for @tourReady.
+  ///
+  /// In en, this message translates to:
+  /// **'You are ready. Your next game opens by itself.'**
+  String get tourReady;
+
+  /// No description provided for @tourPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game is being played now.'**
+  String get tourPlaying;
+
+  /// No description provided for @tourOpenGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my game'**
+  String get tourOpenGame;
+
+  /// No description provided for @tourBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break'**
+  String get tourBreak;
+
+  /// No description provided for @tourOnBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on a break. You get no new game until you come back.'**
+  String get tourOnBreak;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I am back, pair me'**
+  String get tourBack;
+
+  /// No description provided for @tourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished in place {n}'**
+  String tourPlace(int n);
+
+  /// No description provided for @tourFinalTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Final table'**
+  String get tourFinalTable;
+
+  /// No description provided for @tourWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Players who entered ({n})'**
+  String tourWho(int n);
+
+  /// No description provided for @tourRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n} of {m}'**
+  String tourRound(int n, int m);
+
+  /// No description provided for @tourCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the tournament'**
+  String get tourCancel;
+
+  /// No description provided for @tourCancelAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody gets their entry fee back and a message. You cannot undo this.'**
+  String get tourCancelAsk;
+
+  /// No description provided for @tourCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The tournament is cancelled.'**
+  String get tourCancelled;
+
+  /// No description provided for @tourLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the tournament.'**
+  String get tourLeft;
+
+  /// No description provided for @tourLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the tournament'**
+  String get tourLeave;
+
+  /// No description provided for @tourNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tournaments now. Create one and share its link.'**
+  String get tourNone;
+
+  /// No description provided for @tourOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished tournaments'**
+  String get tourOver;
+
+  /// No description provided for @tourNoPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'No prize money. You play for the first place.'**
+  String get tourNoPrize;
+
+  /// No description provided for @tourReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the tournament'**
+  String get tourReturn;
+
+  /// No description provided for @tourShut.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot enter this tournament any more.'**
+  String get tourShut;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

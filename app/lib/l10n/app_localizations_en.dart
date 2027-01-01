@@ -615,18 +615,8 @@ class LEn extends L {
   String get createTournament => 'Create a tournament';
 
   @override
-  String get demoNote =>
-      'Demo: sample tournaments and no real money yet. Online play and payments come with the server.';
-
-  @override
-  String get clockTypesTitle => 'Clock types';
-
-  @override
   String get clockTypesText =>
       'Bullet: 1 to 2 minutes each, very fast.\nBlitz: 3 to 5 minutes each.\nRapid: 10 to 15 minutes each.\nClassic: 20 to 30 minutes each.\n\nA second number like 3+2 means 2 seconds are added after every move.';
-
-  @override
-  String get noTournamentsOfType => 'No tournaments of this type yet.';
 
   @override
   String get yours => 'Yours';
@@ -815,43 +805,7 @@ class LEn extends L {
   }
 
   @override
-  String get secBoard => '6. Board and pieces';
-
-  @override
-  String get whyOnlyThese => 'Why only these?';
-
-  @override
-  String get whyOnlyTheseInfo =>
-      'Everyone in the tournament plays on the same board, so players can always see the squares and pieces clearly. Only boards and pieces that pass our readability tests are offered. Sponsors can never change the board.';
-
-  @override
-  String piecesNamed(String name) {
-    return '$name pieces';
-  }
-
-  @override
-  String get check_whiteOnDark =>
-      'White pieces stand out from the dark squares';
-
-  @override
-  String get check_blackOnDark =>
-      'Black pieces stand out from the dark squares';
-
-  @override
-  String get check_sidesApart =>
-      'White and black pieces are easy to tell apart';
-
-  @override
-  String get check_squaresApart =>
-      'Light and dark squares are easy to tell apart';
-
-  @override
-  String checkLine(String label, String value, String need) {
-    return '$label ($value : 1, needs $need)';
-  }
-
-  @override
-  String get secSponsor => '7. Sponsor (optional)';
+  String get secSponsor => '6. Sponsor (optional)';
 
   @override
   String get sponsoredTitle => 'Sponsored tournaments';
@@ -943,7 +897,7 @@ class LEn extends L {
   }
 
   @override
-  String get secOptions => '8. Options';
+  String get secOptions => '7. Options';
 
   @override
   String get allowVoice => 'Allow voice chat in games';
@@ -1003,9 +957,6 @@ class LEn extends L {
   @override
   String get confirmRules =>
       'If the tournament is cancelled before it starts, every player gets their entry fee back and your prize pool returns to you. Once it starts, the prize pool stays locked until the winners are paid.';
-
-  @override
-  String get demoNoMoney => 'Demo: no real money moves yet.';
 
   @override
   String get p_nameShort => 'Give the tournament a name (3+ letters).';
@@ -1130,32 +1081,13 @@ class LEn extends L {
   }
 
   @override
-  String get joinForFreeQ => 'Join for free?';
-
-  @override
-  String joinForQ(String price) {
-    return 'Join for $price?';
-  }
-
-  @override
-  String get refundNote =>
-      'If the tournament is cancelled before it starts, you get your entry fee back.';
-
-  @override
   String get created =>
       'Tournament created. Share the link below so people can join.';
-
-  @override
-  String get logoPending =>
-      'Logo waiting for safety check: only you can see it';
 
   @override
   String fromTo(String start, String end, String d) {
     return '$start to $end  ($d)';
   }
-
-  @override
-  String get youreIn => 'You\'re in';
 
   @override
   String get invitePeople => 'Invite people';
@@ -1165,7 +1097,7 @@ class LEn extends L {
 
   @override
   String get shareLinkInfo =>
-      'Send this link on WhatsApp or anywhere. People who already have the app open this tournament. New people are asked to sign up first, then join.\n\nThe link starts working when online play is live.';
+      'Send this link on WhatsApp or anywhere. It opens this tournament. New people make an account first, then they enter.';
 
   @override
   String get copyLink => 'Copy link';
@@ -1193,7 +1125,7 @@ class LEn extends L {
 
   @override
   String get arenaShort =>
-      'Arena: join any time. Play as many games as you can. Most points when the clock ends wins.';
+      'Arena: play as many games as you can. Most points when the clock ends wins.';
 
   @override
   String swissShort(int n) {
@@ -1216,28 +1148,6 @@ class LEn extends L {
   String watchDelayed(int n) {
     return 'Live watching is $n seconds late.';
   }
-
-  @override
-  String get boardYouPlay => 'The board you will play on';
-
-  @override
-  String get sameBoardTitle => 'Same board for everyone';
-
-  @override
-  String get sameBoardInfo =>
-      'Everyone in this tournament sees this board and these pieces, so the game is always clear. Your own board choice returns when you leave.';
-
-  @override
-  String get yourMoney => 'Your money (host)';
-
-  @override
-  String get feesSoFar => 'Entry fees so far';
-
-  @override
-  String get poolLocked => 'Prize pool locked';
-
-  @override
-  String get youWouldEnd => 'You would end with';
 
   @override
   String get quickEasy => 'Easy';
@@ -1724,7 +1634,7 @@ class LEn extends L {
   String get errNeedsAccount => 'Sign in to do this.';
 
   @override
-  String get errNeedsEntry => 'Enter the tournament first (Tournaments tab).';
+  String get errNeedsEntry => 'Enter the tournament first.';
 
   @override
   String get errTournamentFull => 'The tournament is full.';
@@ -1924,16 +1834,10 @@ class LEn extends L {
   String get ledgerSponsor => 'Sponsor look';
 
   @override
-  String get liveTournaments => 'Online tournaments';
-
-  @override
   String get signInToEnter => 'Sign in to enter';
 
   @override
   String get enterTournament => 'Enter';
-
-  @override
-  String get enterFree => 'This tournament is free. Enter?';
 
   @override
   String enterPays(String amount) {
@@ -1942,9 +1846,6 @@ class LEn extends L {
 
   @override
   String get youAreIn => 'You are in! Come back at the start time.';
-
-  @override
-  String get readyToPlay => 'I\'m here, pair me';
 
   @override
   String get leaveRefund => 'Leave and get my entry fee back';
@@ -1976,9 +1877,6 @@ class LEn extends L {
 
   @override
   String get paidFromWallet => 'This is paid from your wallet now.';
-
-  @override
-  String get tournamentCreated => 'Tournament created. Share it with players!';
 
   @override
   String get premoveTitle => 'Premove';
@@ -2938,4 +2836,93 @@ class LEn extends L {
 
   @override
   String get place_desk => 'Study desk';
+
+  @override
+  String get tourLate => 'You can still enter until half of the time is over.';
+
+  @override
+  String get tourGone => 'This tournament does not exist.';
+
+  @override
+  String get tourLoadError =>
+      'We could not load the tournaments. Check your internet.';
+
+  @override
+  String get tourCalledOff =>
+      'This tournament did not take place. There were too few players, or the host cancelled it. Every entry fee was given back.';
+
+  @override
+  String get tourInBefore =>
+      'You are in. Be in the app at the start: your games open by themselves.';
+
+  @override
+  String get tourStarting => 'It starts in a moment…';
+
+  @override
+  String get tourReady => 'You are ready. Your next game opens by itself.';
+
+  @override
+  String get tourPlaying => 'Your game is being played now.';
+
+  @override
+  String get tourOpenGame => 'Open my game';
+
+  @override
+  String get tourBreak => 'Take a break';
+
+  @override
+  String get tourOnBreak =>
+      'You are on a break. You get no new game until you come back.';
+
+  @override
+  String get tourBack => 'I am back, pair me';
+
+  @override
+  String tourPlace(int n) {
+    return 'You finished in place $n';
+  }
+
+  @override
+  String get tourFinalTable => 'Final table';
+
+  @override
+  String tourWho(int n) {
+    return 'Players who entered ($n)';
+  }
+
+  @override
+  String tourRound(int n, int m) {
+    return 'Round $n of $m';
+  }
+
+  @override
+  String get tourCancel => 'Cancel the tournament';
+
+  @override
+  String get tourCancelAsk =>
+      'Everybody gets their entry fee back and a message. You cannot undo this.';
+
+  @override
+  String get tourCancelled => 'The tournament is cancelled.';
+
+  @override
+  String get tourLeft => 'You left the tournament.';
+
+  @override
+  String get tourLeave => 'Leave the tournament';
+
+  @override
+  String get tourNone => 'No tournaments now. Create one and share its link.';
+
+  @override
+  String get tourOver => 'Finished tournaments';
+
+  @override
+  String get tourNoPrize => 'No prize money. You play for the first place.';
+
+  @override
+  String get tourReturn => 'Back to the tournament';
+
+  @override
+  String get tourShut => 'You cannot enter this tournament any more.';
 }

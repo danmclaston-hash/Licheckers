@@ -225,6 +225,11 @@ class OnlineClient extends ChangeNotifier {
         if (m['played'] == true) starting = m['code'] as String?;
       case Msg.gameState || Msg.tvGame:
         _gameState(m);
+      case Msg.error when _waits(m):
+        break;
+      case Msg.tourState:
+        final t = m['tour'] as Map;
+        if (t['status'] == 'finished') _resend.remove('tour:${t['id']}');
       case Msg.error:
         error = m['code'] as String?;
         if (m['for'] == Msg.watch) {
@@ -243,6 +248,28 @@ class OnlineClient extends ChangeNotifier {
         if (g != null) g.handle(m);
     }
     notifyListeners();
+  }
+
+  /// Answers about a tournament or a planned game. The server's database did
+  /// not answer: ask again soon. Refused: the page shows why (it listens to
+  /// [messages]), and we stop asking.
+  bool _waits(Map<String, dynamic> m) {
+    final key = switch (m['for']) {
+      Msg.tourJoin || Msg.tourWatch => 'tour:${m['id']}',
+      Msg.matchReady => 'match',
+      _ => null,
+    };
+    if (key == null) return false;
+    if (m['code'] == ErrorCode.busy || m['code'] == ErrorCode.tooFast) {
+      Timer(const Duration(seconds: 3), () {
+        final again = _resend[key];
+        if (again != null) send(again);
+      });
+      return true;
+    }
+    if (key == 'match') return false;
+    _resend.remove(key);
+    return true;
   }
 
   void _invite(Map<String, dynamic> m) {
@@ -362,20 +389,25 @@ class OnlineClient extends ChangeNotifier {
   void askLive({String? variant, String? tour}) =>
       send({'t': Msg.live, 'variant': ?variant, 'tour': ?tour});
 
+  /// Follow the table. Somebody who is ready to play stays ready.
   void watchTournament(String id) {
+    connect();
     final msg = {'t': Msg.tourWatch, 'id': id};
-    _resend['tour:$id'] = msg;
+    if (_resend['tour:$id']?['t'] != Msg.tourJoin) _resend['tour:$id'] = msg;
     send(msg);
   }
 
+  /// Ready for the next game, also after the connection was lost.
   void joinTournament(String id) {
+    connect();
     final msg = {'t': Msg.tourJoin, 'id': id};
     _resend['tour:$id'] = msg;
     send(msg);
   }
 
+  /// No new games for now; the table stays visible.
   void leaveTournament(String id) {
-    _resend.remove('tour:$id');
+    _resend['tour:$id'] = {'t': Msg.tourWatch, 'id': id};
     send({'t': Msg.tourLeave, 'id': id});
   }
 

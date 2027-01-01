@@ -109,13 +109,6 @@ String logoErrorText(L l, LogoError e) => switch (e.issue) {
       LogoIssue.notPicture => l.e_notPicture,
     };
 
-String checkText(L l, CheckKind k) => switch (k) {
-      CheckKind.whiteOnDark => l.check_whiteOnDark,
-      CheckKind.blackOnDark => l.check_blackOnDark,
-      CheckKind.sidesApart => l.check_sidesApart,
-      CheckKind.squaresApart => l.check_squaresApart,
-    };
-
 String splitName(L l, String key) => switch (key) {
       'Winner takes all' => l.split_winner,
       'Top 3' => l.split_top3,
@@ -178,34 +171,6 @@ class BoardPreview extends StatelessWidget {
     );
   }
 }
-
-/// Ticks and crosses for the readability tests.
-class ChecksList extends StatelessWidget {
-  final List<Check> checks;
-  const ChecksList(this.checks, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Column(children: [
-      for (final c in checks)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(c.ok ? Icons.check_circle : Icons.cancel,
-                size: 18, color: c.ok ? Colors.green : t.colorScheme.error),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Text(
-                    context.l.checkLine(checkText(context.l, c.kind),
-                        c.value.toStringAsFixed(1), c.need.toStringAsFixed(1)),
-                    style: t.textTheme.bodySmall)),
-          ]),
-        ),
-    ]);
-  }
-}
-
 
 /// A sponsor-coloured version of the app look, only for the tournament's own
 /// screens. The board is drawn from its own theme, so it is never affected.

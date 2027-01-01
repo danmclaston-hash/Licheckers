@@ -16,3 +16,4 @@ psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/players_test.sql
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/social_test.sql
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/profile_test.sql
 psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/guest_numbers_test.sql
+psql $1 -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/tournament_test.sql

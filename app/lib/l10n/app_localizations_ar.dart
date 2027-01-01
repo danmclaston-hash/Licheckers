@@ -614,18 +614,8 @@ class LAr extends L {
   String get createTournament => 'أنشئ بطولة';
 
   @override
-  String get demoNote =>
-      'تجربة: بطولات للعرض ولا أموال حقيقية بعد. اللعب عبر الإنترنت والدفع سيأتيان مع الخادم.';
-
-  @override
-  String get clockTypesTitle => 'أنواع الساعة';
-
-  @override
   String get clockTypesText =>
       'رصاصة: من 1 إلى 2 دقيقة لكل لاعب، سريعة جدًا.\nخاطفة: من 3 إلى 5 دقائق لكل لاعب.\nسريعة: من 10 إلى 15 دقيقة لكل لاعب.\nكلاسيكية: من 20 إلى 30 دقيقة لكل لاعب.\n\nالرقم الثاني مثل 3+2 يعني إضافة ثانيتين بعد كل حركة.';
-
-  @override
-  String get noTournamentsOfType => 'لا توجد بطولات من هذا النوع بعد.';
 
   @override
   String get yours => 'لك';
@@ -814,39 +804,7 @@ class LAr extends L {
   }
 
   @override
-  String get secBoard => '6. الرقعة والقطع';
-
-  @override
-  String get whyOnlyThese => 'لماذا هذه فقط؟';
-
-  @override
-  String get whyOnlyTheseInfo =>
-      'يلعب الجميع في البطولة على الرقعة نفسها، حتى يرى اللاعبون المربعات والقطع بوضوح دائمًا. نعرض فقط الرقع والقطع التي تنجح في اختبارات الوضوح. لا يستطيع الرعاة تغيير الرقعة أبدًا.';
-
-  @override
-  String piecesNamed(String name) {
-    return 'قطع $name';
-  }
-
-  @override
-  String get check_whiteOnDark => 'القطع البيضاء واضحة على المربعات الداكنة';
-
-  @override
-  String get check_blackOnDark => 'القطع السوداء واضحة على المربعات الداكنة';
-
-  @override
-  String get check_sidesApart => 'يسهل التمييز بين القطع البيضاء والسوداء';
-
-  @override
-  String get check_squaresApart => 'يسهل التمييز بين المربعات الفاتحة والداكنة';
-
-  @override
-  String checkLine(String label, String value, String need) {
-    return '$label ($value : 1، المطلوب $need)';
-  }
-
-  @override
-  String get secSponsor => '7. الراعي (اختياري)';
+  String get secSponsor => '6. الراعي (اختياري)';
 
   @override
   String get sponsoredTitle => 'البطولات المرعيّة';
@@ -938,7 +896,7 @@ class LAr extends L {
   }
 
   @override
-  String get secOptions => '8. خيارات';
+  String get secOptions => '7. خيارات';
 
   @override
   String get allowVoice => 'السماح بالدردشة الصوتية في المباريات';
@@ -998,9 +956,6 @@ class LAr extends L {
   @override
   String get confirmRules =>
       'إذا أُلغيت البطولة قبل أن تبدأ، يسترد كل لاعب رسوم دخوله وتعود إليك الجوائز. بعد أن تبدأ، تبقى الجوائز محجوزة حتى يُدفع للفائزين.';
-
-  @override
-  String get demoNoMoney => 'تجربة: لا تتحرك أموال حقيقية بعد.';
 
   @override
   String get p_nameShort => 'أعطِ البطولة اسمًا (3 أحرف أو أكثر).';
@@ -1125,29 +1080,12 @@ class LAr extends L {
   }
 
   @override
-  String get joinForFreeQ => 'الانضمام مجانًا؟';
-
-  @override
-  String joinForQ(String price) {
-    return 'الانضمام مقابل $price؟';
-  }
-
-  @override
-  String get refundNote => 'إذا أُلغيت البطولة قبل أن تبدأ تسترد رسوم دخولك.';
-
-  @override
   String get created => 'تم إنشاء البطولة. شارك الرابط أدناه لينضم الناس.';
-
-  @override
-  String get logoPending => 'الشعار بانتظار مراجعة الأمان: تراه أنت فقط';
 
   @override
   String fromTo(String start, String end, String d) {
     return '$start إلى $end  ($d)';
   }
-
-  @override
-  String get youreIn => 'أنت منضم';
 
   @override
   String get invitePeople => 'ادعُ الناس';
@@ -1157,7 +1095,7 @@ class LAr extends L {
 
   @override
   String get shareLinkInfo =>
-      'أرسل هذا الرابط عبر واتساب أو أي مكان. من لديه التطبيق يفتح هذه البطولة. يُطلب من الجدد التسجيل أولًا ثم الانضمام.\n\nيبدأ الرابط بالعمل عندما يصبح اللعب عبر الإنترنت متاحًا.';
+      'أرسل هذا الرابط عبر واتساب أو أي مكان. يفتح هذه البطولة. الأشخاص الجدد ينشئون حسابًا أولًا ثم يدخلون.';
 
   @override
   String get copyLink => 'انسخ الرابط';
@@ -1185,7 +1123,7 @@ class LAr extends L {
 
   @override
   String get arenaShort =>
-      'الحلبة: انضم في أي وقت. العب أكبر عدد ممكن من المباريات. صاحب أكثر النقاط عند انتهاء الوقت يفوز.';
+      'أرينا: العب أكبر عدد ممكن من المباريات. الأكثر نقاطًا عند انتهاء الوقت يفوز.';
 
   @override
   String swissShort(int n) {
@@ -1208,28 +1146,6 @@ class LAr extends L {
   String watchDelayed(int n) {
     return 'المشاهدة المباشرة متأخرة $n ثانية.';
   }
-
-  @override
-  String get boardYouPlay => 'الرقعة التي ستلعب عليها';
-
-  @override
-  String get sameBoardTitle => 'رقعة واحدة للجميع';
-
-  @override
-  String get sameBoardInfo =>
-      'يرى الجميع في هذه البطولة هذه الرقعة وهذه القطع، لتبقى اللعبة واضحة دائمًا. يعود اختيارك الخاص عندما تغادر.';
-
-  @override
-  String get yourMoney => 'أموالك (المنظِّم)';
-
-  @override
-  String get feesSoFar => 'رسوم الدخول حتى الآن';
-
-  @override
-  String get poolLocked => 'الجوائز المحجوزة';
-
-  @override
-  String get youWouldEnd => 'سيتبقى لك';
 
   @override
   String get quickEasy => 'سهل';
@@ -1719,7 +1635,7 @@ class LAr extends L {
   String get errNeedsAccount => 'سجّل الدخول للقيام بذلك.';
 
   @override
-  String get errNeedsEntry => 'سجّل في البطولة أولًا (تبويب البطولات).';
+  String get errNeedsEntry => 'ادخل البطولة أولًا.';
 
   @override
   String get errTournamentFull => 'البطولة ممتلئة.';
@@ -1917,16 +1833,10 @@ class LAr extends L {
   String get ledgerSponsor => 'مظهر الراعي';
 
   @override
-  String get liveTournaments => 'بطولات عبر الإنترنت';
-
-  @override
   String get signInToEnter => 'سجّل الدخول للمشاركة';
 
   @override
   String get enterTournament => 'شارك';
-
-  @override
-  String get enterFree => 'هذه البطولة مجانية. هل تشارك؟';
 
   @override
   String enterPays(String amount) {
@@ -1935,9 +1845,6 @@ class LAr extends L {
 
   @override
   String get youAreIn => 'أنت مشارك! عُد عند موعد البداية.';
-
-  @override
-  String get readyToPlay => 'أنا هنا، جِد لي خصمًا';
 
   @override
   String get leaveRefund => 'غادر واسترجع رسومي';
@@ -1971,9 +1878,6 @@ class LAr extends L {
 
   @override
   String get paidFromWallet => 'يُدفع هذا الآن من محفظتك.';
-
-  @override
-  String get tournamentCreated => 'أُنشئت البطولة. شاركها مع اللاعبين!';
 
   @override
   String get premoveTitle => 'النقلة المسبقة';
@@ -2914,4 +2818,92 @@ class LAr extends L {
 
   @override
   String get place_desk => 'مكتب الدراسة';
+
+  @override
+  String get tourLate => 'لا يزال بإمكانك الدخول حتى ينتهي نصف الوقت.';
+
+  @override
+  String get tourGone => 'هذه البطولة غير موجودة.';
+
+  @override
+  String get tourLoadError => 'تعذر تحميل البطولات. تحقق من الإنترنت.';
+
+  @override
+  String get tourCalledOff =>
+      'لم تُقم هذه البطولة. كان عدد اللاعبين قليلًا أو ألغاها المنظم. أُعيدت كل رسوم الدخول.';
+
+  @override
+  String get tourInBefore =>
+      'أنت مشارك. كن داخل التطبيق عند البداية: مبارياتك تفتح وحدها.';
+
+  @override
+  String get tourStarting => 'ستبدأ بعد لحظات…';
+
+  @override
+  String get tourReady => 'أنت جاهز. مباراتك التالية تفتح وحدها.';
+
+  @override
+  String get tourPlaying => 'مباراتك جارية الآن.';
+
+  @override
+  String get tourOpenGame => 'افتح مباراتي';
+
+  @override
+  String get tourBreak => 'خذ استراحة';
+
+  @override
+  String get tourOnBreak =>
+      'أنت في استراحة. لن تحصل على مباراة جديدة حتى تعود.';
+
+  @override
+  String get tourBack => 'لقد عدت، أريد مباراة';
+
+  @override
+  String tourPlace(int n) {
+    return 'أنهيت في المركز $n';
+  }
+
+  @override
+  String get tourFinalTable => 'الجدول النهائي';
+
+  @override
+  String tourWho(int n) {
+    return 'اللاعبون المشاركون ($n)';
+  }
+
+  @override
+  String tourRound(int n, int m) {
+    return 'الجولة $n من $m';
+  }
+
+  @override
+  String get tourCancel => 'إلغاء البطولة';
+
+  @override
+  String get tourCancelAsk =>
+      'يستعيد الجميع رسوم الدخول ويتلقون رسالة. لا يمكن التراجع.';
+
+  @override
+  String get tourCancelled => 'أُلغيت البطولة.';
+
+  @override
+  String get tourLeft => 'غادرت البطولة.';
+
+  @override
+  String get tourLeave => 'مغادرة البطولة';
+
+  @override
+  String get tourNone => 'لا توجد بطولات الآن. أنشئ واحدة وشارك رابطها.';
+
+  @override
+  String get tourOver => 'البطولات المنتهية';
+
+  @override
+  String get tourNoPrize => 'لا توجد جوائز مالية. تلعبون على المركز الأول.';
+
+  @override
+  String get tourReturn => 'العودة إلى البطولة';
+
+  @override
+  String get tourShut => 'لم يعد بإمكانك دخول هذه البطولة.';
 }
