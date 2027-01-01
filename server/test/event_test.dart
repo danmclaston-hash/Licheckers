@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:checkers_core/checkers_core.dart';
 import 'package:licheckers_server/core.dart';
 import 'package:licheckers_shared/licheckers_shared.dart';
 import 'package:test/test.dart';
@@ -249,5 +250,31 @@ void main() {
     hub = server()..start();
     await enter(['a', 'b']);
     expect(hub.tours['t']!.present, hasLength(2));
+  });
+
+  test('live sound has a limit of games, so it never slows the moves of the others', () async {
+    Room room(int i) => Room(
+        id: 'r$i', rules: Variants.byId('russian'), whiteId: Identity('w$i', 'w'), blackId: Identity('b$i', 'b'),
+        white: PlayerInfo('w$i', 'w'), black: PlayerInfo('b$i', 'b'), baseMin: 5, incSec: 0,
+        rated: false, canTalk: true, isOnline: (_) => true, toUser: (_, _) {}, onEnd: (_) {});
+    for (var i = 0; i <= maxLiveGames; i++) {
+      final r = hub.rooms['r$i'] = room(i);
+      r
+        ..allowVoice('w$i', true, live: true)
+        ..allowVoice('b$i', true, live: true);
+    }
+    final phones = <Phone>[];
+    for (var i = 0; i <= maxLiveGames; i++) {
+      final p = Phone(hub, 'w$i');
+      await p.send(Msg.hello, {'token': 'w$i:w'});
+      await p.send(Msg.voiceLive, {'game': 'r$i', 'data': 'AAAA'});
+      phones.add(p);
+    }
+    expect(phones.first.error, isNull);
+    expect(phones.last.last(Msg.error), allOf(
+        containsPair('code', ErrorCode.voiceFull), containsPair('game', 'r$maxLiveGames')));
+    // Whoever has a place keeps it.
+    await phones.first.send(Msg.voiceLive, {'game': 'r0', 'data': 'AAAA'});
+    expect(phones.first.error, isNull);
   });
 }

@@ -2940,4 +2940,60 @@ class LPt extends L {
 
   @override
   String get tourShut => 'Já não é possível entrar neste torneio.';
+
+  @override
+  String get voiceHow => 'Como você quer falar?';
+
+  @override
+  String get voiceHoldLive => 'Segurar para falar, ao vivo';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return '$name ouve você na hora enquanto você segura o botão. Solte para silenciar. Cerca de 0,5 MB por minuto.';
+  }
+
+  @override
+  String get voiceRadio => 'Chamada de rádio';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'Segure e fale, até 15 segundos. $name ouve depois que você solta. Melhor para rede lenta. Cerca de 0,3 MB por minuto.';
+  }
+
+  @override
+  String get voiceOpen => 'Conversa aberta';
+
+  @override
+  String get voiceOpenSub =>
+      'O seu microfone fica ligado, como numa ligação. Toque para silenciar. Ele desliga sozinho quando você sai do app. Cerca de 0,5 MB por minuto de fala.';
+
+  @override
+  String get voiceLive => 'Você está ao vivo. Solte para silenciar.';
+
+  @override
+  String get voiceWait => 'Um momento…';
+
+  @override
+  String get voiceMuted => 'Você está no mudo. Toque para falar';
+
+  @override
+  String get voiceMicOn => 'Microfone ligado. Toque para silenciar';
+
+  @override
+  String voiceHear(String name) {
+    return 'Ouvir $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'Desligue para silenciar o outro jogador. Ele ainda ouve você.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'O app de $name ainda não toca som ao vivo. Use a chamada de rádio.';
+  }
+
+  @override
+  String get voiceFull =>
+      'Muita gente fala ao vivo agora. Use a chamada de rádio por um minuto.';
 }

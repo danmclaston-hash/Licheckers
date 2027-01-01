@@ -5167,6 +5167,96 @@ abstract class L {
   /// In en, this message translates to:
   /// **'You cannot enter this tournament any more.'**
   String get tourShut;
+
+  /// No description provided for @voiceHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to talk?'**
+  String get voiceHow;
+
+  /// No description provided for @voiceHoldLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk, live'**
+  String get voiceHoldLive;
+
+  /// No description provided for @voiceHoldLiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hears you at once while you hold the button. Let go to mute yourself. About 0.5 MB for each minute.'**
+  String voiceHoldLiveSub(String name);
+
+  /// No description provided for @voiceRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio call'**
+  String get voiceRadio;
+
+  /// No description provided for @voiceRadioSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and speak, up to 15 seconds. {name} hears it after you let go. Best for a slow network. About 0.3 MB for each minute.'**
+  String voiceRadioSub(String name);
+
+  /// No description provided for @voiceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get voiceOpen;
+
+  /// No description provided for @voiceOpenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone stays on, like a phone call. Tap to mute it. It turns off by itself when you leave the app. About 0.5 MB for each minute that you speak.'**
+  String get voiceOpenSub;
+
+  /// No description provided for @voiceLive.
+  ///
+  /// In en, this message translates to:
+  /// **'You are live. Let go to mute.'**
+  String get voiceLive;
+
+  /// No description provided for @voiceWait.
+  ///
+  /// In en, this message translates to:
+  /// **'One moment…'**
+  String get voiceWait;
+
+  /// No description provided for @voiceMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted. Tap to speak'**
+  String get voiceMuted;
+
+  /// No description provided for @voiceMicOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone on. Tap to mute'**
+  String get voiceMicOn;
+
+  /// No description provided for @voiceHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear {name}'**
+  String voiceHear(String name);
+
+  /// No description provided for @voiceHearSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this off to mute the other player. They can still hear you.'**
+  String get voiceHearSub;
+
+  /// No description provided for @voiceNoLive.
+  ///
+  /// In en, this message translates to:
+  /// **'The app of {name} cannot play live sound yet. Use the radio call.'**
+  String voiceNoLive(String name);
+
+  /// No description provided for @voiceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many people talk live now. Use the radio call for a minute.'**
+  String get voiceFull;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

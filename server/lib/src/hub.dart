@@ -171,7 +171,7 @@ class Hub {
       print('$type: $e');
       err = ErrorCode.busy;
     }
-    if (err != null) c.send({'t': Msg.error, 'code': err, 'for': type, 'id': ?m['id']});
+    if (err != null) c.send({'t': Msg.error, 'code': err, 'for': type, 'id': ?m['id'], 'game': ?m['game']});
   }
 
   Future<String?> _dispatch(
@@ -236,12 +236,16 @@ class Hub {
             ErrorCode.noSuchGame;
       case Msg.voiceAllow:
         final r = room();
-        final no = r == null ? ErrorCode.noSuchGame : r.allowVoice(who.id, m['on'] == true);
+        final no = r == null ? ErrorCode.noSuchGame : r.allowVoice(who.id, m['on'] == true, live: m['live'] == true);
         if (no == null) _keepRoom(r!);
         return no;
       case Msg.voiceClip:
         return room()?.talk(who.id, m['data'] as String, (m['ms'] as num).toInt()) ??
             (room() == null ? ErrorCode.noSuchGame : null);
+      case Msg.voiceLive:
+        final r = room();
+        if (r == null) return ErrorCode.noSuchGame;
+        return r.talkLive(who.id, m['data'] as String, full: !_mayGoLive(r));
       case Msg.gameLeave:
         return room()?.close(who.id) ?? (room() == null ? ErrorCode.noSuchGame : null);
       case Msg.watch:
@@ -961,6 +965,13 @@ class Hub {
       print('tournament refresh failed: $e');
     }
     _toursRead = DateTime.now();
+  }
+
+  /// A game keeps its place while sound flows, and for 10 seconds after it.
+  bool _mayGoLive(Room r) {
+    bool now(Room x) =>
+        x.liveAt != null && DateTime.now().difference(x.liveAt!) < const Duration(seconds: 10);
+    return now(r) || rooms.values.where(now).length < maxLiveGames;
   }
 
   LiveTournament _newTour(TournamentSpec s) =>

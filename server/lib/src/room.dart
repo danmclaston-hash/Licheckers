@@ -53,6 +53,12 @@ class Room {
   final bool canTalk;
   final voiceOn = [false, false];
 
+  /// Can the app of white, of black, play live sound?
+  final canLive = [false, false];
+
+  /// When live sound last went through this game.
+  DateTime? liveAt;
+
   /// Does white, does black, let people watch? (Not asked in a tournament.)
   final List<bool> letWatch;
 
@@ -93,6 +99,11 @@ class Room {
   int _countSent = 0;
   final _voiceLimit = [
     for (var i = 0; i < 2; i++) ChatLimiter(perWindow: 8, window: const Duration(seconds: 60)),
+  ];
+
+  // Live sound comes in 5 pieces a second; a slow network sends them in groups.
+  final _liveLimit = [
+    for (var i = 0; i < 2; i++) ChatLimiter(perWindow: 70, window: const Duration(seconds: 10)),
   ];
 
   /// Thinking time of each side's moves, in tenths of a second, by the
@@ -154,6 +165,7 @@ class Room {
         'tour': ?tournament,
         'talk': canTalk,
         'voice': voiceOn,
+        'live': canLive,
         'watch': letWatch,
         'no': number,
         'points': points,
@@ -176,6 +188,7 @@ class Room {
       left[side] = ((m['left'] as List)[side] as num).toInt();
       thinking[side].addAll([for (final t in (m['thinking'] as List)[side] as List) (t as num).toInt()]);
       voiceOn[side] = (m['voice'] as List)[side] == true;
+      canLive[side] = (m['live'] as List?)?[side] == true;
       _goneSince[side] = DateTime.now();
     }
     if (clockRunning) _turnStart = DateTime.now();
@@ -224,6 +237,7 @@ class Room {
         result: result,
         reason: reason,
         voice: canTalk ? [...voiceOn] : null,
+        live: [...canLive],
         watch: tournament == null ? [...letWatch] : null,
         watchers: spectators.length,
         number: number,
@@ -568,14 +582,16 @@ class Room {
     return null;
   }
 
-  // ---- voice (hold to talk) ----
+  // ---- voice ----
 
   /// Say yes to voice, or stop it. It works only while both say yes.
-  String? allowVoice(String userId, bool on) {
+  /// [live]: the app of this player can play live sound.
+  String? allowVoice(String userId, bool on, {bool live = false}) {
     final side = sideOf(userId);
     if (side == null || !canTalk) return ErrorCode.voiceOff;
     voiceOn[side] = on;
-    toPlayers({'t': Msg.voiceState, 'game': id, 'on': voiceOn});
+    canLive[side] = on && live;
+    toPlayers({'t': Msg.voiceState, 'game': id, 'on': voiceOn, 'live': canLive});
     return null;
   }
 
@@ -587,6 +603,21 @@ class Room {
     if (data.isEmpty || ms <= 0 || ms > maxVoiceClip.inMilliseconds + 1000) return ErrorCode.badMessage;
     if (!_voiceLimit[side].allow()) return ErrorCode.tooFast;
     toUser(idOf(1 - side), {'t': Msg.voiceClip, 'game': id, 'ms': ms, 'data': data});
+    return null;
+  }
+
+  /// Pass a piece of live sound on, like [talk]. [full]: too many other games
+  /// have live sound now.
+  String? talkLive(String userId, String data, {required bool full}) {
+    final side = sideOf(userId);
+    if (side == null || !canTalk || !voiceOn[white_] || !voiceOn[black_] || !canLive[1 - side]) {
+      return ErrorCode.voiceOff;
+    }
+    if (data.isEmpty || data.length > maxLivePiece) return ErrorCode.badMessage;
+    if (full) return ErrorCode.voiceFull;
+    if (!_liveLimit[side].allow()) return null; // a piece less, not an error 5 times a second
+    liveAt = DateTime.now();
+    toUser(idOf(1 - side), {'t': Msg.voiceLive, 'game': id, 'data': data});
     return null;
   }
 

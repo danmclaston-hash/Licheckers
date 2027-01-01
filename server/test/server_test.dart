@@ -483,6 +483,16 @@ void main() {
     a.send({...clip, 'ms': 60000});
     expect((await a.next(Msg.error))['code'], ErrorCode.badMessage, reason: 'too long');
     a.send({...clip, 'data': 'A' * 200000}); // dropped without a word
+    // Live sound: only to an app that can play it.
+    final live = {'t': Msg.voiceLive, 'game': id, 'data': 'A' * 1604};
+    a.send(live);
+    expect((await a.next(Msg.error))['code'], ErrorCode.voiceOff, reason: 'the app of Kato is old');
+    b.send({'t': Msg.voiceAllow, 'game': id, 'on': true, 'live': true});
+    await a.next(Msg.voiceState, where: (m) => (m['live'] as List)[1] == true);
+    a.send(live);
+    expect((await b.next(Msg.voiceLive))['data'], hasLength(1604));
+    a.send({...live, 'data': 'A' * 5000});
+    expect((await a.next(Msg.error))['code'], ErrorCode.badMessage, reason: 'not 0.2 seconds');
     // Stopping works at once.
     b.send({'t': Msg.voiceAllow, 'game': id, 'on': false});
     await a.next(Msg.voiceState, where: (m) => (m['on'] as List).contains(false));
@@ -492,7 +502,7 @@ void main() {
     w.send({'t': Msg.ping});
     while (true) {
       final m = await w.q.next.timeout(const Duration(seconds: 5));
-      expect(m['t'], isNot(Msg.voiceClip));
+      expect(m['t'], isNot(anyOf(Msg.voiceClip, Msg.voiceLive)));
       if (m['t'] == Msg.pong) break;
     }
     for (final c in [a, b, w]) {
@@ -576,7 +586,7 @@ void main() {
     final b = await Client.connect(port, token: 'u2:Kato');
     b.send({'t': Msg.challengeAccept, 'code': codes.first});
     expect((await b.next(Msg.error))['code'], ErrorCode.noSuchChallenge, reason: 'the oldest link made room');
-    for (var i = 0; i < 120; i++) {
+    for (var i = 0; i < 170; i++) {
       a.send({'t': Msg.sync, 'game': 'x'});
     }
     await a.next(Msg.error, where: (m) => m['code'] == ErrorCode.tooFast);

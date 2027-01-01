@@ -843,5 +843,20 @@
   "tourOver": "Mashindano yaliyoisha",
   "tourNoPrize": "Hakuna zawadi ya pesa. Mnacheza kwa nafasi ya kwanza.",
   "tourReturn": "Rudi kwenye mashindano",
-  "tourShut": "Huwezi tena kuingia kwenye mashindano haya."
+  "tourShut": "Huwezi tena kuingia kwenye mashindano haya.",
+  "voiceHow": "Unataka kuzungumza vipi?",
+  "voiceHoldLive": "Shikilia kuzungumza, moja kwa moja",
+  "voiceHoldLiveSub": "{name} anakusikia papo hapo unaposhikilia kitufe. Achia ili kujinyamazisha. Takriban MB 0.5 kwa kila dakika.",
+  "voiceRadio": "Simu ya redio",
+  "voiceRadioSub": "Shikilia na uzungumze, hadi sekunde 15. {name} anasikia baada ya kuachia. Nzuri kwa mtandao wa polepole. Takriban MB 0.3 kwa kila dakika.",
+  "voiceOpen": "Mazungumzo ya wazi",
+  "voiceOpenSub": "Maikrofoni yako inabaki wazi, kama simu. Gusa kuinyamazisha. Inajizima ukitoka kwenye programu. Takriban MB 0.5 kwa kila dakika unayozungumza.",
+  "voiceLive": "Uko hewani. Achia kunyamaza.",
+  "voiceWait": "Subiri kidogo…",
+  "voiceMuted": "Umenyamazishwa. Gusa kuzungumza",
+  "voiceMicOn": "Maikrofoni iko wazi. Gusa kunyamazisha",
+  "voiceHear": "Msikie {name}",
+  "voiceHearSub": "Zima ili kumnyamazisha mchezaji mwingine. Bado anaweza kukusikia.",
+  "voiceNoLive": "Programu ya {name} bado haiwezi kucheza sauti ya moja kwa moja. Tumia simu ya redio.",
+  "voiceFull": "Watu wengi wanazungumza moja kwa moja sasa. Tumia simu ya redio kwa dakika moja."
 }

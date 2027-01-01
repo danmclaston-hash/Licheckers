@@ -2906,4 +2906,60 @@ class LAr extends L {
 
   @override
   String get tourShut => 'لم يعد بإمكانك دخول هذه البطولة.';
+
+  @override
+  String get voiceHow => 'كيف تريد أن تتحدث؟';
+
+  @override
+  String get voiceHoldLive => 'اضغط مع الاستمرار للتحدث مباشرة';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return 'يسمعك $name فورًا ما دمت تضغط على الزر. ارفع إصبعك لكتم صوتك. حوالي 0.5 ميغابايت لكل دقيقة.';
+  }
+
+  @override
+  String get voiceRadio => 'نداء لاسلكي';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'اضغط وتحدث حتى 15 ثانية. يسمعها $name بعد أن ترفع إصبعك. الأفضل للشبكة البطيئة. حوالي 0.3 ميغابايت لكل دقيقة.';
+  }
+
+  @override
+  String get voiceOpen => 'محادثة مفتوحة';
+
+  @override
+  String get voiceOpenSub =>
+      'يبقى الميكروفون مفتوحًا مثل المكالمة. المس لكتمه. يُغلق وحده عند مغادرة التطبيق. حوالي 0.5 ميغابايت لكل دقيقة تتحدث فيها.';
+
+  @override
+  String get voiceLive => 'صوتك مباشر. ارفع إصبعك للكتم.';
+
+  @override
+  String get voiceWait => 'لحظة…';
+
+  @override
+  String get voiceMuted => 'صوتك مكتوم. المس للتحدث';
+
+  @override
+  String get voiceMicOn => 'الميكروفون مفتوح. المس للكتم';
+
+  @override
+  String voiceHear(String name) {
+    return 'سماع $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'أوقفه لكتم صوت اللاعب الآخر. يظل قادرًا على سماعك.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'تطبيق $name لا يدعم الصوت المباشر بعد. استخدم النداء اللاسلكي.';
+  }
+
+  @override
+  String get voiceFull =>
+      'كثيرون يتحدثون مباشرة الآن. استخدم النداء اللاسلكي لدقيقة.';
 }

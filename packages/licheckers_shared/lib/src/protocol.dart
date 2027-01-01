@@ -30,8 +30,9 @@ abstract final class Msg {
   static const rematchAnswer = 'rematch.answer'; // {game, yes}
   static const claimWin = 'claim.win'; // {game} after the opponent left
   static const chat = 'chat'; // {game, text?, preset?}
-  static const voiceAllow = 'voice.allow'; // {game, on}: let us talk, or stop
+  static const voiceAllow = 'voice.allow'; // {game, on, live}: let us talk, or stop; live: this app can play live sound
   static const voiceClip = 'voice.clip'; // {game, ms, data}; also sent to the opponent
+  static const voiceLive = 'voice.live'; // {game, data}: 0.2 s of live sound; also sent to the opponent
   static const gameLeave = 'game.leave'; // {game}: I closed this finished game
   static const watch = 'watch'; // {game}
   static const watchAllow = 'watch.allow'; // {game, on}: people may watch, or not any more
@@ -65,7 +66,7 @@ abstract final class Msg {
   static const watchState = 'watch.state'; // {game, on: [white, black]}
   static const watchCount = 'watch.count'; // {game, n}
   static const watchClosed = 'watch.closed'; // {game}: the players closed it
-  static const voiceState = 'voice.state'; // {game, on: [white, black]}
+  static const voiceState = 'voice.state'; // {game, on: [white, black], live: [white, black]}
   static const tvGame = 'tv.game'; // {game: GameSnapshot}
   static const tourState = 'tour.state'; // {tour}
   static const lobby = 'lobby'; // {players, games}
@@ -81,9 +82,14 @@ const maxLagCredit = 500;
 /// voice clip in it. Longer ones are dropped.
 const maxMessageLength = 8192, maxVoiceMessageLength = 160000;
 
-/// Hold to talk: one clip is at most this long. Sound is passed on to the
+/// Radio call: one clip is at most this long. Sound is passed on to the
 /// opponent and never kept.
 const maxVoiceClip = Duration(seconds: 15);
+
+/// Live sound: the longest piece (characters), and how many games can have it
+/// at the same time. More games than that use the radio call, so that sound
+/// never slows the moves of the others.
+const maxLivePiece = 2400, maxLiveGames = 40;
 
 /// In a tournament with an entry fee people watch this much later, so nobody
 /// can pass a move on to a player in time.
@@ -105,6 +111,7 @@ abstract final class ErrorCode {
   static const matchTooEarly = 'match_too_early';
   static const chatMuted = 'chat_muted';
   static const voiceOff = 'voice_off';
+  static const voiceFull = 'voice_full'; // too many games with live sound
   static const watchClosed = 'watch_closed';
   static const watchFull = 'watch_full';
   static const tooFast = 'too_fast';
@@ -224,6 +231,9 @@ class GameSnapshot {
   /// (it is for games with a friend and tournaments, not with strangers).
   final List<bool>? voice;
 
+  /// Can the app of white, of black, play live sound?
+  final List<bool> live;
+
   /// Does white, does black, let people watch? Both must. Null in a
   /// tournament: those games are open to everybody.
   final List<bool>? watch;
@@ -251,6 +261,7 @@ class GameSnapshot {
     this.result = GameResult.ongoing,
     this.reason,
     this.voice,
+    this.live = const [false, false],
     this.watch,
     this.watchers = 0,
     this.number = 1,
@@ -272,7 +283,7 @@ class GameSnapshot {
         'running': clockRunning,
         'result': result.name,
         if (reason != null) 'reason': reason,
-        if (voice != null) 'voice': voice,
+        if (voice != null) ...{'voice': voice, 'live': live},
         if (watch != null) 'watch': watch,
         if (watchers > 0) 'watchers': watchers,
         if (number > 1) 'no': number,
@@ -298,6 +309,7 @@ class GameSnapshot {
         result: GameResult.values.byName(j['result'] as String? ?? 'ongoing'),
         reason: j['reason'] as String?,
         voice: (j['voice'] as List?)?.cast<bool>(),
+        live: (j['live'] as List?)?.cast<bool>() ?? const [false, false],
         watch: (j['watch'] as List?)?.cast<bool>(),
         watchers: (j['watchers'] as num?)?.toInt() ?? 0,
         number: (j['no'] as num?)?.toInt() ?? 1,

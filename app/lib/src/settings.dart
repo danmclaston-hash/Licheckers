@@ -15,6 +15,18 @@ enum BoardLook { flat, seat, place }
 /// Everything the user can change in Settings. Saved on the device, so it
 /// works offline, and in the player's account when signed in (cloud_sync).
 /// Each player's choices only change THEIR screen.
+/// Three ways to talk.
+enum VoiceMode {
+  /// Live while the button is held; letting go mutes.
+  hold,
+
+  /// Like a radio: the other person hears it after the button is let go.
+  radio,
+
+  /// Like a phone call: the microphone stays on until it is muted.
+  open,
+}
+
 class AppSettings {
   final ThemeMode themeMode;
 
@@ -73,6 +85,9 @@ class AppSettings {
   /// Voice may be used with friends and in tournaments (after both say yes).
   final bool voice;
 
+  /// How this player likes to talk.
+  final VoiceMode voiceMode;
+
   /// People may watch my games against new opponents.
   final bool letWatch;
 
@@ -99,6 +114,7 @@ class AppSettings {
     this.vibration = true,
     this.chat = true,
     this.voice = true,
+    this.voiceMode = VoiceMode.hold,
     this.letWatch = true,
   });
 
@@ -138,6 +154,7 @@ class AppSettings {
     bool? vibration,
     bool? chat,
     bool? voice,
+    VoiceMode? voiceMode,
     bool? letWatch,
   }) =>
       AppSettings(
@@ -163,6 +180,7 @@ class AppSettings {
         vibration: vibration ?? this.vibration,
         chat: chat ?? this.chat,
         voice: voice ?? this.voice,
+        voiceMode: voiceMode ?? this.voiceMode,
         letWatch: letWatch ?? this.letWatch,
       );
 
@@ -190,6 +208,7 @@ class AppSettings {
         'vibration': vibration,
         'chat': chat,
         'voice': voice,
+        'voiceMode': voiceMode.name,
         'letWatch': letWatch,
       };
 
@@ -247,6 +266,7 @@ class AppSettings {
       vibration: j['vibration'] as bool? ?? d.vibration,
       chat: j['chat'] as bool? ?? d.chat,
       voice: j['voice'] as bool? ?? d.voice,
+      voiceMode: VoiceMode.values.asNameMap()[j['voiceMode']] ?? d.voiceMode,
       letWatch: j['letWatch'] as bool? ?? d.letWatch,
     );
   }

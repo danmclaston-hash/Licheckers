@@ -843,5 +843,20 @@
   "tourOver": "Tournois terminés",
   "tourNoPrize": "Pas de prix en argent. On joue pour la première place.",
   "tourReturn": "Retour au tournoi",
-  "tourShut": "Les inscriptions à ce tournoi sont closes."
+  "tourShut": "Les inscriptions à ce tournoi sont closes.",
+  "voiceHow": "Comment voulez-vous parler ?",
+  "voiceHoldLive": "Maintenir pour parler, en direct",
+  "voiceHoldLiveSub": "{name} vous entend tout de suite pendant que vous maintenez le bouton. Relâchez pour couper votre micro. Environ 0,5 Mo par minute.",
+  "voiceRadio": "Appel radio",
+  "voiceRadioSub": "Maintenez et parlez, 15 secondes au plus. {name} l'entend après que vous relâchez. Idéal pour un réseau lent. Environ 0,3 Mo par minute.",
+  "voiceOpen": "Conversation ouverte",
+  "voiceOpenSub": "Votre micro reste ouvert, comme au téléphone. Touchez pour le couper. Il se coupe seul quand vous quittez l'application. Environ 0,5 Mo par minute de parole.",
+  "voiceLive": "Vous êtes en direct. Relâchez pour couper.",
+  "voiceWait": "Un instant…",
+  "voiceMuted": "Micro coupé. Touchez pour parler",
+  "voiceMicOn": "Micro ouvert. Touchez pour couper",
+  "voiceHear": "Entendre {name}",
+  "voiceHearSub": "Désactivez pour couper le son de l'autre joueur. Il vous entend toujours.",
+  "voiceNoLive": "L'application de {name} ne peut pas encore jouer le son en direct. Utilisez l'appel radio.",
+  "voiceFull": "Trop de personnes parlent en direct. Utilisez l'appel radio pendant une minute."
 }
