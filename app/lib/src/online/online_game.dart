@@ -61,6 +61,14 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
   /// Who allowed voice (white, black); null where voice is not possible.
   List<bool>? voice;
 
+  /// Can the app of white, of black, play live sound?
+  List<bool> live = const [false, false];
+
+  /// The server had no place for more live sound at this time.
+  DateTime? liveFullAt;
+  bool get liveFull =>
+      liveFullAt != null && DateTime.now().difference(liveFullAt!) < const Duration(minutes: 1);
+
   /// Who lets people watch (white, black); null in a tournament, where
   /// everybody may.
   List<bool>? watch;
@@ -77,6 +85,9 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   /// A voice clip from the opponent arrived.
   void Function(Uint8List clip)? onVoice;
+
+  /// A piece of live sound from the opponent arrived (see speech.dart).
+  void Function(Uint8List piece)? onLive;
 
   OnlineGame(this.client, GameSnapshot s,
       {List<Map<String, dynamic>> chat = const [], this.spectating = false}) {
@@ -103,6 +114,7 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
     result = s.result;
     resultReason = s.reason;
     voice = s.voice;
+    live = s.live;
     watch = s.watch;
     watchers = s.watchers;
     score = s.score;
@@ -200,8 +212,14 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
         notice = 'watch_closed';
       case Msg.voiceState:
         voice = (m['on'] as List).cast<bool>();
+        live = (m['live'] as List?)?.cast<bool>() ?? const [false, false];
       case Msg.voiceClip:
         onVoice?.call(base64Decode(m['data'] as String));
+      case Msg.voiceLive:
+        onLive?.call(base64Decode(m['data'] as String));
+        return; // five times a second: the page does not change
+      case Msg.error when m['for'] == Msg.voiceLive:
+        if (m['code'] == ErrorCode.voiceFull) liveFullAt = DateTime.now();
       case Msg.chatLine:
         chat.add(m);
         if (chat.length > 100) chat.removeAt(0);
@@ -392,7 +410,8 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
     notifyListeners();
   }
 
-  void allowVoice(bool on) => client.send({'t': Msg.voiceAllow, 'game': id, 'on': on});
+  void allowVoice(bool on) =>
+      client.send({'t': Msg.voiceAllow, 'game': id, 'on': on, 'live': on});
 
   /// "No" to a request to talk: the line goes away until they ask again.
   void refuseVoice() {
@@ -403,6 +422,9 @@ class OnlineGame extends ChangeNotifier with BoardInput implements BoardSession 
 
   void talk(Uint8List clip, int ms) =>
       client.send({'t': Msg.voiceClip, 'game': id, 'ms': ms, 'data': base64Encode(clip)});
+
+  void talkLive(Uint8List piece) =>
+      client.send({'t': Msg.voiceLive, 'game': id, 'data': base64Encode(piece)});
 
   /// The time control as a pool (for "new opponent" with the same clock).
   Pool get pool => Pool(snap.baseMin, snap.incSec);

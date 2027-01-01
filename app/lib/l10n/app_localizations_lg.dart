@@ -2949,4 +2949,60 @@ class LLg extends L {
 
   @override
   String get tourShut => 'Tokyayinza kuyingira mpaka zino.';
+
+  @override
+  String get voiceHow => 'Oyagala kwogera otya?';
+
+  @override
+  String get voiceHoldLive => 'Nyigirira okwogera, butereevu';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return '$name akuwulira mangu ago ng\'onyigiridde eppeesa. Lita olwo oleme kuwulirwa. MB nga 0.5 buli ddakiika.';
+  }
+
+  @override
+  String get voiceRadio => 'Okuyita kwa leediyo';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'Nyigirira oyogere, okutuuka ku sikonda 15. $name akiwulira ng\'omaze okuta. Kirungi ku mutimbagano ogugenda mpola. MB nga 0.3 buli ddakiika.';
+  }
+
+  @override
+  String get voiceOpen => 'Emboozi enzigule';
+
+  @override
+  String get voiceOpenSub =>
+      'Akazindaalo ko kasigala kaggule, ng\'essimu. Nyiga okukazikiza. Keggalawo kokka ng\'ovudde mu app. MB nga 0.5 buli ddakiika gy\'oyogera.';
+
+  @override
+  String get voiceLive => 'Owulirwa kati. Lita okusirika.';
+
+  @override
+  String get voiceWait => 'Linda katono…';
+
+  @override
+  String get voiceMuted => 'Towulirwa. Nyiga oyogere';
+
+  @override
+  String get voiceMicOn => 'Akazindaalo kaggule. Nyiga okukazikiza';
+
+  @override
+  String voiceHear(String name) {
+    return 'Wulira $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'Kiggyeko oleme kuwulira munno. Ye asigala akuwulira.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'App ya $name tennasobola ddoboozi lya butereevu. Kozesa okuyita kwa leediyo.';
+  }
+
+  @override
+  String get voiceFull =>
+      'Abantu bangi boogera butereevu kati. Kozesa okuyita kwa leediyo okumala eddakiika.';
 }

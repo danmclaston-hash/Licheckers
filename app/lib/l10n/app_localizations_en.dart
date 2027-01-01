@@ -2925,4 +2925,60 @@ class LEn extends L {
 
   @override
   String get tourShut => 'You cannot enter this tournament any more.';
+
+  @override
+  String get voiceHow => 'How do you want to talk?';
+
+  @override
+  String get voiceHoldLive => 'Hold to talk, live';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return '$name hears you at once while you hold the button. Let go to mute yourself. About 0.5 MB for each minute.';
+  }
+
+  @override
+  String get voiceRadio => 'Radio call';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'Hold and speak, up to 15 seconds. $name hears it after you let go. Best for a slow network. About 0.3 MB for each minute.';
+  }
+
+  @override
+  String get voiceOpen => 'Open conversation';
+
+  @override
+  String get voiceOpenSub =>
+      'Your microphone stays on, like a phone call. Tap to mute it. It turns off by itself when you leave the app. About 0.5 MB for each minute that you speak.';
+
+  @override
+  String get voiceLive => 'You are live. Let go to mute.';
+
+  @override
+  String get voiceWait => 'One moment…';
+
+  @override
+  String get voiceMuted => 'You are muted. Tap to speak';
+
+  @override
+  String get voiceMicOn => 'Microphone on. Tap to mute';
+
+  @override
+  String voiceHear(String name) {
+    return 'Hear $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'Turn this off to mute the other player. They can still hear you.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'The app of $name cannot play live sound yet. Use the radio call.';
+  }
+
+  @override
+  String get voiceFull =>
+      'Too many people talk live now. Use the radio call for a minute.';
 }

@@ -15,7 +15,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Wallet: country code, network, add money, take money out | Works with **pretend money**. Only the network keys are missing |
 | Owner pages, free tournaments for the owner, reports, cheating hints | Works |
 | Unique player names, delete account after 10 days | Works. The emails wait in the database until Brevo is connected |
-| Hold to talk, only after both players say yes | Works |
+| Talking, only after both players say yes: hold to talk live, radio call, or open conversation. Each player chooses | Works between two browsers (1 January). Not yet tried on two phones. At most 40 games have live sound at one time |
 | Live games and tournaments survive a new release or a crash | Works |
 | 8 piece sets, 13 boards, view from above and 3D view | Works |
 | Friends, games now or at a time, browser notifications, leaderboard | Works |
@@ -45,7 +45,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 ### Phase A: prove it (this week, no new features)
 - [x] Two people play one full online game.
 - [ ] A tournament with 4 people.
-- [ ] Install the signed Android app on a real phone. Try hold to talk between two phones.
+- [ ] Install the signed Android app on a real phone. Try the three ways to talk between two phones.
 - [ ] Run the `break-it` skill on sign-up, wallet, friends and tournaments.
 
 *Done when:* the game is in both histories, and nothing on the break-it list is red.
@@ -55,6 +55,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 - [ ] Public download page, then the Play Store.
 
 ### Phase C: growth
+- [ ] The advertising page (the tester): the host designs it, sees it on the real board, and pays. Waits for three answers from the owner.
+- [ ] Other currencies for entry fees. One tournament has one currency; the payment company changes the money, never the app.
 - [ ] Brevo with your own domain: confirm email, change email, forgotten password, the deletion emails. Then switch "Confirm email" on.
 - [ ] The server compares every prize winner with the engine before the prize is free.
 - [ ] More than about 500 players at the same moment: give each game its own room object on Cloudflare (see the load test).

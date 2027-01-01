@@ -2929,4 +2929,60 @@ class LSw extends L {
 
   @override
   String get tourShut => 'Huwezi tena kuingia kwenye mashindano haya.';
+
+  @override
+  String get voiceHow => 'Unataka kuzungumza vipi?';
+
+  @override
+  String get voiceHoldLive => 'Shikilia kuzungumza, moja kwa moja';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return '$name anakusikia papo hapo unaposhikilia kitufe. Achia ili kujinyamazisha. Takriban MB 0.5 kwa kila dakika.';
+  }
+
+  @override
+  String get voiceRadio => 'Simu ya redio';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'Shikilia na uzungumze, hadi sekunde 15. $name anasikia baada ya kuachia. Nzuri kwa mtandao wa polepole. Takriban MB 0.3 kwa kila dakika.';
+  }
+
+  @override
+  String get voiceOpen => 'Mazungumzo ya wazi';
+
+  @override
+  String get voiceOpenSub =>
+      'Maikrofoni yako inabaki wazi, kama simu. Gusa kuinyamazisha. Inajizima ukitoka kwenye programu. Takriban MB 0.5 kwa kila dakika unayozungumza.';
+
+  @override
+  String get voiceLive => 'Uko hewani. Achia kunyamaza.';
+
+  @override
+  String get voiceWait => 'Subiri kidogo…';
+
+  @override
+  String get voiceMuted => 'Umenyamazishwa. Gusa kuzungumza';
+
+  @override
+  String get voiceMicOn => 'Maikrofoni iko wazi. Gusa kunyamazisha';
+
+  @override
+  String voiceHear(String name) {
+    return 'Msikie $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'Zima ili kumnyamazisha mchezaji mwingine. Bado anaweza kukusikia.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'Programu ya $name bado haiwezi kucheza sauti ya moja kwa moja. Tumia simu ya redio.';
+  }
+
+  @override
+  String get voiceFull =>
+      'Watu wengi wanazungumza moja kwa moja sasa. Tumia simu ya redio kwa dakika moja.';
 }

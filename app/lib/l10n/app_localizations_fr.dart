@@ -2950,4 +2950,60 @@ class LFr extends L {
 
   @override
   String get tourShut => 'Les inscriptions à ce tournoi sont closes.';
+
+  @override
+  String get voiceHow => 'Comment voulez-vous parler ?';
+
+  @override
+  String get voiceHoldLive => 'Maintenir pour parler, en direct';
+
+  @override
+  String voiceHoldLiveSub(String name) {
+    return '$name vous entend tout de suite pendant que vous maintenez le bouton. Relâchez pour couper votre micro. Environ 0,5 Mo par minute.';
+  }
+
+  @override
+  String get voiceRadio => 'Appel radio';
+
+  @override
+  String voiceRadioSub(String name) {
+    return 'Maintenez et parlez, 15 secondes au plus. $name l\'entend après que vous relâchez. Idéal pour un réseau lent. Environ 0,3 Mo par minute.';
+  }
+
+  @override
+  String get voiceOpen => 'Conversation ouverte';
+
+  @override
+  String get voiceOpenSub =>
+      'Votre micro reste ouvert, comme au téléphone. Touchez pour le couper. Il se coupe seul quand vous quittez l\'application. Environ 0,5 Mo par minute de parole.';
+
+  @override
+  String get voiceLive => 'Vous êtes en direct. Relâchez pour couper.';
+
+  @override
+  String get voiceWait => 'Un instant…';
+
+  @override
+  String get voiceMuted => 'Micro coupé. Touchez pour parler';
+
+  @override
+  String get voiceMicOn => 'Micro ouvert. Touchez pour couper';
+
+  @override
+  String voiceHear(String name) {
+    return 'Entendre $name';
+  }
+
+  @override
+  String get voiceHearSub =>
+      'Désactivez pour couper le son de l\'autre joueur. Il vous entend toujours.';
+
+  @override
+  String voiceNoLive(String name) {
+    return 'L\'application de $name ne peut pas encore jouer le son en direct. Utilisez l\'appel radio.';
+  }
+
+  @override
+  String get voiceFull =>
+      'Trop de personnes parlent en direct. Utilisez l\'appel radio pendant une minute.';
 }

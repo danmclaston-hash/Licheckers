@@ -843,5 +843,20 @@
   "tourOver": "Torneos terminados",
   "tourNoPrize": "Sin premio en dinero. Se juega por el primer puesto.",
   "tourReturn": "Volver al torneo",
-  "tourShut": "Ya no puedes entrar en este torneo."
+  "tourShut": "Ya no puedes entrar en este torneo.",
+  "voiceHow": "¿Cómo quieres hablar?",
+  "voiceHoldLive": "Mantener para hablar, en vivo",
+  "voiceHoldLiveSub": "{name} te oye al instante mientras mantienes el botón. Suelta para silenciarte. Unos 0,5 MB por minuto.",
+  "voiceRadio": "Llamada de radio",
+  "voiceRadioSub": "Mantén y habla, hasta 15 segundos. {name} lo oye después de que sueltas. Mejor para una red lenta. Unos 0,3 MB por minuto.",
+  "voiceOpen": "Conversación abierta",
+  "voiceOpenSub": "Tu micrófono queda abierto, como en una llamada. Toca para silenciarlo. Se apaga solo cuando sales de la app. Unos 0,5 MB por minuto que hablas.",
+  "voiceLive": "Estás en vivo. Suelta para silenciar.",
+  "voiceWait": "Un momento…",
+  "voiceMuted": "Estás en silencio. Toca para hablar",
+  "voiceMicOn": "Micrófono abierto. Toca para silenciar",
+  "voiceHear": "Oír a {name}",
+  "voiceHearSub": "Desactívalo para silenciar al otro jugador. Él aún te oye.",
+  "voiceNoLive": "La app de {name} aún no reproduce sonido en vivo. Usa la llamada de radio.",
+  "voiceFull": "Mucha gente habla en vivo ahora. Usa la llamada de radio un minuto."
 }

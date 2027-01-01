@@ -40,7 +40,8 @@ class Conn {
   int _count = 0;
   DateTime _from = DateTime.fromMillisecondsSinceEpoch(0);
 
-  /// At most 100 messages in 10 seconds: far more than any player needs,
+  /// At most 150 messages in 10 seconds (live sound is 50 of them): far more
+  /// than any player needs,
   /// and one broken or hostile app cannot slow the games of the others.
   bool allow([DateTime? at]) {
     final now = at ?? DateTime.now();
@@ -48,7 +49,7 @@ class Conn {
       _from = now;
       _count = 0;
     }
-    return ++_count <= 100;
+    return ++_count <= 150;
   }
 
   void send(Map<String, Object?> msg) {

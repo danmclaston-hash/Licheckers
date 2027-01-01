@@ -225,6 +225,8 @@ class OnlineClient extends ChangeNotifier {
         if (m['played'] == true) starting = m['code'] as String?;
       case Msg.gameState || Msg.tvGame:
         _gameState(m);
+      case Msg.error when m['for'] == Msg.voiceLive:
+        games[m['game']]?.handle(m);
       case Msg.error when _waits(m):
         break;
       case Msg.tourState:
