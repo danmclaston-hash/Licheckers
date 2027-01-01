@@ -141,7 +141,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     client = OnlineClient(
         server: Uri.parse('ws://test/ws'), guestId: 'g_aaaaaaaaaaaaaaaaaaaa',
-        token: () => db.me == null ? null : '${db.me}:${db.me}', open: (_) => _Wire(hub));
+        token: ({renew = false}) => db.me == null ? null : '${db.me}:${db.me}', open: (_) => _Wire(hub));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         prefsProvider.overrideWithValue(prefs),

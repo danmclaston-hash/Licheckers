@@ -17,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Client extends OnlineClient {
   final sent = <Map<String, Object?>>[];
-  _Client() : super(server: Uri.parse('ws://x'), token: () => null, guestId: 'g') {
+  _Client() : super(server: Uri.parse('ws://x'), token: ({renew = false}) => null, guestId: 'g') {
     me = const Me('u1', 'Amina', false);
     link = Link.online;
   }

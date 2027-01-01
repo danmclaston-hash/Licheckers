@@ -5527,6 +5527,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'The email or the password is not right.'**
   String get wrongSignIn;
+
+  /// No description provided for @seatHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Here'**
+  String get seatHere;
+
+  /// No description provided for @seatNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not here yet'**
+  String get seatNotYet;
+
+  /// No description provided for @yourFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend'**
+  String get yourFriend;
+
+  /// No description provided for @ownLink.
+  ///
+  /// In en, this message translates to:
+  /// **'You opened your own link. Your friend must open it, on their phone and with their own account or as a guest.'**
+  String get ownLink;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

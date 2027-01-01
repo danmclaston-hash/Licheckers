@@ -3133,4 +3133,17 @@ class LEs extends L {
 
   @override
   String get wrongSignIn => 'El correo o la contraseña no es correcto.';
+
+  @override
+  String get seatHere => 'Aquí';
+
+  @override
+  String get seatNotYet => 'Aún no ha llegado';
+
+  @override
+  String get yourFriend => 'Tu amigo';
+
+  @override
+  String get ownLink =>
+      'Has abierto tu propio enlace. Tu amigo tiene que abrirlo en su teléfono, con su cuenta o como invitado.';
 }

@@ -20,7 +20,8 @@ class Identity {
 
 /// Checks the sign-in token the app sends.
 abstract interface class Authenticator {
-  /// The user behind [token], or null if the token is not valid.
+  /// The user behind [token], or null if the token is not valid. Throws when
+  /// it could not be checked.
   Future<Identity?> verify(String token);
 }
 
@@ -45,7 +46,8 @@ class SupabaseAuthenticator implements Authenticator {
       'apikey': anonKey,
       'Authorization': 'Bearer $token',
     });
-    if (res.statusCode != 200) return null;
+    if (res.statusCode == 401 || res.statusCode == 403) return null;
+    if (res.statusCode != 200) throw StateError('sign-in check: ${res.statusCode}');
     final userId = (jsonDecode(res.body) as Map<String, dynamic>)['id'] as String;
     final id = await _profile(userId);
     _cache[token] = (id, DateTime.now().add(const Duration(minutes: 5)));

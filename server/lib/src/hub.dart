@@ -109,6 +109,7 @@ class Hub {
   void connected(Conn c) => _conns.add(c);
 
   void disconnected(Conn c) {
+    c.closed = true;
     _conns.remove(c);
     for (final g in c.watching) {
       rooms[g]?.spectators.remove(c);
@@ -285,14 +286,25 @@ class Hub {
     return ErrorCode.badMessage;
   }
 
+  /// No hello, no connection: the app sees it end, and comes back with a
+  /// renewed sign-in.
+  void _refuse(Conn c, String code) {
+    c.send({'t': Msg.error, 'code': code});
+    c.close();
+  }
+
   Future<void> _hello(Conn c, Map<String, dynamic> m) async {
     Identity? who;
     final token = m['token'] as String?;
     if (token != null && token.isNotEmpty) {
-      who = await auth.verify(token);
-      if (who == null) {
-        return c.send({'t': Msg.error, 'code': ErrorCode.notSignedIn});
+      try {
+        who = await auth.verify(token);
+      } catch (e) {
+        print('hello: $e');
+        return _refuse(c, ErrorCode.busy);
       }
+      if (who == null) return _refuse(c, ErrorCode.notSignedIn);
+      if (c.closed) return; // gone while we asked
     } else if (allowGuests) {
       // Guests keep a random number on their device so a reconnect finds
       // their game again. It is a secret: others only see what is made of it.
@@ -304,7 +316,7 @@ class Hub {
       final name = 'Guest ${gid.substring(2, 6)}';
       who = Identity(gid, name, guest: true);
     } else {
-      return c.send({'t': Msg.error, 'code': ErrorCode.needsAccount});
+      return _refuse(c, ErrorCode.needsAccount);
     }
     c.who = who;
     _byUser.putIfAbsent(who.id, () => {}).add(c);

@@ -61,7 +61,7 @@ class _Player extends AccountNotifier {
 }
 
 class _Client extends OnlineClient {
-  _Client() : super(server: Uri.parse('ws://x'), token: () => null, guestId: _secret);
+  _Client() : super(server: Uri.parse('ws://x'), token: ({renew = false}) => null, guestId: _secret);
   void tell() => notifyListeners();
 }
 

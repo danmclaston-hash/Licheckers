@@ -3116,4 +3116,17 @@ class LEn extends L {
 
   @override
   String get wrongSignIn => 'The email or the password is not right.';
+
+  @override
+  String get seatHere => 'Here';
+
+  @override
+  String get seatNotYet => 'Not here yet';
+
+  @override
+  String get yourFriend => 'Your friend';
+
+  @override
+  String get ownLink =>
+      'You opened your own link. Your friend must open it, on their phone and with their own account or as a guest.';
 }
