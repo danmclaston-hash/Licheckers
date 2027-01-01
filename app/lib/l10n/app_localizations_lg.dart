@@ -2599,14 +2599,7 @@ class LLg extends L {
   String get setPassword => 'Londa password';
 
   @override
-  String get setPasswordSub =>
-      'Olwo osobola n\'okuyingira nga tokozesezza Google';
-
-  @override
   String get signOutOthers => 'Fuluma ku byuma ebirala byonna';
-
-  @override
-  String get signOutOthersSub => 'Ku ssimu ebuze oba kompyuta ey\'awamu';
 
   @override
   String get othersOut => 'Ebyuma ebirala byonna bifulumiziddwa.';
@@ -3081,4 +3074,68 @@ class LLg extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'Ebyuma byo';
+
+  @override
+  String get devicesSub => 'Laba ani ali munda. Ggyamu essimu gy\'obuze.';
+
+  @override
+  String get deviceHere => 'Ekyuma kino';
+
+  @override
+  String deviceSeen(String when) {
+    return 'Kyasembayo okukozesebwa: $when';
+  }
+
+  @override
+  String get deviceApp => 'App ya Licheckers';
+
+  @override
+  String get deviceUnknown => 'Ekyuma ekitamanyiddwa';
+
+  @override
+  String get eventsTitle => 'Ebyakyuse';
+
+  @override
+  String get eventPassword => 'Ekigambo ky\'okuyingira kyakyusibwa';
+
+  @override
+  String get eventPayout => 'Ennamba y\'ebirabo yakyusibwa';
+
+  @override
+  String get eventsWhy =>
+      'Si ggwe? Ggyamu ebyuma ebirala olonde ekigambo ekipya.';
+
+  @override
+  String get proveTitle => 'Ggwe wuuyo?';
+
+  @override
+  String get proveWhy => 'Kino kikulu. Kakasa nate nti akawunti eno yiyo.';
+
+  @override
+  String get proveBack => 'Weebale. Kati kikole nate.';
+
+  @override
+  String proveOther(String email) {
+    return 'Eyo akawunti ya Google endala. Yingira ne $email.';
+  }
+
+  @override
+  String get signInPassword => 'Nnina ekigambo ky\'okuyingira';
+
+  @override
+  String get newWithGoogle =>
+      'Oli mupya? Nyiga Google omulundi gumu ofune akawunti.';
+
+  @override
+  String get leakedPassword =>
+      'Ababbi bamanyi ekigambo kino: kiri ku lukalala olw\'olwatu. Londa ekirala.';
+
+  @override
+  String get samePassword => 'Kino kye kigambo kyo. Londa ekipya.';
+
+  @override
+  String get wrongSignIn => 'Email oba ekigambo ky\'okuyingira si kituufu.';
 }

@@ -2591,14 +2591,7 @@ class LPt extends L {
   String get setPassword => 'Escolher uma palavra-passe';
 
   @override
-  String get setPasswordSub => 'Depois também pode entrar sem o Google';
-
-  @override
   String get signOutOthers => 'Sair em todos os outros dispositivos';
-
-  @override
-  String get signOutOthersSub =>
-      'Para um telemóvel perdido ou um computador partilhado';
 
   @override
   String get othersOut => 'Todos os outros dispositivos saíram.';
@@ -3072,4 +3065,70 @@ class LPt extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'Seus aparelhos';
+
+  @override
+  String get devicesSub =>
+      'Veja quem está conectado. Desconecte um celular perdido.';
+
+  @override
+  String get deviceHere => 'Este aparelho';
+
+  @override
+  String deviceSeen(String when) {
+    return 'Último uso: $when';
+  }
+
+  @override
+  String get deviceApp => 'App Licheckers';
+
+  @override
+  String get deviceUnknown => 'Aparelho desconhecido';
+
+  @override
+  String get eventsTitle => 'O que mudou';
+
+  @override
+  String get eventPassword => 'Senha alterada';
+
+  @override
+  String get eventPayout => 'Número dos prêmios alterado';
+
+  @override
+  String get eventsWhy =>
+      'Não foi você? Desconecte os outros aparelhos e escolha uma nova senha.';
+
+  @override
+  String get proveTitle => 'É você?';
+
+  @override
+  String get proveWhy =>
+      'Isto é importante. Confirme mais uma vez que esta conta é sua.';
+
+  @override
+  String get proveBack => 'Obrigado. Agora faça de novo.';
+
+  @override
+  String proveOther(String email) {
+    return 'Essa é outra conta Google. Entre com $email.';
+  }
+
+  @override
+  String get signInPassword => 'Tenho uma senha';
+
+  @override
+  String get newWithGoogle =>
+      'Novo aqui? Um toque com o Google cria a sua conta.';
+
+  @override
+  String get leakedPassword =>
+      'Ladrões conhecem esta senha: ela está em uma lista pública. Escolha outra.';
+
+  @override
+  String get samePassword => 'Esta já é a sua senha. Escolha uma nova.';
+
+  @override
+  String get wrongSignIn => 'O email ou a senha está incorreto.';
 }

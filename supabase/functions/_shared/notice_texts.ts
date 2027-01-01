@@ -4,7 +4,7 @@
 export type NoticeKind =
   | "friend_asked" | "friend_accepted" | "match_asked" | "match_accepted" | "match_cancelled"
   | "match_soon" | "match_now" | "sponsor_waiting" | "sponsor_approved" | "sponsor_refused" | "invite_here"
-  | "tour_soon" | "tour_now" | "tour_cancelled";
+  | "tour_soon" | "tour_now" | "tour_cancelled" | "password_changed" | "payout_changed";
 
 const texts: Record<string, Record<NoticeKind, string>> = {
   en: {
@@ -22,6 +22,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} starts in 10 minutes",
     tour_now: "{name} starts now. Tap to play",
     tour_cancelled: "{name} did not take place. Your entry fee, if you paid one, is back in your wallet",
+    password_changed: "Your password was changed. Not you? Open Settings and sign out the other devices",
+    payout_changed: "The number for your prizes was changed. Not you? Open the app and check it",
   },
   fr: {
     friend_asked: "{name} veut être votre ami",
@@ -38,6 +40,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} commence dans 10 minutes",
     tour_now: "{name} commence maintenant. Touchez pour jouer",
     tour_cancelled: "{name} n'a pas eu lieu. Vos frais d'entrée, si vous en avez payé, sont revenus dans votre portefeuille",
+    password_changed: "Votre mot de passe a été changé. Pas vous ? Ouvrez les réglages et déconnectez les autres appareils",
+    payout_changed: "Le numéro pour vos prix a été changé. Pas vous ? Ouvrez l'application et vérifiez",
   },
   sw: {
     friend_asked: "{name} anataka kuwa rafiki yako",
@@ -54,6 +58,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} inaanza baada ya dakika 10",
     tour_now: "{name} inaanza sasa. Gusa ucheze",
     tour_cancelled: "{name} haikufanyika. Ada yako, kama ulilipa, imerudi kwenye pochi yako",
+    password_changed: "Nenosiri lako limebadilishwa. Si wewe? Fungua mipangilio na uondoe vifaa vingine",
+    payout_changed: "Namba ya zawadi zako imebadilishwa. Si wewe? Fungua programu uangalie",
   },
   lg: {
     friend_asked: "{name} ayagala kubeera mukwano gwo",
@@ -70,6 +76,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} zitandika mu ddakiika 10",
     tour_now: "{name} zitandika kati. Nyiga ozannye",
     tour_cancelled: "{name} tezaabaawo. Ssente z'okuyingira, bw'oba wasasula, zikomyewo mu nsawo yo",
+    password_changed: "Ekigambo kyo eky'okuyingira kikyusiddwa. Si ggwe? Ggulawo enteekateeka oggyemu ebyuma ebirala",
+    payout_changed: "Ennamba y'ebirabo byo ekyusiddwa. Si ggwe? Ggulawo app okebere",
   },
   ar: {
     friend_asked: "{name} يريد أن يكون صديقك",
@@ -86,6 +94,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} تبدأ بعد 10 دقائق",
     tour_now: "{name} تبدأ الآن. المس للعب",
     tour_cancelled: "لم تُقم {name}. إن دفعت رسوم دخول فقد عادت إلى محفظتك",
+    password_changed: "تم تغيير كلمة مرورك. لست أنت؟ افتح الإعدادات وأخرج الأجهزة الأخرى",
+    payout_changed: "تم تغيير رقم جوائزك. لست أنت؟ افتح التطبيق وتحقق",
   },
   pt: {
     friend_asked: "{name} quer ser seu amigo",
@@ -102,6 +112,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} começa em 10 minutos",
     tour_now: "{name} começa agora. Toque para jogar",
     tour_cancelled: "{name} não aconteceu. A sua taxa de entrada, se pagou, voltou para a sua carteira",
+    password_changed: "A sua senha foi alterada. Não foi você? Abra as definições e termine a sessão nos outros aparelhos",
+    payout_changed: "O número dos seus prémios foi alterado. Não foi você? Abra a aplicação e verifique",
   },
   es: {
     friend_asked: "{name} quiere ser tu amigo",
@@ -118,6 +130,8 @@ const texts: Record<string, Record<NoticeKind, string>> = {
     tour_soon: "{name} empieza en 10 minutos",
     tour_now: "{name} empieza ahora. Toca para jugar",
     tour_cancelled: "{name} no se celebró. Tu cuota, si pagaste, volvió a tu cartera",
+    password_changed: "Tu contraseña ha cambiado. ¿No fuiste tú? Abre los ajustes y cierra la sesión en los otros dispositivos",
+    payout_changed: "El número para tus premios ha cambiado. ¿No fuiste tú? Abre la aplicación y revísalo",
   },
 };
 
@@ -133,7 +147,7 @@ export function noticeMessage(n: Notice) {
       ? `invite-${n.data.code}`
       : n.data.tour
       ? `tour-${n.data.tour}`
-      : n.kind.startsWith("sponsor") ? "" : "friends",
+      : /^(sponsor|password|payout)_/.test(n.kind) ? "" : "friends",
     // A newer message about the same game, link or tournament takes the place of the older one.
     tag: n.data.match ?? n.data.code ?? n.data.tour ?? n.kind,
   };

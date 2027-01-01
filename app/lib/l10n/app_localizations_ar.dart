@@ -2565,13 +2565,7 @@ class LAr extends L {
   String get setPassword => 'اختر كلمة مرور';
 
   @override
-  String get setPasswordSub => 'عندها يمكنك تسجيل الدخول بدون Google أيضًا';
-
-  @override
   String get signOutOthers => 'تسجيل الخروج من كل الأجهزة الأخرى';
-
-  @override
-  String get signOutOthersSub => 'لهاتف مفقود أو حاسوب مشترك';
 
   @override
   String get othersOut => 'تم تسجيل الخروج من كل الأجهزة الأخرى.';
@@ -3033,4 +3027,67 @@ class LAr extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'أجهزتك';
+
+  @override
+  String get devicesSub => 'شاهد من سجّل الدخول. أخرج هاتفًا فقدته.';
+
+  @override
+  String get deviceHere => 'هذا الجهاز';
+
+  @override
+  String deviceSeen(String when) {
+    return 'آخر استخدام: $when';
+  }
+
+  @override
+  String get deviceApp => 'تطبيق Licheckers';
+
+  @override
+  String get deviceUnknown => 'جهاز غير معروف';
+
+  @override
+  String get eventsTitle => 'ما الذي تغيّر';
+
+  @override
+  String get eventPassword => 'تم تغيير كلمة المرور';
+
+  @override
+  String get eventPayout => 'تم تغيير رقم الجوائز';
+
+  @override
+  String get eventsWhy =>
+      'ألم يكن هذا أنت؟ أخرج الأجهزة الأخرى واختر كلمة مرور جديدة.';
+
+  @override
+  String get proveTitle => 'هل هذا أنت؟';
+
+  @override
+  String get proveWhy => 'هذا أمر مهم. أثبت مرة أخرى أن هذا حسابك.';
+
+  @override
+  String get proveBack => 'شكرًا. أعد المحاولة الآن.';
+
+  @override
+  String proveOther(String email) {
+    return 'هذا حساب Google آخر. سجّل الدخول بـ $email.';
+  }
+
+  @override
+  String get signInPassword => 'لدي كلمة مرور';
+
+  @override
+  String get newWithGoogle => 'جديد هنا؟ نقرة واحدة مع Google تنشئ حسابك.';
+
+  @override
+  String get leakedPassword =>
+      'اللصوص يعرفون كلمة المرور هذه: إنها في قائمة علنية. اختر أخرى.';
+
+  @override
+  String get samePassword => 'هذه كلمة مرورك الحالية. اختر واحدة جديدة.';
+
+  @override
+  String get wrongSignIn => 'البريد أو كلمة المرور غير صحيحة.';
 }

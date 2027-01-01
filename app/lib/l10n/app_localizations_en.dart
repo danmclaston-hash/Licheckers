@@ -2580,13 +2580,7 @@ class LEn extends L {
   String get setPassword => 'Choose a password';
 
   @override
-  String get setPasswordSub => 'Then you can also sign in without Google';
-
-  @override
   String get signOutOthers => 'Sign out on all other devices';
-
-  @override
-  String get signOutOthersSub => 'For a lost phone or a shared computer';
 
   @override
   String get othersOut => 'All other devices are signed out.';
@@ -3057,4 +3051,69 @@ class LEn extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'Your devices';
+
+  @override
+  String get devicesSub => 'See who is signed in. Sign out a phone you lost.';
+
+  @override
+  String get deviceHere => 'This device';
+
+  @override
+  String deviceSeen(String when) {
+    return 'Last used: $when';
+  }
+
+  @override
+  String get deviceApp => 'Licheckers app';
+
+  @override
+  String get deviceUnknown => 'Unknown device';
+
+  @override
+  String get eventsTitle => 'What changed';
+
+  @override
+  String get eventPassword => 'Password changed';
+
+  @override
+  String get eventPayout => 'Prize number changed';
+
+  @override
+  String get eventsWhy =>
+      'Was this not you? Sign out the other devices and choose a new password.';
+
+  @override
+  String get proveTitle => 'Is it you?';
+
+  @override
+  String get proveWhy =>
+      'This is important. Show once more that this is your account.';
+
+  @override
+  String get proveBack => 'Thank you. Now do it once more.';
+
+  @override
+  String proveOther(String email) {
+    return 'That is another Google account. Sign in with $email.';
+  }
+
+  @override
+  String get signInPassword => 'I have a password';
+
+  @override
+  String get newWithGoogle =>
+      'New here? One tap with Google makes your account.';
+
+  @override
+  String get leakedPassword =>
+      'Thieves know this password: it is on a public list. Choose another one.';
+
+  @override
+  String get samePassword => 'This is your password already. Choose a new one.';
+
+  @override
+  String get wrongSignIn => 'The email or the password is not right.';
 }

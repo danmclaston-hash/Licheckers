@@ -22,6 +22,10 @@ abstract final class OnlineConfig {
   static String get authRedirect =>
       kIsWeb ? Uri.base.replace(query: '', fragment: '').toString().replaceAll(RegExp(r'[?#]+$'), '') : 'licheckers://login';
 
+  /// Emails to players work (Brevo). Switch it on together with the database:
+  /// drop the trigger guard_sign_in for new accounts and addresses.
+  static const emails = bool.fromEnvironment('EMAILS');
+
   /// Where invite links point (the web app).
   static const siteUrl = String.fromEnvironment('SITE_URL',
       defaultValue: 'https://danmclaston-hash.github.io/Licheckers/');

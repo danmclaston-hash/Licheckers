@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../avatar.dart';
 import '../i18n.dart';
+import '../online/prove.dart';
 import '../online/sponsor.dart';
 import '../online/wallet_api.dart' show networkName;
 import '../settings_pages/parts.dart';
@@ -54,11 +55,23 @@ class _Page<T> extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               children: ref.watch(data).when(
                     loading: () => const [LinearProgressIndicator()],
-                    error: (_, _) => const [
-                      SettingsNote(
-                          icon: Icons.cloud_off_outlined,
-                          text: 'Could not load this. Check the internet and pull down to try again.')
-                    ],
+                    error: (e, _) => needsProof(e)
+                        ? [
+                            const SettingsNote(
+                                icon: Icons.verified_user_outlined,
+                                text: 'These pages show the data and the money of other people. '
+                                    'So once a day you show that it is you.'),
+                            FilledButton(
+                                onPressed: () async {
+                                  if (await proveItsMe(context, ref)) ref.invalidate(data);
+                                },
+                                child: const Text('It is me')),
+                          ]
+                        : const [
+                            SettingsNote(
+                                icon: Icons.cloud_off_outlined,
+                                text: 'Could not load this. Check the internet and pull down to try again.')
+                          ],
                     data: build_,
                   ),
             ),

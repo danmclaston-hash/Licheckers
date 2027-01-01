@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../i18n.dart';
 import '../settings_pages/parts.dart';
 import 'account.dart';
+import 'leaked.dart';
+import 'online_tournaments.dart' show LoadFailed;
+import 'prove.dart';
 
 /// One small form: some fields, a note about what went wrong, one button.
 class _Form extends StatelessWidget {
@@ -110,9 +113,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   bool _busy = false;
   String? _error;
 
-  bool get _asksCurrent =>
-      !widget.fromEmail && (ref.read(accountProvider)?.hasPassword ?? true);
-
   @override
   void dispose() {
     _current.dispose();
@@ -124,7 +124,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       ? ref.read(newPasswordProvider.notifier).state = false
       : Navigator.of(context).pop();
 
-  Future<void> _save() async {
+  /// [asks]: the account has a password, so the old one is needed.
+  Future<void> _save({required bool asks, required bool fresh}) async {
     final l = context.l;
     final say = ScaffoldMessenger.of(context);
     if (_next.text.length < 8) return setState(() => _error = l.passwordRule);
@@ -133,15 +134,19 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(accountProvider.notifier)
-          .changePassword(_asksCurrent ? _current.text : null, _next.text);
+      if (await ref.read(leakCheckProvider)(_next.text)) {
+        _error = l.leakedPassword;
+        return;
+      }
+      // The first password of a Google account: Google says who it is.
+      if (!asks && !fresh && (!mounted || !await proveItsMe(context, ref))) return;
+      await ref.read(accountProvider.notifier).changePassword(asks ? _current.text : null, _next.text);
       say.showSnackBar(SnackBar(content: Text(l.passwordChanged)));
       if (mounted) _close();
     } on WrongPassword {
       _error = l.wrongPassword;
     } on AuthException catch (e) {
-      _error = e.message;
+      _error = e.code == 'same_password' ? l.samePassword : l.errGeneric;
     } catch (_) {
       _error = l.errGeneric;
     } finally {
@@ -152,23 +157,113 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    if (widget.fromEmail) return _form(asks: false, fresh: true);
+    return ref.watch(mySecurityProvider).when(
+          skipLoadingOnReload: true,
+          data: (s) => _form(asks: s.password, fresh: s.fresh),
+          loading: () => Scaffold(
+              appBar: AppBar(title: Text(l.password)),
+              body: const Center(child: CircularProgressIndicator())),
+          // Never guess: without an answer there is no form.
+          error: (_, _) => Scaffold(
+              appBar: AppBar(title: Text(l.password)),
+              body: LoadFailed(text: l.errGeneric, again: () => ref.invalidate(mySecurityProvider))),
+        );
+  }
+
+  Widget _form({required bool asks, required bool fresh}) {
+    final l = context.l;
+    final save = _busy ? null : () => _save(asks: asks, fresh: fresh);
     return _Form(
-      title: _asksCurrent ? l.changePassword : l.setPassword,
+      title: asks ? l.changePassword : l.setPassword,
       intro: widget.fromEmail ? l.newPasswordWhy : null,
       back: !widget.fromEmail,
       error: _error,
       fields: [
-        if (_asksCurrent) PasswordField(controller: _current, label: l.currentPassword),
+        if (asks) PasswordField(controller: _current, label: l.currentPassword),
         PasswordField(
             controller: _next,
             label: l.newPassword,
             helper: l.passwordRule,
             isNew: true,
-            onSubmitted: _busy ? null : _save),
+            onSubmitted: save),
       ],
       action: l.save,
-      onAction: _busy ? null : _save,
+      onAction: save,
       below: widget.fromEmail ? TextButton(onPressed: _close, child: Text(l.notNow)) : null,
+    );
+  }
+}
+
+final leakCheckProvider = Provider<Future<bool> Function(String)>((_) => isLeaked);
+
+/// Every device that is signed in, and what changed lately.
+class DevicesScreen extends ConsumerWidget {
+  const DevicesScreen({super.key});
+
+  Future<void> _do(BuildContext context, WidgetRef ref, Future<void> Function(AccountNotifier) f,
+      [String? done]) async {
+    final l = context.l, say = ScaffoldMessenger.of(context);
+    try {
+      await f(ref.read(accountProvider.notifier));
+      if (done != null) say.showSnackBar(SnackBar(content: Text(done)));
+    } catch (_) {
+      say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    }
+    ref.invalidate(mySecurityProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.devices)),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: ref.watch(mySecurityProvider).when(
+                skipLoadingOnRefresh: true,
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => LoadFailed(
+                    text: l.errGeneric, again: () => ref.invalidate(mySecurityProvider)),
+                data: (s) => ListView(padding: const EdgeInsets.all(16), children: [
+                  SettingsGroup(children: [
+                    for (final d in s.devices)
+                      SettingsRow(
+                        icon: d.isPhone ? Icons.smartphone : Icons.computer,
+                        title: d.isApp ? l.deviceApp : d.browser ?? l.deviceUnknown,
+                        sub: d.here ? l.deviceHere : l.deviceSeen(dayTime(context, d.seen)),
+                        trailing: d.here
+                            ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
+                            : TextButton(
+                                onPressed: () =>
+                                    _do(context, ref, (a) => a.signOutDevice(d.id)),
+                                child: Text(l.signOut)),
+                      ),
+                  ]),
+                  if (s.devices.length > 1) ...[
+                    OutlinedButton.icon(
+                        onPressed: () => _do(context, ref, (a) => a.signOutOthers(), l.othersOut),
+                        icon: const Icon(Icons.phonelink_erase_outlined),
+                        label: Text(l.signOutOthers)),
+                    const SizedBox(height: 20),
+                  ],
+                  if (s.events.isNotEmpty) ...[
+                    SettingsGroup(title: l.eventsTitle, children: [
+                      for (final e in s.events)
+                        SettingsRow(
+                          icon: e.kind == 'password_changed' ? Icons.lock_outline : Icons.payments_outlined,
+                          title: e.kind == 'password_changed' ? l.eventPassword : l.eventPayout,
+                          sub: dayTime(context, e.at),
+                        ),
+                    ]),
+                    Text(l.eventsWhy),
+                  ],
+                ]),
+              ),
+        ),
+      ),
     );
   }
 }

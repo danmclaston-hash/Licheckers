@@ -14,6 +14,7 @@ import 'invite_screen.dart';
 import 'online_providers.dart';
 import 'online_screens.dart';
 import 'online_tournaments.dart';
+import 'prove.dart' show proofPendingKey;
 import 'tournament_page.dart' show pendingTournamentKey;
 
 /// Opens what comes from outside, over any page: a game that starts, a
@@ -105,6 +106,12 @@ class _OnlineGameOpenerState extends ConsumerState<OnlineGameOpener> {
       }));
     // Signing in with Google left the page of a tournament: go back to it.
     final prefs = ref.read(prefsProvider);
+    if (ref.read(accountProvider) != null && prefs.containsKey(proofPendingKey)) {
+      prefs.remove(proofPendingKey);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _say(SnackBar(content: Text(context.l.proveBack)));
+      });
+    }
     if (ref.read(accountProvider) != null) _tour ??= prefs.getString(pendingTournamentKey);
     if (_invite == null && _watch == null && _tour == null &&
         !(prefs.getBool(_backKey) ?? false)) {

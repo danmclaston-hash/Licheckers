@@ -47,7 +47,8 @@ Deno.test("every notification exists in every language", () => {
   for (const lang of noticeLanguages) {
     for (const kind of noticeKinds) {
       const m = noticeMessage({ kind, lang, data: { name: "Amina" } });
-      if (!m.body.includes("Amina") || m.body.includes("{")) throw new Error(`${lang} ${kind}`);
+      const named = kind !== "password_changed" && kind !== "payout_changed";
+      if (m.body.includes("Amina") !== named || m.body.includes("{")) throw new Error(`${lang} ${kind}`);
     }
   }
 });
@@ -60,4 +61,10 @@ Deno.test("a call to an invite link opens its waiting room", () => {
 Deno.test("a reminder opens the page of its tournament", () => {
   const m = noticeMessage({ kind: "tour_now", lang: "en", data: { name: "Friday Cup", tour: "AB12CD34" } });
   eq([m.open, m.tag, m.body], ["tour-AB12CD34", "AB12CD34", "Friday Cup starts now. Tap to play"]);
+});
+
+Deno.test("a security message opens the app, not the page of friends", () => {
+  for (const kind of ["password_changed", "payout_changed"] as const) {
+    eq(noticeMessage({ kind, lang: "en", data: {} }).open, "");
+  }
 });

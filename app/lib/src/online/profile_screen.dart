@@ -112,7 +112,7 @@ class ProfileScreen extends ConsumerWidget {
             ]),
             const NotifyRow(),
             SettingsGroup(title: l.security, children: [
-              if (a.hasPassword)
+              if (ref.watch(emailsReadyProvider))
                 SettingsRow(
                   icon: Icons.mail_outline,
                   title: l.changeEmail,
@@ -121,15 +121,14 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               SettingsRow(
                 icon: Icons.lock_outline,
-                title: a.hasPassword ? l.changePassword : l.setPassword,
-                sub: a.hasPassword ? null : l.setPasswordSub,
+                title: l.password,
                 onTap: () => open(const ChangePasswordScreen()),
               ),
               SettingsRow(
-                icon: Icons.phonelink_erase_outlined,
-                title: l.signOutOthers,
-                sub: l.signOutOthersSub,
-                onTap: () => _others(context, ref),
+                icon: Icons.devices_outlined,
+                title: l.devices,
+                sub: l.devicesSub,
+                onTap: () => open(const DevicesScreen()),
               ),
             ]),
             const YourDataGroup(),
@@ -146,17 +145,6 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _others(BuildContext context, WidgetRef ref) async {
-    final l = context.l;
-    final say = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(accountProvider.notifier).signOutOthers();
-      say.showSnackBar(SnackBar(content: Text(l.othersOut)));
-    } catch (_) {
-      say.showSnackBar(SnackBar(content: Text(l.errGeneric)));
-    }
   }
 
   /// Ask first, in the app's own style, then go back to the main page.
