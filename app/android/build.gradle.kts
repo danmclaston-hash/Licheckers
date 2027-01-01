@@ -29,6 +29,7 @@ subprojects {
                     .getByType<com.android.build.api.dsl.ApplicationExtension>()
                 plugin.ndkVersion = app.ndkVersion
                 plugin.compileSdk = maxOf(plugin.compileSdk ?: 0, app.compileSdk!!)
+                plugin.defaultConfig.minSdk = app.defaultConfig.minSdk
             }
         }
     }

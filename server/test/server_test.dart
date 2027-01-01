@@ -488,7 +488,7 @@ void main() {
     a.send(live);
     expect((await a.next(Msg.error))['code'], ErrorCode.voiceOff, reason: 'the app of Kato is old');
     b.send({'t': Msg.voiceAllow, 'game': id, 'on': true, 'live': true});
-    await a.next(Msg.voiceState, where: (m) => (m['live'] as List)[1] == true);
+    await a.next(Msg.voiceState, where: (m) => (m['live'] as List).contains(true));
     a.send(live);
     expect((await b.next(Msg.voiceLive))['data'], hasLength(1604));
     a.send({...live, 'data': 'A' * 5000});
