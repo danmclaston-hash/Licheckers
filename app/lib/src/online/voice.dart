@@ -116,6 +116,9 @@ class LiveSpeaker {
           waitingBufferMilliSec: _wait.inMilliseconds,
           sampleRate: speechRate,
           fadeOnExhaust: true);
+      // The web player opens a moment later, still inside the same tap.
+      Timer(const Duration(milliseconds: 50), () => _on ? _out.resume() : null);
+      return;
     }
     _out.resume();
   }
