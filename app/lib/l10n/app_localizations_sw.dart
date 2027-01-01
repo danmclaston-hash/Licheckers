@@ -2583,13 +2583,7 @@ class LSw extends L {
   String get setPassword => 'Chagua nenosiri';
 
   @override
-  String get setPasswordSub => 'Kisha unaweza kuingia pia bila Google';
-
-  @override
   String get signOutOthers => 'Toka kwenye vifaa vingine vyote';
-
-  @override
-  String get signOutOthersSub => 'Kwa simu iliyopotea au kompyuta ya pamoja';
 
   @override
   String get othersOut => 'Vifaa vingine vyote vimetolewa.';
@@ -3061,4 +3055,69 @@ class LSw extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'Vifaa vyako';
+
+  @override
+  String get devicesSub => 'Ona nani ameingia. Ondoa simu uliyopoteza.';
+
+  @override
+  String get deviceHere => 'Kifaa hiki';
+
+  @override
+  String deviceSeen(String when) {
+    return 'Ilitumika mwisho: $when';
+  }
+
+  @override
+  String get deviceApp => 'Programu ya Licheckers';
+
+  @override
+  String get deviceUnknown => 'Kifaa kisichojulikana';
+
+  @override
+  String get eventsTitle => 'Kilichobadilika';
+
+  @override
+  String get eventPassword => 'Nenosiri limebadilishwa';
+
+  @override
+  String get eventPayout => 'Namba ya zawadi imebadilishwa';
+
+  @override
+  String get eventsWhy =>
+      'Si wewe? Ondoa vifaa vingine na uchague nenosiri jipya.';
+
+  @override
+  String get proveTitle => 'Je, ni wewe?';
+
+  @override
+  String get proveWhy =>
+      'Hili ni muhimu. Thibitisha tena kuwa hii ni akaunti yako.';
+
+  @override
+  String get proveBack => 'Asante. Sasa fanya tena.';
+
+  @override
+  String proveOther(String email) {
+    return 'Hiyo ni akaunti nyingine ya Google. Ingia kwa $email.';
+  }
+
+  @override
+  String get signInPassword => 'Nina nenosiri';
+
+  @override
+  String get newWithGoogle =>
+      'Mgeni hapa? Gusa mara moja na Google kupata akaunti.';
+
+  @override
+  String get leakedPassword =>
+      'Wezi wanajua nenosiri hili: liko kwenye orodha ya wazi. Chagua lingine.';
+
+  @override
+  String get samePassword => 'Hili tayari ni nenosiri lako. Chagua jipya.';
+
+  @override
+  String get wrongSignIn => 'Barua pepe au nenosiri si sahihi.';
 }

@@ -24,7 +24,8 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 | Invite links: a waiting room that stays open for 24 hours, also when the app closes | Works |
 | Games in a row: colours swap every game, the points add up | Works |
 | Live games: watch with the permission of both players, tournaments always open (20 seconds late with an entry fee), a chat for the people watching | Works |
-| Profile: picture, public page, change email and password, sign out other devices, deactivate or delete | Works. Emails for a new address or a forgotten password need Brevo (phase C) |
+| Profile: picture, public page, password, the list of your devices, deactivate or delete | Works. Emails for a new address or a forgotten password need Brevo (phase C) |
+| Security: the old password is always needed for a new one; leaked passwords are refused; a new payout number needs a fresh proof; the owner pages ask for it once a day; a message on your phones after each such change | Works |
 | Reported names and pictures: owner pages, Pictures | Works |
 | Notifications in the Android app | **Not built.** Needs a Firebase project |
 
@@ -57,7 +58,7 @@ Updated 31 December 2026. Work from top to bottom. One phase is finished when it
 ### Phase C: growth
 - [ ] Advertising: decide what happens with the money when an approved tournament is cancelled because too few players came. Today it does not come back (the brand was already seen in the list).
 - [ ] Other currencies for entry fees. One tournament has one currency; the payment company changes the money, never the app.
-- [ ] Brevo with your own domain: confirm email, change email, forgotten password, the deletion emails. Then switch "Confirm email" on.
+- [ ] Brevo with your own domain: confirm email, change email, forgotten password, the deletion emails. Then switch "Confirm email" on. Build the app with `EMAILS=true` and take the rules for new accounts and for a new email out of the trigger `guard_sign_in`.
 - [ ] The server compares every prize winner with the engine before the prize is free.
 - [ ] More than about 500 players at the same moment: give each game its own room object on Cloudflare (see the load test).
 
@@ -132,3 +133,10 @@ Same points: no two players share a place. Order: points, strength of opponents,
 - [ ] MTN (momodeveloper.mtn.com) and Airtel test keys: type them in Supabase, never in a chat
 - [ ] Company, lawyer, data protection office
 - [ ] A person who speaks Luganda reads the Luganda texts
+
+## If the owner cannot open the owner pages
+
+Nobody can lock the owner out for good. Two ways back in, and neither needs the app's password:
+
+1. Sign in with Google again (danmclaston@gmail.com). Google is the proof.
+2. In Supabase, open the SQL Editor and run `update public.owner set ask_again = null;`. Now the owner pages never ask again. Put it back with `update public.owner set ask_again = '24 hours';`.

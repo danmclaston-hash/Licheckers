@@ -80,6 +80,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   final _username = TextEditingController();
   bool _newAccount = false;
+
+  /// Show the fields for an email and a password.
+  bool _fields = false;
   bool _busy = false, _show = false;
   String? _error, _info;
 
@@ -120,7 +123,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         setState(() => _info = l.checkEmail);
       }
     } on AuthException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = e.code == 'invalid_credentials' ? l.wrongSignIn : e.message);
     } catch (_) {
       setState(() => _error = l.errGeneric);
     } finally {
@@ -137,6 +140,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (before == null && now != null && !_busy) Navigator.maybePop(context);
     });
     final google = ref.watch(googleReadyProvider).valueOrNull ?? false;
+    final emails = ref.watch(emailsReadyProvider);
+    final fields = emails || _fields || !google;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -161,80 +166,92 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 if (google) ...[
                   GoogleButton(onPressed: _busy ? null : _google),
                   const SizedBox(height: 16),
-                  Row(children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(l.orWithEmail, style: t.textTheme.bodySmall),
-                    ),
-                    const Expanded(child: Divider()),
-                  ]),
+                  if (!emails) ...[
+                    Text(l.newWithGoogle, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                    const SizedBox(height: 8),
+                  ],
+                  if (!fields)
+                    TextButton(
+                        onPressed: () => setState(() => _fields = true),
+                        child: Text(l.signInPassword)),
+                  if (fields)
+                    Row(children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(l.orWithEmail, style: t.textTheme.bodySmall),
+                      ),
+                      const Expanded(child: Divider()),
+                    ]),
                   const SizedBox(height: 16),
                 ],
-                if (_newAccount) ...[
+                if (fields) ...[
+                  if (_newAccount) ...[
+                    TextField(
+                      controller: _username,
+                      autofillHints: const [AutofillHints.newUsername],
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                          labelText: l.username,
+                          helperText: l.usernameRule,
+                          helperMaxLines: 2,
+                          prefixIcon: const Icon(Icons.person_outline)),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   TextField(
-                    controller: _username,
-                    autofillHints: const [AutofillHints.newUsername],
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                        labelText: l.username,
-                        helperText: l.usernameRule,
-                        helperMaxLines: 2,
-                        prefixIcon: const Icon(Icons.person_outline)),
+                        labelText: l.email, prefixIcon: const Icon(Icons.mail_outline)),
                   ),
                   const SizedBox(height: 12),
-                ],
-                TextField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                      labelText: l.email, prefixIcon: const Icon(Icons.mail_outline)),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _password,
-                  obscureText: !_show,
-                  autofillHints: [
-                    _newAccount ? AutofillHints.newPassword : AutofillHints.password
-                  ],
-                  decoration: InputDecoration(
-                    labelText: l.password,
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      tooltip: l.showPassword,
-                      icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                      onPressed: () => setState(() => _show = !_show),
+                  TextField(
+                    controller: _password,
+                    obscureText: !_show,
+                    autofillHints: [
+                      _newAccount ? AutofillHints.newPassword : AutofillHints.password
+                    ],
+                    decoration: InputDecoration(
+                      labelText: l.password,
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        tooltip: l.showPassword,
+                        icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                        onPressed: () => setState(() => _show = !_show),
+                      ),
                     ),
+                    onSubmitted: (_) => _go(),
                   ),
-                  onSubmitted: (_) => _go(),
-                ),
-                if (!_newAccount)
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(onPressed: _busy ? null : _forgot, child: Text(l.forgotPassword)),
-                  )
-                else
-                  const SizedBox(height: 16),
-                if (_error != null)
-                  SettingsNote(icon: Icons.error_outline, text: _error!, danger: true),
-                if (_info != null) SettingsNote(icon: Icons.mark_email_read_outlined, text: _info!),
-                FilledButton(
-                  onPressed: _busy ? null : _go,
-                  child: _busy
-                      ? const SizedBox(
-                          width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(_newAccount ? l.createAccount : l.signIn),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _newAccount = !_newAccount;
-                    _error = _info = null;
-                  }),
-                  child: Text(_newAccount ? l.haveAccount : l.noAccount),
-                ),
+                  if (!_newAccount && emails)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(onPressed: _busy ? null : _forgot, child: Text(l.forgotPassword)),
+                    )
+                  else
+                    const SizedBox(height: 16),
+                  if (_error != null)
+                    SettingsNote(icon: Icons.error_outline, text: _error!, danger: true),
+                  if (_info != null) SettingsNote(icon: Icons.mark_email_read_outlined, text: _info!),
+                  FilledButton(
+                    onPressed: _busy ? null : _go,
+                    child: _busy
+                        ? const SizedBox(
+                            width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text(_newAccount ? l.createAccount : l.signIn),
+                  ),
+                  const SizedBox(height: 8),
+                  if (emails)
+                    TextButton(
+                    onPressed: () => setState(() {
+                      _newAccount = !_newAccount;
+                      _error = _info = null;
+                    }),
+                    child: Text(_newAccount ? l.haveAccount : l.noAccount),
+                  ),
+                ],
               ]),
             ),
           ),

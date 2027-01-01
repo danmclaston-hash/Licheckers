@@ -2599,14 +2599,7 @@ class LFr extends L {
   String get setPassword => 'Choisir un mot de passe';
 
   @override
-  String get setPasswordSub => 'Vous pourrez aussi vous connecter sans Google';
-
-  @override
   String get signOutOthers => 'Se déconnecter des autres appareils';
-
-  @override
-  String get signOutOthersSub =>
-      'Pour un téléphone perdu ou un ordinateur partagé';
 
   @override
   String get othersOut => 'Tous les autres appareils sont déconnectés.';
@@ -3083,4 +3076,71 @@ class LFr extends L {
   String adAdds(String price) {
     return '+ $price';
   }
+
+  @override
+  String get devices => 'Vos appareils';
+
+  @override
+  String get devicesSub =>
+      'Voyez qui est connecté. Déconnectez un téléphone perdu.';
+
+  @override
+  String get deviceHere => 'Cet appareil';
+
+  @override
+  String deviceSeen(String when) {
+    return 'Dernière utilisation : $when';
+  }
+
+  @override
+  String get deviceApp => 'Application Licheckers';
+
+  @override
+  String get deviceUnknown => 'Appareil inconnu';
+
+  @override
+  String get eventsTitle => 'Ce qui a changé';
+
+  @override
+  String get eventPassword => 'Mot de passe modifié';
+
+  @override
+  String get eventPayout => 'Numéro des gains modifié';
+
+  @override
+  String get eventsWhy =>
+      'Ce n\'était pas vous ? Déconnectez les autres appareils et choisissez un nouveau mot de passe.';
+
+  @override
+  String get proveTitle => 'Est-ce bien vous ?';
+
+  @override
+  String get proveWhy =>
+      'C\'est important. Confirmez encore une fois que c\'est votre compte.';
+
+  @override
+  String get proveBack => 'Merci. Refaites-le maintenant.';
+
+  @override
+  String proveOther(String email) {
+    return 'C\'est un autre compte Google. Connectez-vous avec $email.';
+  }
+
+  @override
+  String get signInPassword => 'J\'ai un mot de passe';
+
+  @override
+  String get newWithGoogle =>
+      'Nouveau ici ? Un seul geste avec Google crée votre compte.';
+
+  @override
+  String get leakedPassword =>
+      'Les voleurs connaissent ce mot de passe : il est sur une liste publique. Choisissez-en un autre.';
+
+  @override
+  String get samePassword =>
+      'C\'est déjà votre mot de passe. Choisissez-en un nouveau.';
+
+  @override
+  String get wrongSignIn => 'L\'adresse ou le mot de passe est incorrect.';
 }

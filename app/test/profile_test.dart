@@ -4,14 +4,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
 import 'package:licheckers/src/friends/friends_api.dart';
 import 'package:licheckers/src/friends/player_screen.dart';
 import 'package:licheckers/src/i18n.dart';
 import 'package:licheckers/src/online/account.dart';
+import 'package:licheckers/src/online/leaked.dart';
 import 'package:licheckers/src/online/leave_screens.dart';
 import 'package:licheckers/src/online/picture_screen.dart';
 import 'package:licheckers/src/online/profile_screen.dart';
+import 'package:licheckers/src/online/prove.dart';
 import 'package:licheckers/src/online/security_screens.dart';
 import 'package:licheckers/src/online/wallet.dart';
 import 'package:licheckers/src/owner/owner_api.dart';
@@ -28,6 +32,23 @@ class _Player extends AccountNotifier {
   final did = <String>[];
   Object? fail;
   _Player(this.who);
+
+  MySecurity secure = const MySecurity(password: true, fresh: true);
+  @override
+  Future<MySecurity> security() async => secure;
+  @override
+  Future<void> provePassword(String password) async {
+    if (password != 'old password') throw const WrongPassword();
+    _do('proved');
+  }
+
+  @override
+  Future<void> proveWithGoogle() async => _do('proved with Google');
+  @override
+  Future<void> signOutDevice(String id) async {
+    _do('out $id');
+    secure = MySecurity(password: true, devices: [for (final d in secure.devices) if (d.id != id) d]);
+  }
   void _do(String what) {
     if (fail != null) throw fail!;
     did.add(what);
@@ -111,6 +132,8 @@ Future<void> _show(WidgetTester tester, Widget page,
       prefsProvider.overrideWithValue(prefs),
       accountProvider.overrideWith(() => player ?? _Player(who)),
       balanceProvider.overrideWith((_) async => 0),
+      googleReadyProvider.overrideWith((_) async => true),
+      leakCheckProvider.overrideWithValue((p) async => p == 'password123'),
       ...more,
     ],
     child: MaterialApp(
@@ -144,6 +167,7 @@ void main() {
         ('on', const SwitchOnScreen()),
         ('email', const ChangeEmailScreen()),
         ('password', const ChangePasswordScreen()),
+        ('devices', const DevicesScreen()),
         ('new password', const ChangePasswordScreen(fromEmail: true)),
         ('player', const PlayerScreen(id: 'k')),
       ]) {
@@ -258,12 +282,125 @@ void main() {
     expect(find.textContaining('We sent an email to new@example.com'), findsOneWidget);
   });
 
-  testWidgets('a player with only Google can add a password', (tester) async {
-    await _show(tester, const ProfileScreen(),
-        who: const Account('a', 'x@gmail.com', 'amina', hasPassword: false),
-        size: const Size(400, 2400));
-    expect(find.text('Change email'), findsNothing);
-    expect(find.text('Choose a password'), findsOneWidget);
+  testWidgets('the old password is always asked when there is one, also with Google', (tester) async {
+    // Google made the account; the password came later. The server knows it.
+    final p = _Player(_amina)..secure = const MySecurity(password: true, fresh: false);
+    await _show(tester, const ChangePasswordScreen(), player: p);
+    expect(find.text('Your password now'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'old password');
+    await tester.enterText(find.byType(TextField).last, 'password123');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Thieves know this password'), findsOneWidget);
+    expect(p.did, isEmpty);
+    await tester.enterText(find.byType(TextField).last, 'boda stage 7');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(p.did, ['password old password>boda stage 7']);
+  });
+
+  testWidgets('no answer from the server: no form, and never a guess', (tester) async {
+    await _show(tester, const ChangePasswordScreen(),
+        more: [mySecurityProvider.overrideWith((_) async => throw Exception('no internet'))]);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
+  });
+
+  testWidgets('the first password of a Google account: Google shows who it is', (tester) async {
+    final p = _Player(_amina)..secure = const MySecurity(password: false, fresh: false);
+    await _show(tester, const ChangePasswordScreen(), player: p);
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'boda stage 7');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Is it you?'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10)); // no
+    await tester.pumpAndSettle();
+    expect(p.did, isEmpty);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(p.did, ['proved with Google', 'password null>boda stage 7']);
+  });
+
+  testWidgets('the database asks for a proof: once, then the work goes on', (tester) async {
+    final p = _Player(_amina);
+    var tries = 0;
+    int? answer;
+    await _show(
+      tester,
+      Consumer(
+        builder: (c, ref, _) => TextButton(
+          onPressed: () async => answer = await withProof(c, ref, () async {
+            if (tries++ == 0) throw const PostgrestException(message: 'prove it is you');
+            return 7;
+          }),
+          child: const Text('go'),
+        ),
+      ),
+      player: p,
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'a guess');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('not your password'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'old password');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(p.did, ['proved']);
+    expect((tries, answer), (2, 7));
+  });
+
+  testWidgets('the devices: what they are, and a button for each', (tester) async {
+    final now = DateTime.now();
+    final p = _Player(_amina)
+      ..secure = MySecurity(password: true, devices: [
+        SignedInDevice('1', 'Dart/3.14 (dart:io)', now, here: true),
+        SignedInDevice('2', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36', now),
+        SignedInDevice('3', 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/143 Safari/537.36 Edg/143', now),
+        SignedInDevice('4', 'curl/8', now),
+      ], events: [(kind: 'password_changed', at: now)]);
+    await _show(tester, const DevicesScreen(), player: p, size: const Size(360, 1200));
+    for (final t in ['Licheckers app', 'This device', 'Chrome, Android', 'Edge, Windows', 'Unknown device', 'Password changed']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    expect(find.text('Sign out'), findsNWidgets(3), reason: 'not for this device');
+    await tester.tap(find.text('Sign out').first);
+    await tester.pumpAndSettle();
+    expect(p.did, ['out 2']);
+    expect(find.text('Chrome, Android'), findsNothing);
+  });
+
+  testWidgets('the owner pages ask once a day, and say why', (tester) async {
+    final p = _Player(_amina);
+    var tries = 0;
+    await _show(tester, const OwnerScreen(), player: p, more: [
+      ownerOverviewProvider.overrideWith((_) async =>
+          tries++ == 0 ? throw const PostgrestException(message: 'prove it is you') : throw StateError('later')),
+    ]);
+    expect(find.textContaining('once a day'), findsOneWidget);
+    await tester.tap(find.text('It is me'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(p.did, ['proved with Google']);
+    expect(tries, 2);
+  });
+
+  test('the leak check sends 5 signs, and a silent list stops nobody', () async {
+    Uri? asked;
+    final list = MockClient((r) async {
+      asked = r.url;
+      return http.Response('0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:9', 200);
+    });
+    expect(await isLeaked('password', client: list), isTrue);
+    expect(asked!.path, '/range/5BAA6');
+    expect(await isLeaked('boda stage 7', client: list), isFalse);
+    expect(await isLeaked('password', client: MockClient((_) async => throw Exception('offline'))), isFalse);
+    expect(await isLeaked('password', client: MockClient((_) async => http.Response('', 503))), isFalse);
   });
 
   testWidgets('the page of a player: results, friend, report', (tester) async {

@@ -7,6 +7,7 @@ import '../i18n.dart';
 import '../settings_pages/parts.dart';
 import '../tournament/tournament_rules.dart' show ugx;
 import 'mobile_money_field.dart';
+import 'prove.dart';
 import 'wallet_api.dart';
 
 export 'wallet_api.dart';
@@ -372,9 +373,12 @@ class _PayoutDetailsScreenState extends ConsumerState<PayoutDetailsScreen> {
     if (_name.text.trim().length < 3) return setState(() => _error = l.nameTooShort);
     setState(() => _busy = true);
     try {
-      await ref.read(walletApiProvider).savePayoutDetails(
-          _name.text, _to!.country.code, _to!.network.id, _to!.number);
-      if (mounted) Navigator.pop(context);
+      final saved = await withProof(context, ref, () async {
+        await ref.read(walletApiProvider).savePayoutDetails(
+            _name.text, _to!.country.code, _to!.network.id, _to!.number);
+        return true;
+      });
+      if (saved == true && mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) setState(() => _error = l.errGeneric);
     } finally {

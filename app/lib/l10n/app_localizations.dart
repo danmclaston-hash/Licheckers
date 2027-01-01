@@ -4580,23 +4580,11 @@ abstract class L {
   /// **'Choose a password'**
   String get setPassword;
 
-  /// No description provided for @setPasswordSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Then you can also sign in without Google'**
-  String get setPasswordSub;
-
   /// No description provided for @signOutOthers.
   ///
   /// In en, this message translates to:
   /// **'Sign out on all other devices'**
   String get signOutOthers;
-
-  /// No description provided for @signOutOthersSub.
-  ///
-  /// In en, this message translates to:
-  /// **'For a lost phone or a shared computer'**
-  String get signOutOthersSub;
 
   /// No description provided for @othersOut.
   ///
@@ -5425,6 +5413,120 @@ abstract class L {
   /// In en, this message translates to:
   /// **'+ {price}'**
   String adAdds(String price);
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your devices'**
+  String get devices;
+
+  /// No description provided for @devicesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See who is signed in. Sign out a phone you lost.'**
+  String get devicesSub;
+
+  /// No description provided for @deviceHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get deviceHere;
+
+  /// No description provided for @deviceSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used: {when}'**
+  String deviceSeen(String when);
+
+  /// No description provided for @deviceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Licheckers app'**
+  String get deviceApp;
+
+  /// No description provided for @deviceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get deviceUnknown;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get eventsTitle;
+
+  /// No description provided for @eventPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get eventPassword;
+
+  /// No description provided for @eventPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize number changed'**
+  String get eventPayout;
+
+  /// No description provided for @eventsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this not you? Sign out the other devices and choose a new password.'**
+  String get eventsWhy;
+
+  /// No description provided for @proveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it you?'**
+  String get proveTitle;
+
+  /// No description provided for @proveWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'This is important. Show once more that this is your account.'**
+  String get proveWhy;
+
+  /// No description provided for @proveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Now do it once more.'**
+  String get proveBack;
+
+  /// No description provided for @proveOther.
+  ///
+  /// In en, this message translates to:
+  /// **'That is another Google account. Sign in with {email}.'**
+  String proveOther(String email);
+
+  /// No description provided for @signInPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a password'**
+  String get signInPassword;
+
+  /// No description provided for @newWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? One tap with Google makes your account.'**
+  String get newWithGoogle;
+
+  /// No description provided for @leakedPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Thieves know this password: it is on a public list. Choose another one.'**
+  String get leakedPassword;
+
+  /// No description provided for @samePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your password already. Choose a new one.'**
+  String get samePassword;
+
+  /// No description provided for @wrongSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or the password is not right.'**
+  String get wrongSignIn;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

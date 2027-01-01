@@ -16,10 +16,12 @@ class _Player extends AccountNotifier {
   _Player(this.who);
   @override
   Account? build() => who;
+  @override
+  Future<MySecurity> security() async => const MySecurity(password: false);
 }
 
 Future<void> _show(WidgetTester tester, Widget page,
-    {Account? who, bool google = false, bool offline = false, String code = 'en'}) async {
+    {Account? who, bool google = false, bool offline = false, bool emails = true, String code = 'en'}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -27,6 +29,7 @@ Future<void> _show(WidgetTester tester, Widget page,
     key: UniqueKey(),
     overrides: [
       accountProvider.overrideWith(() => _Player(who)),
+      emailsReadyProvider.overrideWithValue(emails),
       googleReadyProvider.overrideWith(
           (_) async => offline ? throw Exception('no internet') : google),
       balanceProvider.overrideWith(
@@ -79,6 +82,22 @@ void main() {
         find.descendant(of: find.byType(GoogleButton), matching: find.image(const AssetImage('assets/google/g.png'))),
         findsOneWidget);
     expect(tester.takeException(), isNull); // the picture is in the app
+  });
+
+  testWidgets('until emails work: Google in one tap, a password only for those who have one', (tester) async {
+    await _show(tester, const SignInScreen(), google: true, emails: false);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('I have a password'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Forgot password?'), findsNothing, reason: 'that email would never come');
+    expect(find.textContaining('New here'), findsOneWidget);
+    // Google does not answer: the fields are there, nobody is locked out.
+    await _show(tester, const SignInScreen(), offline: true, emails: false);
+    expect(find.byType(TextField), findsNWidgets(2));
+    await _show(tester, const ProfileScreen(), who: _amina, emails: false);
+    expect(find.text('Change email'), findsNothing);
   });
 
   testWidgets('delete stays locked until you type your own name', (tester) async {

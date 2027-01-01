@@ -28,15 +28,11 @@ class Account {
 
   /// The player switched the account off: hidden until it is on again.
   final bool off;
-
-  /// Signs in with an email and password (not only with Google).
-  final bool hasPassword;
   const Account(this.id, this.email, this.username,
       {this.deleteAfter,
       this.nameChosen = true,
       this.avatar,
-      this.off = false,
-      this.hasPassword = true});
+      this.off = false});
 }
 
 /// Sign up, sign in and out with Supabase. When accounts are not switched
@@ -61,14 +57,11 @@ class AccountNotifier extends Notifier<Account?> {
     ref.onDispose(() => _sub?.cancel());
     final u = sb.auth.currentUser;
     if (u != null) unawaited(_refresh());
-    return u == null ? null : Account(u.id, u.email ?? '', _nameFrom(u), hasPassword: _hasPassword(u));
+    return u == null ? null : Account(u.id, u.email ?? '', _nameFrom(u));
   }
 
   static String _nameFrom(User u) =>
       (u.userMetadata?['username'] as String?) ?? (u.email ?? '').split('@').first;
-
-  static bool _hasPassword(User u) =>
-      (u.appMetadata['providers'] as List?)?.contains('email') ?? true;
 
   Future<void> _refresh() async {
     final sb = _sb;
@@ -102,8 +95,7 @@ class AccountNotifier extends Notifier<Account?> {
         deleteAfter: deleteAfter,
         nameChosen: nameChosen,
         avatar: avatar,
-        off: off,
-        hasPassword: _hasPassword(u));
+        off: off);
   }
 
   /// The token the game server and payment functions check.
@@ -151,13 +143,58 @@ class AccountNotifier extends Notifier<Account?> {
     await _refresh();
   }
 
-  /// [current] is checked first: a phone left on the table must not be
-  /// enough to take the account. It is null for a player who has no password
-  /// yet (Google) or who came with the link from the email.
+  // ---- security (the rules are in the database: security.sql)
+
+  /// The sign-in of this device.
+  String? get _session {
+    final t = token;
+    if (t == null) return null;
+    final body = utf8.decode(base64Url.decode(base64Url.normalize(t.split('.')[1])));
+    return (jsonDecode(body) as Map)['session_id'] as String?;
+  }
+
+  Future<MySecurity> security() async =>
+      MySecurity.fromJson(await _sb!.rpc('my_security') as Map<String, dynamic>);
+
+  /// Shows that it is this player. It makes a new sign-in for this device;
+  /// the old one goes away.
+  Future<void> provePassword(String password) async {
+    final old = _session;
+    try {
+      await _sb!.auth.signInWithPassword(email: state!.email, password: password);
+    } on AuthApiException catch (e) {
+      throw e.code == 'invalid_credentials' ? const WrongPassword() : e;
+    }
+    await _forget(old);
+  }
+
+  /// The same with Google. On the web the page is gone before this ends.
+  Future<void> proveWithGoogle() async {
+    final old = _session, me = state!;
+    final back = _sb!.auth.onAuthStateChange
+        .firstWhere((s) => s.event == AuthChangeEvent.signedIn && _session != old)
+        .timeout(const Duration(minutes: 10));
+    await _sb!.auth.signInWithOAuth(OAuthProvider.google,
+        redirectTo: OnlineConfig.authRedirect, queryParams: {'login_hint': me.email});
+    if ((await back).session?.user.id != me.id) throw const OtherAccount();
+    await _forget(old);
+  }
+
+  Future<void> _forget(String? session) async {
+    if (session == null || session == _session) return;
+    try {
+      await signOutDevice(session);
+    } catch (_) {
+      // It stays in the list of devices, where the player can remove it.
+    }
+  }
+
+  /// [current] is null for a player who has no password yet, or who came
+  /// with the link from an email.
   Future<void> changePassword(String? current, String next) async {
+    if (current != null) await provePassword(current);
     final auth = _sb!.auth;
-    if (current != null) await _check(current);
-    await auth.updateUser(UserAttributes(password: next));
+    await auth.updateUser(UserAttributes(password: next, currentPassword: current));
     // Whoever knew the old password is out.
     await auth.signOut(scope: SignOutScope.others);
   }
@@ -165,22 +202,16 @@ class AccountNotifier extends Notifier<Account?> {
   /// Returns true when the new address is in use at once, false when it
   /// waits for the link in an email.
   Future<bool> changeEmail(String current, String email) async {
-    await _check(current);
+    await provePassword(current);
     final res = await _sb!.auth.updateUser(UserAttributes(email: email.trim()),
         emailRedirectTo: OnlineConfig.authRedirect);
     await _refresh();
     return res.user?.email?.toLowerCase() == email.trim().toLowerCase();
   }
 
-  Future<void> _check(String password) async {
-    try {
-      await _sb!.auth.signInWithPassword(email: state!.email, password: password);
-    } on AuthApiException catch (e) {
-      throw e.code == 'invalid_credentials' ? const WrongPassword() : e;
-    }
-  }
-
   Future<void> signOutOthers() => _sb!.auth.signOut(scope: SignOutScope.others);
+
+  Future<void> signOutDevice(String id) => _sb!.rpc('sign_out_device', params: {'p_id': id});
 
   /// Hide the account until the player switches it on again, and sign out
   /// everywhere. Nothing is deleted.
@@ -263,6 +294,70 @@ class AccountNotifier extends Notifier<Account?> {
       _sb!.rpc('report_player', params: {'p_game': game, 'p_reason': reason});
 }
 
+/// One sign-in of this account.
+class SignedInDevice {
+  final String id, agent;
+  final DateTime seen;
+  final bool here;
+  const SignedInDevice(this.id, this.agent, this.seen, {this.here = false});
+
+  /// "Chrome, Android", or null for the Licheckers app and for programs we
+  /// do not know (see [isApp]).
+  String? get browser {
+    String? first(Map<String, String> names) =>
+        names.entries.where((e) => agent.contains(e.key)).map((e) => e.value).firstOrNull;
+    final name = first(const {
+      'Edg': 'Edge', 'OPR/': 'Opera', 'SamsungBrowser': 'Samsung Internet',
+      'Firefox': 'Firefox', 'Chrome': 'Chrome', 'Safari': 'Safari',
+    });
+    final system = first(const {
+      'Android': 'Android', 'iPhone': 'iPhone', 'iPad': 'iPad',
+      'Windows': 'Windows', 'Mac OS': 'Mac', 'Linux': 'Linux',
+    });
+    return name == null ? null : [name, ?system].join(', ');
+  }
+
+  bool get isApp => agent.startsWith('Dart/');
+  bool get isPhone => isApp || agent.contains('Android') || agent.contains('iPhone');
+}
+
+/// What the security pages show.
+class MySecurity {
+  /// The account has a password (not only Google).
+  final bool password;
+
+  /// The player showed who they are a few minutes ago.
+  final bool fresh;
+  final List<SignedInDevice> devices;
+  final List<({String kind, DateTime at})> events;
+  const MySecurity(
+      {required this.password, this.fresh = false, this.devices = const [], this.events = const []});
+
+  factory MySecurity.fromJson(Map<String, dynamic> j) => MySecurity(
+        password: j['password'] == true,
+        fresh: j['fresh'] == true,
+        devices: [
+          for (final d in (j['devices'] as List).cast<Map<String, dynamic>>())
+            SignedInDevice(d['id'] as String, d['agent'] as String? ?? '',
+                DateTime.parse(d['seen'] as String).toLocal(), here: d['here'] == true)
+        ],
+        events: [
+          for (final e in (j['events'] as List).cast<Map<String, dynamic>>())
+            (kind: e['kind'] as String, at: DateTime.parse(e['at'] as String).toLocal())
+        ],
+      );
+}
+
+final mySecurityProvider = FutureProvider.autoDispose<MySecurity>((ref) {
+  ref.watch(accountProvider.select((a) => a?.id));
+  return ref.read(accountProvider.notifier).security();
+});
+
+/// Another Google account was chosen.
+class OtherAccount implements Exception {
+  const OtherAccount();
+}
+
 class WrongPassword implements Exception {
   const WrongPassword();
 }
@@ -280,6 +375,10 @@ final googleReadyProvider = FutureProvider<bool>((ref) async {
   if (res.statusCode != 200) return false;
   return ((jsonDecode(res.body) as Map)['external'] as Map?)?['google'] == true;
 });
+
+/// Can the app send emails to players? Until then: new accounts only with
+/// Google, no "forgot password", and no new email address.
+final emailsReadyProvider = Provider<bool>((_) => OnlineConfig.emails);
 
 final accountProvider = NotifierProvider<AccountNotifier, Account?>(AccountNotifier.new);
 
